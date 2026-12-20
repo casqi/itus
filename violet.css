@@ -13,7 +13,6 @@
 body,main,footer,main .bg-white,main [style*="background:#0c1810"] {
   background:var(--ink)!important;color:var(--white);
 }
-.stripe {background:var(--orange);border-color:var(--ink)}
 #bar {
   --glass-ink:color-mix(in srgb,var(--ink) 60%,transparent);
   --glass-violet:color-mix(in srgb,var(--violet) 60%,transparent);
