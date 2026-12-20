@@ -109,6 +109,16 @@ html, body {width:100%;min-width:0;overflow-x:clip}
 .white .campus::before {background:none}
 .white .campus a.ant-btn:not(.ant-btn-primary) {background:transparent;backdrop-filter:none}
 
-.tagline {display:block;text-align:left;white-space:nowrap;line-height:1.2}
+.tagline {
+  display:block;
+  text-align:left;
+  white-space:nowrap;
+  font-size:clamp(14px,1.05vw,16px);
+  font-weight:900;
+  line-height:1.12;
+  letter-spacing:normal;
+}
+#bar {min-height:clamp(80px,5.5vw,96px)}
 .brand {line-height:1.15}
-.brand small {font-size:clamp(10px,.58em,13px)}
+#bar .brand small {color:inherit;margin-top:3px}
+footer .tagline {color:white}
