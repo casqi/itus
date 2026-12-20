@@ -46,5 +46,5 @@ if (form) form.onsubmit = event => {
   event.preventDefault()
   const data = Object.fromEntries(new FormData(form))
   const body = [data.message, '', data.firstName + ' ' + data.lastName, data.institution, data.email].join('\n')
-  location.href = 'mailto:ceo@cemastea.ac.ke?subject=' + encodeURIComponent(data.subject) + '&body=' + encodeURIComponent(body)
+  location.href = 'mailto:?subject=' + encodeURIComponent(data.subject) + '&body=' + encodeURIComponent(body)
 }
