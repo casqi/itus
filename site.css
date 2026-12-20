@@ -108,3 +108,7 @@ html, body {width:100%;min-width:0;overflow-x:clip}
 .white .campus>img {filter:brightness(.5)}
 .white .campus::before {background:none}
 .white .campus a.ant-btn:not(.ant-btn-primary) {background:transparent;backdrop-filter:none}
+
+.tagline {display:block;text-align:left;white-space:nowrap;line-height:1.2}
+.brand {line-height:1.15}
+.brand small {font-size:clamp(10px,.58em,13px)}
