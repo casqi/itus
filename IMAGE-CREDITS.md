@@ -16,13 +16,13 @@ The photos below are used in this website under the [Pexels License](https://www
 - [Microscope, safety glasses and a flask of orange liquid](https://www.pexels.com/photo/a-microscope-and-laboratory-equipments-8325750/) (`images/microscope-flask.jpg`)
 - [Sample racks, dishes and goggles](https://www.pexels.com/photo/empty-test-tubes-on-racks-8539653/) (`images/materials.jpg`)
 
-## Somali textbook illustrations
+## GU School textbook covers
 
-These original SVG illustrations refer to the following archived Somali schoolbooks. They are not scans, official covers or an endorsement of the website. The links identify the editions that inspired each title.
+The Labs page uses live Google Drive previews linked from GU Primary and Secondary School. The books remain with the original provider. The project does not redistribute the books or license their contents.
 
-- Grade 12 — [Bayoolaji, Fasalka 4aad](https://arcadia.sba.uniroma3.it/handle/2307/4201)
-- Grade 11 — [Fisigis, Fasalka 3aad](https://arcadia.sba.uniroma3.it/handle/2307/930)
-- Grade 10 — [Kimistari, Fasalka 2aad](https://arcadia.sba.uniroma3.it/handle/2307/885)
-- Grade 9 — [Xisaab, Fasalka 1aad](https://arcadia.sba.uniroma3.it/handle/2307/823)
-- Grade 8 — [Saynis 8, Fasalka 8aad](https://arcadia.sba.uniroma3.it/handle/2307/2703)
-- Grade 7 — [Saynis 7, Fasalka 7aad](https://arcadia.sba.uniroma3.it/handle/2307/2697)
+- [Class 7 · Technology](https://sites.google.com/view/guschool-online/primary/class-7/text-7) — [Book preview](https://drive.google.com/file/d/1EymSLQuqIb-SXIhLGlNqH2fMoGBvGpKg/view?usp=sharing)
+- [Class 8 · English](https://sites.google.com/view/guschool-online/primary/class-8/text-8) — [Book preview](https://drive.google.com/file/d/1u4CuGbASTQnjqDYxGr1aNcbjW3e7u-kN/view?usp=sharing)
+- [Form 1 · Business](https://sites.google.com/view/guschool-online/secondry/form-i/text-f1) — [Book preview](https://drive.google.com/file/d/1_z0hTS0pYtQr_wf_ofxY--6RCygdaqMJ/view?usp=sharing)
+- [Form 2 · Chemistry](https://sites.google.com/view/guschool-online/secondry/form-ii/text-f2) — [Book preview](https://drive.google.com/file/d/15zorRTNh8OaX8gD5vefYgpZYBxPIEVfY/view?usp=sharing)
+- [Form 3 · Physics](https://sites.google.com/view/guschool-online/secondry/form-iii/text-f3) — [Book preview](https://drive.google.com/file/d/1kmfC3ZrpczJIYHHSWQv8m_glCUCgwvAx/view?usp=sharing)
+- [Form 4 · Mathematics](https://sites.google.com/view/guschool-online/secondry/form-iv/text-f4) — [Book preview](https://drive.google.com/file/d/1QNZsFd35n1e3mRp4CQe6IGDrzBkfJ_Zo/view?usp=sharing)
