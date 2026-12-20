@@ -14,7 +14,13 @@ body,main,footer,main .bg-white,main [style*="background:#0c1810"] {
   background:var(--ink)!important;color:var(--white);
 }
 .stripe {background:var(--orange);border-color:var(--ink)}
-#bar,#menu.open {
+#bar {
+  --glass-ink:color-mix(in srgb,var(--ink) 60%,transparent);
+  --glass-violet:color-mix(in srgb,var(--violet) 60%,transparent);
+  background:linear-gradient(105deg,var(--glass-ink),var(--glass-violet),var(--glass-ink));
+  border-bottom-color:color-mix(in srgb,var(--white) 12%,transparent);
+}
+#menu.open {
   background:linear-gradient(105deg,var(--ink),var(--violet),var(--ink));
   box-shadow:0 1px 0 var(--edge);
 }
