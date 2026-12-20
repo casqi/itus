@@ -1,3 +1,20 @@
+const themeButton = document.querySelector('#theme')
+const violetSheet = document.querySelector('#violet')
+function applyTheme(violet) {
+  violetSheet.media = violet ? 'all' : 'not all'
+  document.documentElement.classList.toggle('white', !violet)
+  themeButton.setAttribute('aria-checked', String(violet))
+  themeButton.title = violet ? 'Switch to original white' : 'Switch to violet'
+}
+let initialTheme = true
+try { initialTheme = localStorage.getItem('lab-theme') !== 'white' } catch {}
+applyTheme(initialTheme)
+themeButton.onclick = () => {
+  const violet = themeButton.getAttribute('aria-checked') !== 'true'
+  applyTheme(violet)
+  try { localStorage.setItem('lab-theme', violet ? 'violet' : 'white') } catch {}
+}
+
 const menu = document.querySelector('#menu')
 const toggle = document.querySelector('#toggle')
 toggle.onclick = () => toggle.setAttribute('aria-expanded', menu.classList.toggle('open'))

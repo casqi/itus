@@ -1,0 +1,67 @@
+/* Brand palette */
+:root {
+  --orange:#ff6600;
+  --peach:#ffa66a;
+  --white:#ffffff;
+  --ink:#060311;
+  --violet:#18143b;
+  --indigo:#4031c7;
+  --peri:#788bff;
+  --copy:#d1d2ec;
+  --edge:#788bff42;
+}
+body,main,footer,main .bg-white,main [style*="background:#0c1810"] {
+  background:var(--ink)!important;color:var(--white);
+}
+.stripe {background:var(--orange);border-color:var(--ink)}
+#bar,#menu.open {
+  background:linear-gradient(105deg,var(--ink),var(--violet),var(--ink));
+  box-shadow:0 1px 0 var(--edge);
+}
+.brand,#menu,#toggle {color:var(--white)}
+.brand small {color:var(--copy)}
+#menu a:hover,#menu [aria-current] {color:var(--peach);border-color:var(--orange)}
+.partners img {background:white;border-color:white;border-radius:4px}
+.partners a,body .campus a.ant-btn-primary,body .campus a.ant-btn:hover,
+body .ant-btn-primary,main a[style*="background:#ff6600"],main button[style*="background:#ff6600"] {
+  color:var(--ink)!important;background:var(--orange)!important;border-color:var(--orange)!important;
+}
+body .partners a:hover,body .campus a.ant-btn-primary:hover,body .ant-btn-primary:hover {
+  background:var(--peach)!important;border-color:var(--peach)!important;
+}
+
+/* The captured pages use inline colors, so override only the palette. */
+main [style*="background:#f7f7f2"],main [style*="background:#f5f5f5"] {
+  background:var(--violet)!important;
+}
+main [style*="background:#fff"],body .ant-card,main [data-resource],main details {
+  background:linear-gradient(130deg,#4031c72b,#18143bd9),#18143ba6!important;
+  color:var(--white);backdrop-filter:blur(14px);
+}
+main [style*="rgba(12,24,16"] {background:linear-gradient(105deg,#060311f5 40%,#18143b99)!important}
+main [style*="border"],main .border-b,body .ant-card,main details {border-color:var(--edge)!important}
+main [style*="color:#0c1810"],main [style*="color:#0f1a14"],main .text-gray-800,
+main .text-gray-900,body .ant-form-item-label>label,main summary,body .ant-card-body {
+  color:var(--white)!important;
+}
+main [style*="color:#6b7a6e"],main [style*="color:#555"],main [style*="color:#888"],
+main .text-gray-500,main .text-gray-400,main [style*="color:rgba(255,255,255,0."] {
+  color:var(--copy)!important;
+}
+main [style*="color:#ff6600"],main [style*="color:#cc5200"],.text-amber-500 {color:var(--peach)!important}
+main [stroke="#0f1a14"] {stroke:var(--peri)}
+main .bg-blue-600,main [style*="background:#2563ebdd"] {background:var(--indigo)!important}
+main .bg-amber-600,main [style*="background:#ff6600dd"] {background:var(--orange)!important;color:var(--ink)!important}
+main [style*="background:linear-gradient(to top, #2563ebcc"] {background:linear-gradient(to top,#4031c7cc,transparent 55%)!important}
+main .group:hover {box-shadow:0 0 26px #4031c755}
+main .bg-white:has(img[alt*="Logo"]) {background:var(--violet)!important}
+main img[alt*="Logo"] {background:var(--white);border-radius:4px}
+#search,#subject,body main input,body main textarea {
+  color:var(--white)!important;background:var(--violet)!important;border-color:var(--edge)!important;
+}
+main input::placeholder,main textarea::placeholder {color:var(--copy)!important}
+:focus-visible {outline:2px solid var(--peri);outline-offset:3px}
+body .ant-divider,body .ant-divider-inner-text,body .ant-form,body .ant-form-item,
+body .ant-form-item-control-input-content {color:var(--copy)}
+body .ant-divider::before,body .ant-divider::after {border-color:var(--edge)}
+body main .ant-btn-primary span {color:var(--ink)!important}
