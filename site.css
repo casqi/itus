@@ -77,11 +77,11 @@ html, body {width:100%;min-width:0;overflow-x:clip}
 /* Reflect the lower edge of each existing photograph inside its original frame. */
 .campus {
   --floor:clamp(70px,14svh,136px);
-  --photo:url("images/about-image_2.png");
+  --photo:url("images/microscope-flask.jpg");
   background:radial-gradient(ellipse 65% 30% at 50% calc(100% - var(--floor)),var(--indigo),var(--ink) 58%);
   overflow:hidden;isolation:isolate;
 }
-.campus + .campus {--photo:url("images/about-image_3.png")}
+.campus + .campus {--photo:url("images/violet-tubes.jpg")}
 .campus>img {height:calc(100% - var(--floor))!important;filter:brightness(.74)}
 .campus::before,.campus::after {
   content:"";position:absolute;inset:0 0 var(--floor);pointer-events:none;
@@ -120,3 +120,14 @@ html, body {width:100%;min-width:0;overflow-x:clip}
 .brand {line-height:1.15}
 #bar .brand small {color:inherit;margin-top:3px}
 footer .tagline {color:white}
+
+/* Keep the new equipment photos and their reflections in the same frame. */
+.campus:first-of-type>img {filter:brightness(.52)}
+.campus:first-of-type::before {background:linear-gradient(90deg,#060311b8,#18143b42 65%,transparent)}
+.white .campus:first-of-type::before {background:linear-gradient(90deg,#06031188,transparent)}
+.campus + .campus>img {filter:brightness(1)}
+.equipment-photo {display:block;width:94%;height:clamp(72px,11vw,166px);object-fit:cover;border-radius:8px;margin:auto}
+@media(max-width:760px){
+  .campus:first-of-type>img {object-position:62% center}
+  .campus:first-of-type::after {background-position:62% center}
+}
