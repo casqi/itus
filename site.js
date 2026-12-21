@@ -17,6 +17,19 @@ themeButton.onclick = () => {
 
 const menu = document.querySelector('#menu')
 const toggle = document.querySelector('#toggle')
+const pageLink = menu.querySelector('[aria-current]')
+function updateMenuLocation() {
+  const section = [...menu.querySelectorAll('a')].find(link => link.hash && link.href === location.href)
+  pageLink.removeAttribute('aria-current')
+  menu.querySelector('[aria-current="location"]')?.removeAttribute('aria-current')
+  if (section) section.setAttribute('aria-current', 'location')
+  else pageLink.setAttribute('aria-current', 'page')
+}
+updateMenuLocation()
+window.addEventListener('hashchange', updateMenuLocation)
+menu.addEventListener('click', event => {
+  if (event.target.closest('a') && menu.classList.contains('open')) toggle.click()
+})
 toggle.onclick = () => toggle.setAttribute('aria-expanded', menu.classList.toggle('open'))
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.classList.contains('open')) toggle.click()
