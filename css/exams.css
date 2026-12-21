@@ -17,7 +17,6 @@
 .paper-filters {display:flex;align-items:center;gap:24px;margin-bottom:22px}
 .paper-filters label {display:flex;gap:12px;align-items:center;font-weight:800}
 .paper-filters select {border:1px solid var(--edge,#cbd0e5);background:var(--ink,#fff);color:inherit;padding:10px 12px;border-radius:9px;min-width:108px;font:inherit;font-weight:600;max-width:100%}
-.paper-filters select:disabled {opacity:.55}
 .test-builder {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .test-builder .preview {padding:18px;justify-content:flex-start}
 .test-builder .edition {margin-top:auto}
@@ -41,7 +40,6 @@
 #practice .exam-list .check-review {font-size:13px;gap:7px;margin-top:4px}
 #practice .exam-list .check-review input {height:15px;width:15px}
 @media(max-width:1100px){.test-builder{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:780px){.paper-filters{gap:12px}.paper-filters label{flex-direction:column;align-items:stretch;gap:5px;font-size:14px;min-width:0}.paper-filters select{min-width:0;width:100%;padding:10px 5px}.paper-filters label:first-child{flex:1.4}.paper-filters label:last-child{flex:1}}
 @media(max-width:650px){.test-builder{grid-template-columns:1fr}.paper-filters{gap:7px}.paper-filters label{font-size:13px}.session-tools{gap:5px}.session-tools time{font-size:17px}.answered{font-size:12px}#practice .session-tools .exit{font-size:12px;padding:7px 9px}.exam-list legend{font-size:16px}}
 
 
@@ -51,11 +49,6 @@
 .preview:before {content:"";position:absolute;top:-85px;right:-75px;width:210px;height:210px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 9px,#788bff55 10px 11px);z-index:-1}
 .cover-art {width:100%;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
 .cover-art img {height:198px;width:auto;max-width:100%;object-fit:contain;border-radius:4px;box-shadow:0 8px 20px #06031155}
-.test-builder .combined {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 22px;flex-direction:row;flex-wrap:wrap}
-.combined .cover-art,.combined .edition {display:none}
-#practice .combined h3 {font-size:19px;margin:0}
-#practice .combined .length {margin:2px 0 0}
-#practice .combined .launch {width:190px;margin:0;max-width:100%}
 .edition {text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:800;color:#ffa66a}
 #practice .preview h3 {font-size:clamp(21px,1.78vw,26px);line-height:1.2;color:#fff;margin:6px 0}
 .length {font-size:14px;color:#fff}

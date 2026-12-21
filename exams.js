@@ -1,6 +1,5 @@
 const practice = document.querySelector('#practice')
 const catalog = practice.querySelector('.catalog')
-const subjects = catalog.querySelector('.subjects')
 const years = catalog.querySelector('.years')
 const session = practice.querySelector('.session')
 const stage = session.querySelector('.stage')
@@ -41,7 +40,6 @@ async function resumeExam(attempt) {
     if (!session.hidden || profile.user?.id!==draft.student) return
     const test = [...tests,quick].find(t=>t.title===draft.title && t.year===draft.year)
     if (!test || draft.order.some(i=>!test.items[i])) throw Error('This edition is unavailable.')
-    subjects.value = test.title
     if (test.year) years.value = test.year
     renderSelection()
     start(test,null,draft)
@@ -142,17 +140,14 @@ let current, questions, score, answered, deadline, interval
 
 function showCovers(card,test) {
   const art = card.querySelector('.cover-art')
-  const combined = test === quick
-  card.classList.toggle('combined',combined)
-  for (const name of combined ? [] : [test.title]) {
-    if (!covers[name]) continue
-    const image = document.createElement('img')
-    image.src = 'images/form4-' + covers[name] + '.png'
-    image.alt = name + ' Form 4 student book'
-    image.width = 465
-    image.height = 659
-    art.append(image)
-  }
+  const name = test.title
+  if (!covers[name]) return
+  const image = document.createElement('img')
+  image.src = 'images/form4-' + covers[name] + '.png'
+  image.alt = name + ' Form 4 student book'
+  image.width = 465
+  image.height = 659
+  art.append(image)
 }
 
 function choice(container, label, action) {
@@ -378,26 +373,21 @@ function finish(reason) {
 const cards = new Map()
 const template = catalog.querySelector('template')
 const grid = catalog.querySelector('.test-builder')
-const titles = [...new Set(tests.map(test => test.title))]
-for (const title of [...titles,quick.title]) subjects.add(new Option(title,title))
 for (const year of [...new Set(tests.map(test => test.year))].sort().reverse()) {
   years.add(new Option(year,year))
 }
-if ([...subjects.options].some(o=>o.value===params.get('subject'))) subjects.value=params.get('subject')
 years.value = tests.find(test=>test.year===params.get('year'))?.year || '2025'
-subjects.onchange = years.onchange = renderSelection
+years.onchange = renderSelection
 
 function renderHistory() {
   for (const [test, card] of cards) updateHistory(test,card)
 }
 
 function renderSelection() {
-  years.disabled = subjects.value === quick.title
   cards.clear()
   grid.replaceChildren()
-  for (const test of [...tests,quick]) {
-    if (test !== quick && years.value !== test.year) continue
-    if (subjects.value && test.title !== subjects.value) continue
+  for (const test of tests) {
+    if (years.value !== test.year || !covers[test.title]) continue
     const card = template.content.firstElementChild.cloneNode(true)
     showCovers(card,test)
     card.querySelector('.edition').textContent = test.year ? 'Form 4 · ' + test.year + ' practice' : 'Form 4 · All subjects'
@@ -415,7 +405,10 @@ function renderSelection() {
   renderHistory()
 }
 renderSelection()
-
+if (params.get('subject') === quick.title) {
+  history.replaceState(null,'',location.pathname+location.hash)
+  ready.then(()=>start(quick))
+}
 
 function shuffled(items) {
   const order = items.slice()
@@ -561,7 +554,7 @@ function returnToTests() {
   renderHistory()
   session.hidden = true
   catalog.hidden = false
-  const returnButton = cards.get(current)?.querySelector('.launch') || subjects
+  const returnButton = cards.get(current)?.querySelector('.launch') || years
   returnButton.focus({preventScroll:true})
   returnButton.scrollIntoView({block:'center'})
 }
