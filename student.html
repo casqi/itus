@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student dashboard | ITUS TAABSII Labs</title>
+<link rel="icon" href="images/itus-itaabsii.png">
+<link rel="stylesheet" href="css/12df4f4673d595f4.css">
+<link rel="stylesheet" href="css/student.css">
+<script defer src="student.js"></script></head>
+<body class="nunito_7b9930fd-module__ppUpJq__className">
+<header><a href="index.html"><img src="images/itus-itaabsii.png" alt="">ITUS TAABSII Labs</a>
+<nav><a href="resources.html#practice">Exam Prep</a><button id="logout" hidden>Sign out</button></nav></header>
+<main>
+<p id="notice" role="status">Loading your account…</p>
+<section id="auth" hidden>
+<div class="kicker">Student account</div>
+<h1>Sign in</h1>
+<p>Keep your scores together and see which topics need another try.</p>
+<form>
+<label>Username<input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_\-]{3,32}" title="Use letters, numbers, underscores or hyphens."></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+<p id="hint" hidden>Use a nickname with 3–32 letters, numbers, underscores or hyphens. Choose a unique password of at least 12 characters. There is no email recovery on this local server.</p>
+<button class="primary">Sign in</button>
+</form>
+<button id="switch">Create a student account</button>
+</section>
+<div id="dashboard" hidden>
+<div class="welcome"><div><div class="kicker">My dashboard</div><h1 id="name"></h1></div><a class="primary" href="resources.html#practice">Start practice →</a></div>
+<div class="filters"><label>Subject<select id="subject"><option value="">All subjects</option></select></label>
+<label>Practice year<select id="year"><option value="">All years</option></select></label></div>
+<div id="stats"></div>
+<div class="panels">
+<section><h2>Subject progress</h2><p>Latest and best full-test scores by edition.</p><div id="progress"></div></section>
+<section><h2>Topics to revise</h2><p>Topics below 70% accuracy across attempted questions, including retries. Start with the lowest accuracy.</p><div id="topics"></div></section>
+</div>
+<section><h2>Score history</h2><div id="attempts"></div></section>
+</div></main></body></html>

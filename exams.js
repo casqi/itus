@@ -1,14 +1,3 @@
-const mixed = [
-  ["Mathematics", "What is the modulus of 3 − 4i?", ["1", "5", "7"], 1, "The modulus is √(3² + 4²) = √25 = 5."],
-  ["Physics", "A coil turns 50 times each second in a two-pole AC generator. What is the output frequency?", ["50 Hz", "25 Hz", "100 Hz"], 0, "One full rotation in a two-pole generator produces one complete cycle, giving 50 cycles per second."],
-  ["Chemistry", "Which change speeds up the reaction between marble and dilute acid without changing the mass of marble?", ["Cool the acid", "Dilute the acid", "Crush the marble"], 2, "Crushing the marble exposes more surface area to the acid, so collisions occur more often."],
-  ["Biology", "Two parents have genotype Aa for one gene. What is the probability that a child inherits aa?", ["50%", "25%", "75%"], 1, "Each parent passes on a with probability ½. The probability of both passing on a is ½ × ½ = ¼."],
-  ["Mathematics", "If f(x) = 2x² + 3x, what is f′(1)?", ["5", "4", "7"], 2, "Differentiate to get 4x + 3. Substituting 1 gives 7."],
-  ["Physics", "A wave has a frequency of 50 Hz and a wavelength of 2 m. What is its speed?", ["100 m/s", "25 m/s", "52 m/s"], 0, "Speed equals frequency times wavelength, so 50 × 2 = 100 m/s."],
-  ["Chemistry", "What happens when a catalyst is added to a reversible reaction at equilibrium?", ["Only the forward reaction speeds up", "Both reactions speed up equally", "The equilibrium shifts to the reactants"], 1, "A catalyst speeds up both directions without changing the equilibrium composition."],
-  ["Biology", "Which part of the eye adjusts the size of the pupil?", ["Retina", "Lens", "Iris"], 2, "Muscles in the iris adjust the pupil diameter to regulate how much light enters the eye."]
-]
-
 const practice = document.querySelector('#practice')
 const catalog = practice.querySelector('.catalog')
 const subjects = catalog.querySelector('.subjects')
@@ -54,11 +43,78 @@ let responses = []
 let retryOnly = false
 let saveMessage = ''
 
+const accountLink = document.querySelector('#student-link')
+const params = new URLSearchParams(location.search)
+selected = tests.find(t=>t.title===params.get('subject') && t.year===params.get('year')) || selected
+let profile = {user:null,results:[]}
+let owner = null
+let saving = null
+let pending = null
+
+async function refreshProfile() {
+  if (!/^https?:$/.test(location.protocol)) return
+  try {
+    const response = await fetch('/api/me',{cache:'no-store'})
+    if (!response.ok) return
+    const data = await response.json()
+    if (!('user' in data)) return
+    profile = data
+    accountLink.textContent = data.user ? 'Dashboard · '+data.user.username+' →' : 'Student sign in →'
+    renderHistory()
+  } catch {}
+}
+
+async function syncResult(payload) {
+  const message = stage.querySelector('.save-note')
+  if(message) message.textContent = 'Saving score…'
+  try {
+    const response = await fetch('/api/results',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    const record = await response.json()
+    if (!response.ok) throw Error(record.error)
+    if (pending !== payload) return
+    profile.results.unshift(record)
+    pending = null
+    saveMessage = 'Saved to your account.'
+  } catch {
+    if (pending !== payload) return
+    saveMessage = 'Score not saved. Check your connection and sign in to the same account before retrying.'
+  } finally {
+    const note = stage.querySelector('.save-note')
+    if (note && (pending===payload || !pending)) note.textContent = note.dataset.reason+' '+saveMessage
+    if (pending===payload || !pending) {
+      saving = null
+      offerSave()
+    }
+  }
+}
+
+function offerSave() {
+  const actions = stage.querySelector('.result-actions')
+  if (!actions || !pending || saving || actions.querySelector('.resave')) return
+  const button = choice(actions,'Retry saving',()=>{
+    button.remove()
+    saving = syncResult(pending)
+  })
+  button.className = 'resave'
+}
+function canLeave() {
+  if (!pending) return true
+  if (!confirm('Your score has not been saved yet. Leave this result anyway?')) return false
+  pending = saving = null
+  return true
+}
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+let ready = refreshProfile()
+window.addEventListener('focus',()=>{if(session.hidden) ready = refreshProfile()})
+
+
 function scoreKey(test) {
   return 'itus:practice:v1:' + JSON.stringify([test.title, test.year])
 }
 
 function records(test) {
+  if (profile.user) return profile.results.filter(r => r.title===test.title && r.year===test.year)
   try {
     const list = JSON.parse(localStorage.getItem(scoreKey(test)) || '[]')
     return Array.isArray(list) ? list.filter(r => r && Number.isInteger(r.score) &&
@@ -72,6 +128,13 @@ function saveResult() {
   if (saveMessage) return
   if (!responses.length) {
     saveMessage = 'No answers submitted. No score saved.'
+    return
+  }
+  if (owner) {
+    saveMessage = 'Saving score…'
+    pending = {student:owner,attempt:crypto.randomUUID(),title:current.title,year:current.year,
+      total:questions.length,retry:retryOnly,answers:responses.map((answer,i)=>[current.items.indexOf(questions[i]),answer])}
+    saving = syncResult(pending)
     return
   }
   const list = records(current)
@@ -138,6 +201,7 @@ function addReview(parent, question, selectedIndex, number, expanded) {
 function finish(reason) {
   stopTimer()
   saveResult()
+  accountLink.hidden = false
   const mistakes = questions.filter((q,i) => i < responses.length && responses[i] !== q[3])
   const title = current.title + (current.year ? ' ' + current.year : '')
   stage.innerHTML = '<h3 tabindex="-1"></h3><div class="breakdown"></div><p class="save-note"></p><div class="result-actions"></div><h4>Answer review</h4><ol class="review-list"></ol>'
@@ -149,6 +213,8 @@ function finish(reason) {
     cell.append(value, name)
     stage.querySelector('.breakdown').append(cell)
   }
+  stage.querySelector('.save-note').dataset.reason = reason
+  offerSave()
   stage.querySelector('.save-note').textContent = reason + ' ' + saveMessage
   const actions = stage.querySelector('.result-actions')
   if (mistakes.length) choice(actions, 'Retry wrong answers (' + mistakes.length + ')', () => start(current, mistakes))
@@ -204,8 +270,13 @@ for (const year of [...new Set(tests.map(t => t.year))].sort()) {
     renderSelection()
   })
 }
-launch.onclick = () => start(selected)
-catalog.querySelector('.quick').onclick = () => start(quick)
+launch.onclick = async () => { await ready; if (session.hidden) start(selected) }
+catalog.querySelector('.quick').onclick = async () => { await ready; if (session.hidden) start(quick) }
+if (params.get('subject') === quick.title) {
+  const button = catalog.querySelector('.quick')
+  button.focus()
+  button.classList.add('recommended')
+}
 renderSelection()
 
 
@@ -221,6 +292,9 @@ function shuffled(items) {
 }
 
 function start(test, subset = null) {
+  if (!canLeave()) return
+  owner = profile.user?.id
+  accountLink.hidden = true
   responses = []
   retryOnly = subset !== null
   saveMessage = ''
@@ -302,6 +376,8 @@ function stopTimer() {
 }
 
 function returnToTests() {
+  if (!canLeave()) return
+  ready = refreshProfile()
   renderHistory()
   session.hidden = true
   catalog.hidden = false

@@ -132,3 +132,5 @@ footer .tagline {color:white}
   .campus:first-of-type>img {object-position:62% center}
   .campus:first-of-type::after {background-position:62% center}
 }
+
+@media(min-width:1024px){#menu .account-mobile{display:none}}

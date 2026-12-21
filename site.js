@@ -61,3 +61,13 @@ if (form) form.onsubmit = event => {
   const body = [data.message, '', data.firstName + ' ' + data.lastName, data.institution, data.email].join('\n')
   location.href = 'mailto:?subject=' + encodeURIComponent(data.subject) + '&body=' + encodeURIComponent(body)
 }
+
+// Account navigation is available on the local student server.
+if (['127.0.0.1','localhost'].includes(location.hostname) && location.port === '4178') {
+  const account = document.querySelector('.partners a')
+  account.textContent = 'Student account'
+  account.href = 'student.html'
+  const mobile = account.cloneNode(true)
+  mobile.className = 'account-mobile'
+  menu.append(mobile)
+}

@@ -1,0 +1,10 @@
+# Keep local student databases, transaction logs and credentials private.
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.sql
+.env
+.env.*
