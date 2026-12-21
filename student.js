@@ -1,3 +1,4 @@
+import {matchingResults,topicStats,weakTopics,target} from './progress.js'
 const $ = id => document.getElementById(id)
 const form = document.querySelector('form')
 let registering = false
@@ -54,17 +55,130 @@ const percent = (a,b) => b ? Math.round(100*a/b)+'%' : 'â€”'
 function dashboard({user,results}) {
   $('logout').hidden = $('dashboard').hidden = false
   $('name').textContent = 'Welcome, ' + user.username
-  const subjects = [...new Set(['Mathematics','Chemistry','Biology','Physics','Mixed practice',...results.map(r=>r.title)])]
+  const subjects = [...new Set(['Mathematics','Chemistry','Biology','Physics','Mixed practice',...results.filter(r=>!r.revision).map(r=>r.title)])]
   subjects.forEach(title=>$('subject').add(new Option(title,title)))
   for (let y=2026;y>=2015;y--) $('year').add(new Option(String(y),String(y)))
+  const panel = $('revision')
+  const launch = $('practise')
+  const next = $('next')
+  const finish = $('finish')
+  const back = $('back')
+  let round, before, payload
+
+  function showChanges(container, initial, final, names) {
+    $(container).replaceChildren()
+    for (const name of names) {
+      const a=initial.get(name), b=final.get(name)
+      if (!a || !b) continue
+      const oldRate = a.correct/a.attempted
+      const newRate = b.correct/b.attempted
+      const delta = Math.round((newRate-oldRate)*1000)/10
+      const change = (delta>0?'+':'')+delta+' pp'
+      const progress = line(container,name,percent(a.correct,a.attempted)+' → '+percent(b.correct,b.attempted)+
+        ' ('+change+') · '+b.correct+'/'+b.attempted+' correct overall')
+      if (oldRate<target && newRate>=target) node(progress,'b','Reached 70%').className='milestone'
+    }
+  }
+
+  function ask() {
+    const i = payload.answers.length
+    const item = round[i]
+    const [,prompt,choices,correct,why] = item.question
+    $('position').textContent = 'Question '+(i+1)+' of '+round.length+' · '+item.name
+    $('prompt').textContent = prompt
+    $('answers').replaceChildren()
+    $('feedback').textContent=''
+    next.hidden = true
+    finish.hidden = i===0
+    const indices = choices.map((_,k)=>k)
+    while(indices.length) {
+      const index = indices.splice(Math.floor(Math.random()*indices.length),1)[0]
+      const button = node($('answers'),'button',choices[index])
+      button.onclick=()=>{
+        if (payload.answers.length!==i) return
+        payload.answers.push([item.title,item.year,item.id,index])
+        for (const option of $('answers').children) option.disabled=true
+        button.className='chosen'
+        $('feedback').textContent=(index===correct?'Correct. ':'Correct answer: '+choices[correct]+'. ')+why
+        finish.hidden = payload.answers.length===round.length
+        next.textContent=finish.hidden?'Save and see improvement':'Next question'
+        next.hidden=false
+        next.focus({preventScroll:true})
+      }
+    }
+    $('prompt').focus({preventScroll:true})
+  }
+
+  async function saveRound() {
+    next.disabled=finish.disabled=back.disabled=true
+    try {
+      const result = await api('revision-score',payload)
+      results.unshift(result)
+      render()
+      const after=topicStats(matchingResults(results,payload.subject,payload.year))
+      $('revision-status').textContent='Saved to your account'
+      $('position').textContent='Practice complete'
+      $('prompt').textContent='Your score: '+result.score+' / '+result.total
+      $('feedback').textContent='Your overall accuracy before and after this round. Changes are shown in percentage points (pp).'
+      $('answers').replaceChildren()
+      showChanges('changes',before,after,new Set(result.topics.map(t=>t.name)))
+      next.hidden=finish.hidden=true
+      back.textContent='Back to dashboard'
+      payload=null
+      $('prompt').focus({preventScroll:true})
+    } catch(error) {
+      $('revision-status').textContent='Not saved. '+error.message
+      finish.hidden=true
+      next.hidden=false
+      next.textContent='Retry saving'
+      next.onclick=saveRound
+    } finally {
+      next.disabled=finish.disabled=back.disabled=false
+    }
+  }
+
+  launch.onclick=async()=>{
+    launch.disabled=true
+    $('notice').textContent=''
+    const subject=$('subject').value, year=$('year').value
+    $('subject').disabled=$('year').disabled=true
+    try {
+      const data=await api('revision',{subject,year,student:user.id})
+      if(!data.questions.length) return location.reload()
+      before=topicStats(matchingResults(results,subject,year))
+      round=data.questions
+      payload={subject,year,student:user.id,answers:[],attempt:crypto.randomUUID()}
+      $('changes').replaceChildren()
+      $('revision-status').textContent=''
+      back.textContent='Cancel'
+      next.onclick=()=>payload.answers.length===round.length?saveRound():ask()
+      finish.onclick=saveRound
+      $('dashboard').hidden=true
+      panel.hidden=false
+      ask()
+      panel.scrollIntoView({block:'start'})
+    } catch(error) {report(error)}
+    finally {
+      $('subject').disabled=false
+      $('year').disabled=subject==='Mixed practice'
+      launch.disabled=false
+    }
+  }
+  back.onclick=()=>{
+    if(payload?.answers.length && !confirm('Discard this round without saving?'))return
+    panel.hidden=true
+    $('dashboard').hidden=false
+    $('revision-heading').focus()
+  }
+
   function render() {
     for(const id of ['progress','topics','attempts','stats']) $(id).replaceChildren()
     const subject = $('subject').value
     $('year').disabled = subject === 'Mixed practice'
     if ($('year').disabled) $('year').value = ''
     const year = $('year').value
-    const matching = results.filter(r=>(!subject||r.title===subject)&&(!year||r.year===year))
-    const grouped = new Map(), topics = new Map()
+    const matching = matchingResults(results,subject,year)
+    const grouped = new Map(), topics = topicStats(matching)
     let total=0, correct=0
     for (const r of matching) {
       const title = (r.title+' '+r.year).trim()
@@ -75,14 +189,8 @@ function dashboard({user,results}) {
         correct+=r.score
         total+=r.total
       }
-      for(const t of r.topics){
-        const row=topics.get(t.name)||{name:t.name,correct:0,attempted:0}
-        row.correct+=t.correct
-        row.attempted+=t.attempted
-        topics.set(t.name,row)
-      }
       const date = new Date(r.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
-      line('attempts',title+' Â· '+r.score+'/'+r.total,date+' Â· '+(r.retry?'Wrong-answer retry':'Full test')+' Â· '+(r.total-r.attempted)+' unanswered')
+      line('attempts',title+' Â· '+r.score+'/'+r.total,date+' Â· '+(r.revision?'Weak topics':r.retry?'Wrong-answer retry':'Full test')+' Â· '+(r.total-r.attempted)+' unanswered')
     }
     for(const [title,rows] of grouped){
       const last=rows[0], first=rows[rows.length-1]
@@ -97,8 +205,15 @@ function dashboard({user,results}) {
       const link=node(row,'a','Practise again â†’')
       link.href='resources.html?subject='+encodeURIComponent(last.title)+'&year='+last.year+'#practice'
     }
-    const weak=[...topics.values()].filter(t=>t.correct/t.attempted<0.7)
-      .sort((a,b)=>a.correct/a.attempted-b.correct/b.attempted||b.attempted-a.attempted)
+    const weak=weakTopics(topics)
+    launch.hidden=!weak.length
+    const recent=matching.findIndex(r=>r.revision)
+    $('recent').hidden=recent<0
+    if(recent>=0) {
+      const earlier=topicStats(matching.slice(recent+1))
+      const later=topicStats(matching.slice(recent))
+      showChanges('recent-changes',earlier,later,new Set(matching[recent].topics.map(t=>t.name)))
+    }
     for(const t of weak)line('topics',t.name,t.correct+' of '+t.attempted+' correct Â· '+percent(t.correct,t.attempted))
     for(const [label,value] of [['Attempts',matching.length],['Full-test score',percent(correct,total)],['To revise',weak.length]]) {
       const block=node($('stats'),'div','')
@@ -113,7 +228,7 @@ function dashboard({user,results}) {
   render()
 }
 window.addEventListener('focus',async ()=>{
-  if ($('dashboard').hidden) return
+  if ($('dashboard').hidden && $('revision').hidden) return
   try {
     const state = await api('me')
     if (!state.user || $('name').textContent !== 'Welcome, ' + state.user.username) location.reload()

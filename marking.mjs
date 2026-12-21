@@ -1,3 +1,4 @@
+import { matchingResults, topicStats, weakTopics } from './progress.js'
 import { readFileSync } from 'node:fs'
 
 const curriculum = {
@@ -28,7 +29,7 @@ function add(test, indices) {
   const rows = test.items.map(([subject,,choices,answer], i) => {
     const topic = curriculum[subject]?.[indices[i]]
     if (!topic) throw Error('Unknown topic for ' + key)
-    return {subject,topic,answer,count:choices.length}
+    return {subject,topic,answer,count:choices.length,question:test.items[i]}
   })
   banks.set(key, rows)
 }
@@ -63,4 +64,66 @@ export function mark({title,year,retry,answers,total}) {
     topics.set(key, stats)
   }
   return {title,year,retry,total,attempted:answers.length,score,topics:[...topics.values()],at:Date.now()}
+}
+
+// Use the original question order for marking and a fresh order for practice.
+function revisionPool(results, subject, year) {
+  const rows = matchingResults(results,subject,year)
+  const weak = weakTopics(topicStats(rows))
+  // Keep revision activity tied to editions the student actually attempted.
+  const sources = new Set(rows.flatMap(r=>r.topics.map(t=>
+    JSON.stringify([t.title ?? r.title,t.year ?? r.year,t.name]))))
+  const pools = new Map(weak.map(t=>[t.name,[]]))
+  for (const [key, bank] of banks) {
+    const [title,edition] = JSON.parse(key)
+    if ((subject && title!==subject) || (year && edition!==year)) continue
+    bank.forEach(({subject,topic,question},id)=>{
+      const name = subject + ' · ' + topic
+      const pool = pools.get(name)
+      if (pool && sources.has(JSON.stringify([title,edition,name]))) pool.push({name,title,year:edition,id,question})
+    })
+  }
+  return pools
+}
+
+export function revisionQuestions(results, subject, year) {
+  const pools = revisionPool(results,subject,year)
+  const questions = []
+  while (questions.length < 10) {
+    const count = questions.length
+    for (const pool of pools.values()) {
+      if (!pool.length) continue
+      questions.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+      if (questions.length === 10) break
+    }
+    if (questions.length === count) break
+  }
+  return questions
+}
+
+export function markRevision(results,{subject,year,answers}) {
+  if (typeof subject!=='string' || typeof year!=='string' || !Array.isArray(answers) ||
+      answers.length<1 || answers.length>10) return
+  const pools = revisionPool(results,subject,year)
+  const items = new Map()
+  for (const pool of pools.values()) {
+    for (const q of pool) items.set(JSON.stringify([q.title,q.year,q.id]),q)
+  }
+  const topics = new Map()
+  let score = 0
+  for (const pair of answers) {
+    if (!Array.isArray(pair)) return
+    const [title,edition,id,choice] = pair
+    const key = JSON.stringify([title,edition,id])
+    const q = items.get(key)
+    if (!q || !Number.isInteger(choice) || choice<0 || choice>=q.question[2].length) return
+    items.delete(key)
+    const bucket = JSON.stringify([title,edition,q.name])
+    const t = topics.get(bucket) || {title,year:edition,name:q.name,attempted:0,correct:0}
+    t.attempted++
+    if (choice === q.question[3]) { score++; t.correct++ }
+    topics.set(bucket,t)
+  }
+  return {title:'Topic practice',year:'',revision:true,retry:true,total:answers.length,
+    attempted:answers.length,score,topics:[...topics.values()],at:Date.now()}
 }

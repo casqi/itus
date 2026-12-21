@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { homedir } from 'node:os'
-import { mark } from './marking.mjs'
+import { mark, revisionQuestions, markRevision } from './marking.mjs'
 
 const port = Number(process.env.PORT || 4178)
 const data = process.env.ITUS_DATA || join(process.env.LOCALAPPDATA || homedir(), 'ItusTaabsii','students')
@@ -56,9 +56,17 @@ async function api(req,res,path) {
     session('',0)
     return send(200,{ok:true})
   }
-  if (path==='/api/results') {
+  if (['/api/results','/api/revision','/api/revision-score'].includes(path)) {
     if (!user || user.id!==body.student) return fail(401,'Sign back into the original account and retry saving.')
-    const result=mark(body)
+    const history = () => db.prepare('SELECT result FROM results WHERE student=? ORDER BY rowid DESC')
+      .all(user.id).map(row=>JSON.parse(row.result))
+    if (path==='/api/revision') {
+      return send(200,{questions:revisionQuestions(history(),body.subject,body.year)})
+    }
+    if (typeof body.attempt !== 'string') return fail(400,'Missing attempt.')
+    const previous = db.prepare('SELECT result FROM results WHERE student=? AND attempt=?').get(user.id,body.attempt)
+    if (previous) return send(200,JSON.parse(previous.result))
+    const result=path==='/api/results' ? mark(body) : markRevision(history(),body)
     if (!result || !/^[a-f0-9-]{36}$/.test(body.attempt)) return fail(400,'Invalid attempt.')
     db.prepare('INSERT OR IGNORE INTO results VALUES (?,?,?)').run(user.id,body.attempt,JSON.stringify(result))
     return send(200,JSON.parse(db.prepare('SELECT result FROM results WHERE student=? AND attempt=?').get(user.id,body.attempt).result))

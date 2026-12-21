@@ -5,7 +5,7 @@
 <link rel="icon" href="images/itus-itaabsii.png">
 <link rel="stylesheet" href="css/12df4f4673d595f4.css">
 <link rel="stylesheet" href="css/student.css">
-<script defer src="student.js"></script></head>
+<script type="module" src="student.js"></script></head>
 <body class="nunito_7b9930fd-module__ppUpJq__className">
 <header><a href="index.html"><img src="images/itus-itaabsii.png" alt="">ITUS TAABSII Labs</a>
 <nav><a href="resources.html#practice">Exam Prep</a><button id="logout" hidden>Sign out</button></nav></header>
@@ -30,7 +30,22 @@
 <div id="stats"></div>
 <div class="panels">
 <section><h2>Subject progress</h2><p>Latest and best full-test scores by edition.</p><div id="progress"></div></section>
-<section><h2>Topics to revise</h2><p>Topics below 70% accuracy across attempted questions, including retries. Start with the lowest accuracy.</p><div id="topics"></div></section>
+<section><h2 id="revision-heading" tabindex="-1">Topics to revise</h2><p>Topics below 70% accuracy across attempted questions, including retries. Start with the lowest accuracy.</p><button class="primary" id="practise" hidden>Practise weak topics →</button>
+<div id="topics"></div></section>
 </div>
+<section id="recent" hidden><h2>Latest topic practice</h2><p>Overall accuracy before and after your last round in this selection. Changes are in percentage points (pp).</p><div id="recent-changes"></div></section>
 <section><h2>Score history</h2><div id="attempts"></div></section>
-</div></main></body></html>
+</div>
+<section id="revision" hidden>
+<div class="kicker" id="position"></div>
+<h2 id="prompt" tabindex="-1"></h2>
+<div id="answers"></div>
+<p id="feedback" role="status"></p>
+<div id="changes"></div>
+<p id="revision-status" role="status"></p>
+<div class="actions">
+<button class="primary" id="next" hidden>Next question</button>
+<button id="finish" hidden>Finish and save</button>
+<button id="back">Cancel</button>
+</div>
+</section></main></body></html>

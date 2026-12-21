@@ -36,3 +36,16 @@ progress{height:8px;accent-color:#ff6600}
 #progress,#attempts,#topics{max-height:430px;overflow:auto}
 #notice:not(:empty){padding:14px;border:1px solid #788bff44;border-radius:12px}
 @media(max-width:650px){.panels{grid-template-columns:1fr}#stats{gap:6px}#stats>div{padding:9px}#stats span{font-size:13px}nav{gap:12px}header{gap:10px}}
+
+#practise{margin-top:16px}
+#recent{margin-bottom:18px}
+#revision{max-width:780px;margin:0 auto;scroll-margin-top:24px}
+#prompt{margin:18px 0;overflow-wrap:anywhere}
+#answers,.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#answers button,#finish,#back{border-radius:14px;border:1px solid #788bff99;padding:12px 16px;overflow-wrap:anywhere;color:inherit}
+#answers button:enabled:hover,#answers button.chosen{border-color:#ff6600;background:#ff66001a}
+button:disabled{opacity:.6;cursor:default}
+#answers button.chosen{opacity:1}
+#feedback,#revision-status{margin-top:18px}
+#revision-status,.milestone{color:var(--accent,#ffa66a);font-weight:800}
+#revision-heading:focus,#prompt:focus{outline:none}
