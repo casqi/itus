@@ -15,7 +15,7 @@ function showGrade() {
   if (active) {
     previousGrade = grades.querySelector('[href="#' + active.id + '"]')
     const heading = active.querySelector('h1')
-    document.title = heading.textContent + ' | ITUS ITAABSII'
+    document.title = heading.textContent + ' | ITUS TAABSII Labs'
     window.scrollTo({top:0,behavior:'instant'})
     heading.focus({preventScroll:true})
   } else {
