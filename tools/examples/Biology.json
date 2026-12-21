@@ -4,11 +4,11 @@
   "questions": [
     {
       "number": "1",
-      "prompt": "Which cell structure controls what enters and leaves the cell?",
+      "prompt": "A pupil touches a hot object. Which neuron carries the impulse from the skin to the spinal cord?",
       "choices": [
-        "Nucleus",
-        "Cell membrane",
-        "Ribosome"
+        "Motor neuron",
+        "Sensory neuron",
+        "Relay neuron"
       ],
       "labels": [
         "A",
@@ -16,16 +16,16 @@
         "C"
       ],
       "answer": "B",
-      "explanation": "The cell membrane is selectively permeable. It regulates which substances cross it.",
+      "explanation": "A sensory neuron carries impulses from receptors to the central nervous system. A motor neuron carries the response to a muscle.",
       "approved": true
     },
     {
       "number": "2",
-      "prompt": "Which process releases energy from glucose in cells?",
+      "prompt": "Which hormone promotes glucose uptake by muscle cells after a meal?",
       "choices": [
-        "Cellular respiration",
-        "Transpiration",
-        "Pollination"
+        "Insulin",
+        "Glucagon",
+        "Adrenaline"
       ],
       "labels": [
         "A",
@@ -33,16 +33,16 @@
         "C"
       ],
       "answer": "A",
-      "explanation": "Cellular respiration transfers energy from glucose to ATP for cell activities.",
+      "explanation": "Insulin helps muscle cells take up glucose and store it as glycogen, lowering blood glucose.",
       "approved": true
     },
     {
       "number": "3",
-      "prompt": "Which tissue carries water from roots to leaves?",
+      "prompt": "What happens when the elbow bends as a student lifts a book?",
       "choices": [
-        "Phloem",
-        "Epidermis",
-        "Xylem"
+        "Both muscles relax",
+        "The triceps contracts and the biceps relaxes",
+        "The biceps contracts and the triceps relaxes"
       ],
       "labels": [
         "A",
@@ -50,16 +50,16 @@
         "C"
       ],
       "answer": "C",
-      "explanation": "Water and dissolved minerals travel up the xylem. Phloem transports sugars.",
+      "explanation": "The biceps pulls the forearm up. The opposing triceps relaxes to allow flexion.",
       "approved": true
     },
     {
       "number": "4",
-      "prompt": "Where does most nutrient absorption take place in humans?",
+      "prompt": "A DNA template reads 3\u2032-TAC GGA-5\u2032. Which mRNA sequence is transcribed?",
       "choices": [
-        "Stomach",
-        "Small intestine",
-        "Oesophagus"
+        "5\u2032-TAC GGA-3\u2032",
+        "5\u2032-AUG CCU-3\u2032",
+        "5\u2032-ATG CCT-3\u2032"
       ],
       "labels": [
         "A",
@@ -67,7 +67,58 @@
         "C"
       ],
       "answer": "B",
-      "explanation": "Villi in the small intestine provide a large surface area for nutrient absorption.",
+      "explanation": "RNA bases pair with the DNA template in the opposite direction. RNA uses uracil in place of thymine.",
+      "approved": true
+    },
+    {
+      "number": "5",
+      "prompt": "In a cross Aa \u00d7 aa, what fraction of offspring are expected to have genotype aa?",
+      "choices": [
+        "1/4",
+        "3/4",
+        "1/2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The aa parent always passes on a. The Aa parent passes on a half the time.",
+      "approved": true
+    },
+    {
+      "number": "6",
+      "prompt": "A bacterium is engineered to make human insulin. Which molecule can carry the insulin gene into the bacterium?",
+      "choices": [
+        "A plasmid",
+        "A ribosome",
+        "A glucose molecule"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "A plasmid is a small circular DNA molecule that can carry an inserted gene into bacteria.",
+      "approved": true
+    },
+    {
+      "number": "7",
+      "prompt": "Which action best protects biodiversity in a Somali coastal mangrove habitat?",
+      "choices": [
+        "Replace all native trees with one fast-growing species",
+        "Restore native mangroves and protect breeding areas",
+        "Clear tidal channels for construction"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Native mangroves provide shelter and nursery sites for many species. Restoring them protects the wider community.",
       "approved": true
     }
   ]

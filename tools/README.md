@@ -41,6 +41,15 @@ Set a unique title and mark individual questions approved only after checking th
 python tools/pdf_quiz.py build "$HOME/ExamReview"
 ```
 
-This rebuilds quiz-bank.js from all cleared drafts in that folder. Keep all desired subject drafts together. To retain the bundled Biology and Physics examples, include their reviewed JSON files from tools/examples. The original eight-question mixed quiz lives separately in exams.js.
+This rebuilds quiz-bank.js from all cleared drafts in that folder. Keep all desired subject drafts together. To retain the four bundled Form 4 tests, include their reviewed JSON files from tools/examples. The original eight-question mixed quiz lives separately in exams.js.
 
 Open resources.html and choose each test. Verify the score and explanations before deploying. Only reviewed quiz data goes into the bank. Raw pages, fields, PDFs and file paths stay out. The static quiz delivers answers to the browser, so use it for practice only.
+
+## Somali Form 4 coverage
+
+The four practice sets follow the unit order of the Somali Form 4 textbooks, with one original question per unit. The mixed set adds two questions per subject. These are practice samples, with no claim of official exam weighting or endorsement.
+
+- [Mathematics textbook contents](https://sheerxirfad.com/library/mathematics-secondary-form-four-student-book) (7 units)
+- [Chemistry unit outline](https://sheerxirfad.com/exam-prep/form-4-chemistry) (8 units)
+- [Biology unit outline](https://sheerxirfad.com/exam-prep/form-4-biology) (7 units)
+- [Physics unit outline](https://sheerxirfad.com/exam-prep/form-4-physics) (11 units)

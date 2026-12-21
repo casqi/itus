@@ -1,0 +1,142 @@
+{
+  "title": "Chemistry",
+  "cleared_for_publication": true,
+  "questions": [
+    {
+      "number": "1",
+      "prompt": "Which hydrocarbon contains a carbon\u2013carbon double bond?",
+      "choices": [
+        "Ethane",
+        "Ethyne",
+        "Ethene"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Ethene is an alkene. Its two carbon atoms share two pairs of electrons.",
+      "approved": true
+    },
+    {
+      "number": "2",
+      "prompt": "Which compound is an ether?",
+      "choices": [
+        "CH\u2083CH\u2082OH",
+        "CH\u2083OCH\u2083",
+        "CH\u2083COOH"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "An ether has an oxygen atom between two carbon groups. Here both groups are methyl groups.",
+      "approved": true
+    },
+    {
+      "number": "3",
+      "prompt": "Which compound is a ketone?",
+      "choices": [
+        "CH\u2083COCH\u2083",
+        "CH\u2083CHO",
+        "CH\u2083COOH"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "In propanone the carbonyl carbon is bonded to two carbon groups. The other compounds are an aldehyde and an acid.",
+      "approved": true
+    },
+    {
+      "number": "4",
+      "prompt": "What type of bond joins amino acids in a protein chain?",
+      "choices": [
+        "Glycosidic",
+        "Peptide",
+        "Ionic"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "A peptide bond forms between the carboxyl group of one amino acid and the amino group of another.",
+      "approved": true
+    },
+    {
+      "number": "5",
+      "prompt": "A neutral atom has outer electron configuration 3s\u00b2 3p\u2075. Which group contains it?",
+      "choices": [
+        "Group 15",
+        "Group 16",
+        "Group 17"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The atom has seven outer electrons. This is the valence configuration of a halogen.",
+      "approved": true
+    },
+    {
+      "number": "6",
+      "prompt": "A reaction produces 48 cm\u00b3 of gas in the first 12 seconds. What is the average rate of gas production?",
+      "choices": [
+        "4 cm\u00b3/s",
+        "36 cm\u00b3/s",
+        "576 cm\u00b3/s"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Divide the change in gas volume by the time interval. 48 \u00f7 12 = 4 cm\u00b3/s.",
+      "approved": true
+    },
+    {
+      "number": "7",
+      "prompt": "For N\u2082(g) + 3H\u2082(g) \u21cc 2NH\u2083(g), what happens when the volume decreases at constant temperature?",
+      "choices": [
+        "More N\u2082 forms",
+        "More NH\u2083 forms",
+        "The equilibrium position stays fixed"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Compression favours the side with fewer gas molecules. The product side has two moles of gas for every four on the reactant side.",
+      "approved": true
+    },
+    {
+      "number": "8",
+      "prompt": "A nucleus with mass number 210 and atomic number 84 emits an alpha particle. What are the new numbers, respectively?",
+      "choices": [
+        "210 and 85",
+        "208 and 80",
+        "206 and 82"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "An alpha particle carries two protons and two neutrons. The mass number falls by four and the atomic number by two.",
+      "approved": true
+    }
+  ]
+}

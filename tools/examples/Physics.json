@@ -4,62 +4,11 @@
   "questions": [
     {
       "number": "1",
-      "prompt": "A 60 W lamp runs for 5 seconds. How much energy does it use?",
+      "prompt": "A pendulum completes 15 oscillations in 30 seconds. What is its period?",
       "choices": [
-        "12 J",
-        "55 J",
-        "300 J"
-      ],
-      "labels": [
-        "A",
-        "B",
-        "C"
-      ],
-      "answer": "C",
-      "explanation": "Energy equals power multiplied by time. 60 W \u00d7 5 s = 300 J.",
-      "approved": true
-    },
-    {
-      "number": "2",
-      "prompt": "A cart moves east at constant velocity. What is the net force on it?",
-      "choices": [
-        "Zero",
-        "Eastward",
-        "Westward"
-      ],
-      "labels": [
-        "A",
-        "B",
-        "C"
-      ],
-      "answer": "A",
-      "explanation": "Constant velocity means zero acceleration. The net force is therefore zero.",
-      "approved": true
-    },
-    {
-      "number": "3",
-      "prompt": "Which device measures current in a circuit?",
-      "choices": [
-        "Ammeter",
-        "Voltmeter",
-        "Thermometer"
-      ],
-      "labels": [
-        "A",
-        "B",
-        "C"
-      ],
-      "answer": "A",
-      "explanation": "An ammeter measures the flow of charge and is connected in series.",
-      "approved": true
-    },
-    {
-      "number": "4",
-      "prompt": "A sound wave travels 680 m in 2 seconds. What is its speed?",
-      "choices": [
-        "1360 m/s",
-        "340 m/s",
-        "682 m/s"
+        "0.5 s",
+        "2 s",
+        "15 s"
       ],
       "labels": [
         "A",
@@ -67,7 +16,177 @@
         "C"
       ],
       "answer": "B",
-      "explanation": "Divide the distance by the time. 680 m divided by 2 s is 340 m/s.",
+      "explanation": "The period is the time for one oscillation. Divide 30 seconds by 15.",
+      "approved": true
+    },
+    {
+      "number": "2",
+      "prompt": "A wave travels at 12 m/s with a frequency of 4 Hz. What is its wavelength?",
+      "choices": [
+        "3 m",
+        "8 m",
+        "48 m"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Wave speed equals frequency times wavelength. Divide 12 m/s by 4 Hz to get 3 m.",
+      "approved": true
+    },
+    {
+      "number": "3",
+      "prompt": "A student hears an echo 0.6 s after clapping. Sound travels at 340 m/s. How far away is the wall?",
+      "choices": [
+        "204 m",
+        "170 m",
+        "102 m"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Sound travels to the wall and back. The one-way distance is 340 \u00d7 0.6 \u00f7 2 = 102 m.",
+      "approved": true
+    },
+    {
+      "number": "4",
+      "prompt": "A light ray strikes a plane mirror at 30\u00b0 to the mirror surface. What is the angle of reflection measured from the normal?",
+      "choices": [
+        "30\u00b0",
+        "60\u00b0",
+        "90\u00b0"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The normal is perpendicular to the mirror. The incident angle is 90\u00b0 \u2212 30\u00b0 = 60\u00b0, and the reflected angle equals it.",
+      "approved": true
+    },
+    {
+      "number": "5",
+      "prompt": "Light travels at 3 \u00d7 10\u2078 m/s in vacuum and 2 \u00d7 10\u2078 m/s in glass. What is the refractive index of the glass?",
+      "choices": [
+        "1.5",
+        "0.67",
+        "2.0"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The refractive index is the speed in vacuum divided by the speed in the material.",
+      "approved": true
+    },
+    {
+      "number": "6",
+      "prompt": "Why does a glass prism split white light into colours?",
+      "choices": [
+        "Each colour enters at a different time",
+        "The prism creates new wavelengths",
+        "The refractive index varies with wavelength"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Different wavelengths travel at different speeds in glass and bend through different angles.",
+      "approved": true
+    },
+    {
+      "number": "7",
+      "prompt": "Which change increases the induced voltage when a magnet enters a coil along the same path?",
+      "choices": [
+        "Moving the magnet more slowly",
+        "Moving the magnet faster",
+        "Holding the magnet still inside the coil"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "A faster change in magnetic flux linkage induces a larger voltage.",
+      "approved": true
+    },
+    {
+      "number": "8",
+      "prompt": "A sinusoidal AC supply has a peak voltage of 100\u221a2 V. What is its rms voltage?",
+      "choices": [
+        "100 V",
+        "200 V",
+        "50 V"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "For a sinusoidal voltage, divide the peak by \u221a2 to obtain the rms value.",
+      "approved": true
+    },
+    {
+      "number": "9",
+      "prompt": "Which component allows current to flow mainly in one direction in a rectifier?",
+      "choices": [
+        "Capacitor",
+        "Resistor",
+        "Diode"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "A diode conducts when forward biased and blocks most reverse current.",
+      "approved": true
+    },
+    {
+      "number": "10",
+      "prompt": "If the frequency of a photon doubles, how does its energy change?",
+      "choices": [
+        "It halves",
+        "It doubles",
+        "It stays constant"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Photon energy is E = hf. Planck\u2019s constant is fixed, so energy is proportional to frequency.",
+      "approved": true
+    },
+    {
+      "number": "11",
+      "prompt": "A sample contains 80 mg of a radioactive isotope with a half-life of 6 hours. How much of that isotope remains after 18 hours?",
+      "choices": [
+        "10 mg",
+        "20 mg",
+        "40 mg"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Three half-lives pass. The amount falls from 80 to 40, then 20, then 10 mg.",
       "approved": true
     }
   ]
