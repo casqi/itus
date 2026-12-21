@@ -13,7 +13,7 @@ let attemptId, version, optionOrders
 
 async function draftRequest(action, body) {
   const response = await fetch('/api/'+action, {
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+    method:'POST',keepalive:action==='pause',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
     signal:AbortSignal.timeout(10000)
   })
   const data = await response.json()
@@ -56,6 +56,50 @@ function formatTime(ms) {
   return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
 }
 
+const saveStatus = session.querySelector('.autosave')
+let writer, sequence, checkpoint
+function snapshot(remaining) {
+  const reviewed = []
+  stage.querySelectorAll('.exam-list li').forEach((row,i)=>{
+    if (row.querySelector('input:checked')) reviewed.push(i)
+  })
+  return {student:owner,attempt:attemptId,version,writer,sequence:++sequence,saveId:crypto.randomUUID(),
+    title:current.title,year:current.year,retry:retryOnly,remaining,
+    order:questions.map(q=>current.items.indexOf(q)),options:optionOrders,answers:[...responses],reviewed}
+}
+
+async function autosave() {
+  if (!owner || !deadline || answered===questions.length) return
+  const remaining = deadline-Date.now()
+  if (remaining<=0) return tick()
+  const draft = snapshot(remaining)
+  saveStatus.textContent = 'Saving…'
+  const stillCurrent = () => writer===draft.writer && sequence===draft.sequence && deadline
+  try {
+    await draftRequest('pause', draft)
+    if (stillCurrent()) {
+      saveStatus.textContent = 'Saved'
+      pauseNotice.textContent = ''
+    }
+  } catch (error) {
+    if (stillCurrent()) {
+      saveStatus.textContent = 'Not saved'
+      pauseNotice.textContent = 'Autosave failed. '+error.message+' Keep this page open while we retry.'
+    }
+  }
+}
+
+// A complete snapshot can arrive before an earlier save. The server keeps the newest one.
+window.addEventListener('pagehide', autosave)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) autosave()
+})
+window.addEventListener('online', autosave)
+stage.addEventListener('change', event => {
+  if (event.target.matches('.exam-list input[type=checkbox]')) autosave()
+})
+
+
 paperBack.onclick = async () => {
   if (answered===questions.length) return returnToTests()
   if (!tick()) return
@@ -69,14 +113,8 @@ paperBack.onclick = async () => {
   deadline=null
   session.inert=true
   pauseNotice.textContent='Saving your exam…'
-  const reviewed = []
-  stage.querySelectorAll('.exam-list li').forEach((row,i)=>{
-    if (row.querySelector('input:checked')) reviewed.push(i)
-  })
   try {
-    await draftRequest('pause',{student:owner,attempt:attemptId,version,saveId:crypto.randomUUID(),
-      title:current.title,year:current.year,retry:retryOnly,remaining,
-      order:questions.map(q=>current.items.indexOf(q)),options:optionOrders,answers:[...responses],reviewed})
+    await draftRequest('pause', snapshot(remaining))
     pauseNotice.textContent=''
     session.inert=false
     returnToTests()
@@ -106,7 +144,7 @@ function showCovers(card,test) {
   const art = card.querySelector('.cover-art')
   const combined = test === quick
   card.classList.toggle('combined',combined)
-  for (const name of combined ? Object.keys(covers) : [test.title]) {
+  for (const name of combined ? [] : [test.title]) {
     if (!covers[name]) continue
     const image = document.createElement('img')
     image.src = 'images/form4-' + covers[name] + '.png'
@@ -221,13 +259,13 @@ function records(test) {
 
 function saveResult() {
   if (saveMessage) return
-  if (!responses.size && !version) {
+  if (!responses.size && !version && !sequence) {
     saveMessage = 'No answers submitted. No score saved.'
     return
   }
   if (owner) {
     saveMessage = 'Saving score…'
-    pending = {student:owner,attempt:attemptId,version,title:current.title,year:current.year,
+    pending = {student:owner,attempt:attemptId,version,writer,title:current.title,year:current.year,
       total:questions.length,retry:retryOnly,answers:Array.from(responses, ([i,answer])=>[current.items.indexOf(questions[i]),answer])}
     saving = syncResult(pending)
     return
@@ -358,8 +396,8 @@ function renderSelection() {
   cards.clear()
   grid.replaceChildren()
   for (const test of [...tests,quick]) {
+    if (test !== quick && years.value !== test.year) continue
     if (subjects.value && test.title !== subjects.value) continue
-    if (test !== quick && years.value && years.value !== test.year) continue
     const card = template.content.firstElementChild.cloneNode(true)
     showCovers(card,test)
     card.querySelector('.edition').textContent = test.year ? 'Form 4 · ' + test.year + ' practice' : 'Form 4 · All subjects'
@@ -395,6 +433,10 @@ function start(test, subset = null, draft = null) {
   owner = profile.user?.id
   accountLink.hidden = true
   version = draft?.version || 0
+  writer = owner ? crypto.randomUUID() : null
+  sequence = 0
+  saveStatus.hidden = !owner
+  saveStatus.textContent = draft ? 'Resumed' : 'Autosave on'
   attemptId = draft?.attempt || (owner ? crypto.randomUUID() : null)
   pauseNotice.textContent=''
   catalog.querySelector('.resume-notice').textContent=''
@@ -424,6 +466,11 @@ function start(test, subset = null, draft = null) {
   interval = setInterval(tick, 250)
   if (!tick()) return
   showPaper(draft?.reviewed || [])
+  if (owner) {
+    checkpoint = setInterval(() => {
+      if (!document.hidden && (version || sequence || answered)) autosave()
+    }, 10000)
+  }
   practice.scrollIntoView({block:'start'})
 }
 
@@ -443,7 +490,7 @@ document.addEventListener('visibilitychange', tick)
 function showPaper(reviewed) {
   stage.innerHTML = '<h3 tabindex="-1"></h3><p>Answer in any order. Your first choice is final. Tick Check answer to see the explanation.</p><ol class="exam-list"></ol>'
   stage.querySelector('h3').textContent = [current.title,current.year,retryOnly ? 'Wrong answers' : 'Practice'].filter(Boolean).join(' · ')
-  if (owner) stage.querySelector('p').textContent += ' Use the back arrow to pause and save.'
+  if (owner) stage.querySelector('p').textContent += ' Each answer saves automatically. Resume later from your dashboard.'
   const list = stage.querySelector('.exam-list')
   const count = session.querySelector('.answered')
   count.hidden = false
@@ -468,6 +515,7 @@ function showPaper(reviewed) {
         count.textContent = answered + ' / ' + questions.length + ' answered'
         const check = addReview(row,question,index,i+1,false)
         check.focus({preventScroll:true})
+        if (answered < questions.length) autosave()
         if (answered === questions.length) {
           stopTimer()
           advance.textContent = 'See my score'
@@ -486,7 +534,10 @@ function showPaper(reviewed) {
       chosen.classList.add('chosen')
       chosen.setAttribute('aria-pressed','true')
       const check = addReview(row,question,index,i+1,false)
-      if (reviewed.includes(i)) check.click()
+      if (reviewed.includes(i)) {
+        check.checked = true
+        check.onchange()
+      }
     }
     list.append(row)
   })
@@ -496,6 +547,8 @@ function showPaper(reviewed) {
 
 function stopTimer() {
   clearInterval(interval)
+  clearInterval(checkpoint)
+  saveStatus.hidden = true
   deadline = null
   clock.hidden = true
 }

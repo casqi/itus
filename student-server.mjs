@@ -76,7 +76,13 @@ async function api(req,res,path) {
     if (!validDraft(body)) return fail(400,'Unable to save this exam.')
     if (db.prepare('SELECT 1 FROM results WHERE student=? AND attempt=?').get(...key))
       return fail(409,'This attempt has already been submitted.')
-    if (existing && existing.version!==body.version) {
+    // Allow concurrent snapshots from one running paper, but never let an
+    // old tab overwrite a different browser's newer resume session.
+    const sameWriter = existing && body.writer && existing.writer===body.writer
+    if (body.writer && (typeof body.writer!=='string' || !Number.isSafeInteger(body.sequence) || body.sequence<1))
+      return fail(400,'Invalid save sequence.')
+    if (sameWriter && body.sequence<=existing.sequence) return send(200,{ok:true})
+    if (existing && !sameWriter && existing.version!==body.version) {
       if (existing.saveId===body.saveId) return send(200,{ok:true})
       return fail(409,'A newer copy is already saved. Resume it from your dashboard.')
     }
@@ -106,9 +112,10 @@ async function api(req,res,path) {
     if (previous) return send(200,JSON.parse(previous.result))
     if (path==='/api/results') {
       const row=db.prepare('SELECT draft FROM drafts WHERE student=? AND attempt=?').get(user.id,body.attempt)
+      if (!row && Array.isArray(body.answers) && !body.answers.length) return send(200,{empty:true})
       if (row) {
         const draft=JSON.parse(row.draft)
-        if (draft.version!==body.version || draft.title!==body.title || draft.year!==body.year ||
+        if ((draft.version!==body.version && !(body.writer && draft.writer===body.writer)) || draft.title!==body.title || draft.year!==body.year ||
             draft.retry!==body.retry || draft.order.length!==body.total)
           return fail(409,'A newer version of this exam is saved.')
         if (!Array.isArray(body.answers) || body.answers.some(pair=>!Array.isArray(pair) || !draft.order.includes(pair[0])))

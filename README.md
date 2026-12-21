@@ -20,4 +20,6 @@ This local practice site ships answers to browsers. It is unsuitable for supervi
 
 ### Paused exams
 
-Sign in before starting an exam. The in-paper back arrow saves the current question order, option order, locked answers, open reviews and remaining time. Resume from Exam Prep or the student dashboard. Each saved attempt belongs to one student. Time does not run while paused. Submitting or timing out closes that draft. An unanswered paper earns no score. Browser navigation and closing the tab do not trigger a save.
+Sign in before starting. Each answer and review toggle saves a full snapshot to the local student server. Active attempts checkpoint the remaining time every ten seconds. The browser also requests a final save when hiding or leaving the page. If the browser or computer stops abruptly, the latest successful save is used. Use the paper’s back arrow to wait for confirmation before leaving.
+
+Resume from Exam Prep or the student dashboard. Order, choices, locked answers, open reviews and remaining time are restored. Time does not run while paused. Submitted attempts leave the draft list. Guest practice has no account autosave.
