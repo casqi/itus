@@ -6,6 +6,13 @@ const session = practice.querySelector('.session')
 const stage = session.querySelector('.stage')
 const advance = session.querySelector('.advance')
 const clock = session.querySelector('time')
+const paperBack = session.querySelector('.paper-back')
+paperBack.onclick = () => {
+  if (answered && answered < questions.length) {
+    if (!tick() || !confirm('Leave this test and discard your answers? Choose End test instead to save a partial score.') || !tick()) return
+  }
+  returnToTests()
+}
 const tests = [...(window.practiceYears || []), ...(window.quizBank || []).map(test => ({year:'2026', ...test}))]
 const quick = {title:'Mixed practice', items:mixed, year:''}
 const covers = {
@@ -198,6 +205,7 @@ function addReview(parent, question, selectedIndex, number, expanded) {
 }
 
 function finish(reason) {
+  paperBack.hidden = true
   stopTimer()
   session.querySelector('.answered').hidden = true
   saveResult()
@@ -311,6 +319,7 @@ function start(test, subset = null) {
   score = answered = 0
   catalog.hidden = true
   session.hidden = false
+  paperBack.hidden = false
   clock.hidden = false
   session.querySelector('.exit').textContent = 'End test'
   deadline = Date.now() + questions.length * 60000
@@ -385,6 +394,8 @@ function stopTimer() {
 
 function returnToTests() {
   if (!canLeave()) return
+  stopTimer()
+  accountLink.hidden = false
   ready = refreshProfile()
   renderHistory()
   session.hidden = true

@@ -110,3 +110,10 @@
 @media (prefers-reduced-motion:no-preference) {
   .preview:has(.launch:active) {transform:scale(.98);transition-duration:70ms}
 }
+
+#practice .paper-back {display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+#practice .paper-back:hover {box-shadow:0 0 0 3px #ff660044}
+#practice .paper-back:focus-visible {outline:3px solid #788bff;outline-offset:3px}
+@media(max-width:420px){
+  .session-tools:has(+ .stage .exam-list) .answered {order:4;width:100%;text-align:center}
+}
