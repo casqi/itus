@@ -39,3 +39,6 @@
 @media(prefers-reduced-motion:reduce){
  .grade-card,.grade-card img,.grade-card svg{transition:none;transform:none!important}
 }
+.grade-status{position:absolute;top:15px;left:16px;background:#18143b;color:#fff;border-radius:24px;padding:6px 13px;font-size:13px;font-weight:800}
+.grade-card[href="#grade-12"] .grade-status{background:#ff6600;color:#060311}
+.grade-card[href="#grade-12"]>span:first-of-type{font-size:clamp(18px,5vw,24px)}
