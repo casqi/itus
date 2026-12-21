@@ -87,28 +87,26 @@
     <div class="student-row"><h2 id="practice-heading">Test Yourself Before the Exam</h2><a id="student-link" href="student.html">Student sign in →</a></div>
     <div class="catalog">
      <p>Original Somali Form 4 practice. Years label sets, not official papers.</p>
-     <div class="test-builder">
-      <div class="choices">
-       <div class="pick-label" id="subject-label"><span>01</span> Choose a subject</div>
-       <div class="subjects" role="group" aria-labelledby="subject-label"></div>
-       <div class="pick-label" id="year-label"><span>02</span> Practice year</div>
-       <div class="years" role="group" aria-labelledby="year-label"></div>
-      </div>
+     <div class="paper-filters">
+      <label>Choose a subject<select class="subjects"><option value="">All subjects</option></select></label>
+      <label>Practice year<select class="years"><option value="">All years</option></select></label>
+     </div>
+     <div class="test-builder"></div>
+     <template>
       <div class="preview">
-       <div class="preview-mark"></div>
+       <div class="cover-art"></div>
        <div aria-live="polite" aria-atomic="true">
         <div class="edition"></div>
         <h3></h3>
         <div class="length"></div><div class="saved"></div>
        </div>
        <button type="button" class="launch">Start test <span aria-hidden="true">→</span></button>
+       <details class="history" hidden><summary>Score history</summary><ol></ol></details>
       </div>
-     </div>
-     <details class="history" hidden><summary>Score history</summary><ol></ol></details>
-     <button type="button" class="quick"><span>Mixed practice · 8 questions · 8 minutes</span><span>Try It Now →</span></button>
+     </template>
     </div>
     <div class="session" hidden>
-     <div class="session-tools"><time role="timer" aria-label="Time remaining"></time><button type="button" class="exit">End test</button></div>
+     <div class="session-tools"><time role="timer" aria-label="Time remaining"></time><span class="answered" aria-live="polite"></span><button type="button" class="exit">End test</button></div>
      <div class="stage"></div>
      <button type="button" class="advance" hidden>Next question</button>
     </div>
