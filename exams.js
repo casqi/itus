@@ -50,7 +50,131 @@ function choice(container, label, action) {
   return button
 }
 
+let responses = []
+let retryOnly = false
+let saveMessage = ''
+
+function scoreKey(test) {
+  return 'itus:practice:v1:' + JSON.stringify([test.title, test.year])
+}
+
+function records(test) {
+  try {
+    const list = JSON.parse(localStorage.getItem(scoreKey(test)) || '[]')
+    return Array.isArray(list) ? list.filter(r => r && Number.isInteger(r.score) &&
+      Number.isInteger(r.total) && r.total > 0 && Number.isFinite(r.at)) : []
+  } catch {
+    return []
+  }
+}
+
+function saveResult() {
+  if (saveMessage) return
+  if (!responses.length) {
+    saveMessage = 'No answers submitted. No score saved.'
+    return
+  }
+  const list = records(current)
+  list.unshift({score, total:questions.length, at:Date.now(), retry:retryOnly, attempted:responses.length})
+  try {
+    localStorage.setItem(scoreKey(current), JSON.stringify(list))
+    saveMessage = 'Saved in this browser.'
+  } catch {
+    saveMessage = 'Browser storage unavailable. This result could not be saved.'
+  }
+}
+
+function renderHistory() {
+  const list = records(selected)
+  const full = list.filter(r => !r.retry)
+  const outlet = preview.querySelector('.saved')
+  outlet.replaceChildren()
+  if (full.length) {
+    const best = full.reduce((a,b) => a.score/a.total >= b.score/b.total ? a : b)
+    outlet.textContent = 'Last ' + full[0].score + '/' + full[0].total + ' · Best ' + best.score + '/' + best.total
+  }
+  const history = catalog.querySelector('.history')
+  history.hidden = !list.length
+  history.open = false
+  history.querySelector('summary').textContent = selected.title + ' ' + selected.year + ' · Score history (' + list.length + ')'
+  const rows = history.querySelector('ol')
+  rows.replaceChildren()
+  for (const r of list) {
+    const row = document.createElement('li')
+    const when = new Date(r.at).toLocaleString(undefined, {dateStyle:'medium',timeStyle:'short'})
+    row.textContent = when + ' · ' + (r.retry ? 'Wrong answers' : 'Full test') +
+      ' · ' + r.score + '/' + r.total + (r.attempted < r.total ? ' · ' + (r.total-r.attempted) + ' unanswered' : '')
+    rows.append(row)
+  }
+}
+
+function addReview(parent, question, selectedIndex, number, expanded) {
+  const [, , answers, correct, why] = question
+  const label = document.createElement('label')
+  label.className = 'check-review'
+  const check = document.createElement('input')
+  check.type = 'checkbox'
+  check.checked = expanded
+  check.setAttribute('aria-label', 'Review answer to question ' + number)
+  label.append(check, 'Review answer')
+  const content = document.createElement('div')
+  content.className = 'answer-detail'
+  content.id = 'answer-detail-' + number
+  check.setAttribute('aria-controls', content.id)
+  const lines = ['Your answer: ' + answers[selectedIndex]]
+  if (selectedIndex !== correct) lines.push('Correct answer: ' + answers[correct])
+  lines.push(why)
+  for (const text of lines) {
+    const line = document.createElement('p')
+    line.textContent = text
+    content.append(line)
+  }
+  content.hidden = !expanded
+  check.onchange = () => { content.hidden = !check.checked }
+  parent.append(label, content)
+  return check
+}
+
+function finish(reason) {
+  stopTimer()
+  saveResult()
+  const mistakes = questions.filter((q,i) => i < responses.length && responses[i] !== q[3])
+  const title = current.title + (current.year ? ' ' + current.year : '')
+  stage.innerHTML = '<h3 tabindex="-1"></h3><div class="breakdown"></div><p class="save-note"></p><div class="result-actions"></div><h4>Answer review</h4><ol class="review-list"></ol>'
+  stage.querySelector('h3').textContent = title + (retryOnly ? ' · Wrong answers' : '') + ' · Your score: ' + score + ' / ' + questions.length
+  for (const [count, name] of [[score,'Correct'],[mistakes.length,'Wrong'],[questions.length-responses.length,'Unanswered']]) {
+    const cell = document.createElement('div')
+    const value = document.createElement('b')
+    value.textContent = count
+    cell.append(value, name)
+    stage.querySelector('.breakdown').append(cell)
+  }
+  stage.querySelector('.save-note').textContent = reason + ' ' + saveMessage
+  const actions = stage.querySelector('.result-actions')
+  if (mistakes.length) choice(actions, 'Retry wrong answers (' + mistakes.length + ')', () => start(current, mistakes))
+  choice(actions, 'Retry full test', () => start(current)).className = 'exit'
+  const list = stage.querySelector('.review-list')
+  questions.forEach((q, i) => {
+    const row = document.createElement('li')
+    const state = document.createElement('strong')
+    const prompt = document.createElement('p')
+    const attempted = i < responses.length
+    state.textContent = 'Question ' + (i+1) + ' · ' + (!attempted ? 'Unanswered' : responses[i] === q[3] ? 'Correct' : 'Wrong')
+    prompt.textContent = q[1]
+    row.append(state, prompt)
+    if (attempted) addReview(row, q, responses[i], i+1, true)
+    list.append(row)
+  })
+  advance.hidden = true
+  session.querySelector('.session-tools .exit').textContent = 'Choose another test'
+  session.querySelector('.session-tools .exit').onclick = returnToTests
+  stage.querySelector('h3').focus({preventScroll:true})
+  practice.scrollIntoView({block:'start'})
+}
+
+
 function renderSelection() {
+  renderHistory()
   for (const button of subjects.children) {
     button.setAttribute('aria-pressed', String(button.textContent === selected.title))
   }
@@ -96,7 +220,10 @@ function shuffled(items) {
   return order
 }
 
-function start(test) {
+function start(test, subset = null) {
+  responses = []
+  retryOnly = subset !== null
+  saveMessage = ''
   session.querySelector('.exit').onclick = () => {
     if (answered === questions.length || confirm('End this test and see your score?')) finish('Test ended.')
   }
@@ -107,7 +234,7 @@ function start(test) {
     showQuestion()
   }
   current = test
-  questions = shuffled(test.items)
+  questions = shuffled(subset || test.items)
   if (questions.length > 1 && previous.get(test) === questions[0]) questions.push(questions.shift())
   previous.set(test, questions[0])
   step = score = answered = 0
@@ -146,19 +273,23 @@ function showQuestion() {
     const option = document.createElement('button')
     option.type = 'button'
     option.textContent = answers[index]
-    if (index === correct) option.dataset.solution = 'true'
     choices.append(option)
     option.onclick = () => {
       if (!tick() || answered > step) return
+      responses.push(index)
       answered++
       if (index === correct) score++
       for (const button of choices.children) button.disabled = true
-      choices.querySelector('[data-solution]').classList.add('solution')
-      stage.querySelector('p').textContent = (index === correct ? 'Correct. ' : 'Correct answer: ' + answers[correct] + '. ') + why
+      option.classList.add('picked')
+      stage.querySelector('p').textContent = index === correct ? 'Correct.' : 'Incorrect.'
+      const check = addReview(stage, questions[step], index, step + 1, false)
       advance.textContent = answered === questions.length ? 'See my score' : 'Next question'
       advance.hidden = false
-      if (answered === questions.length) stopTimer()
-      advance.focus({preventScroll:true})
+      if (answered === questions.length) {
+        stopTimer()
+        saveResult()
+      }
+      check.focus({preventScroll:true})
     }
   }
   stage.querySelector('h3').focus({preventScroll:true})
@@ -170,20 +301,8 @@ function stopTimer() {
   clock.hidden = true
 }
 
-function finish(reason) {
-  stopTimer()
-  stage.innerHTML = '<h3 tabindex="-1"></h3><p></p>'
-  stage.querySelector('h3').textContent = current.title + (current.year ? ' ' + current.year : '') + ' · Your score: ' + score + ' / ' + questions.length
-  stage.querySelector('p').textContent = reason + ' ' + (answered - score) + ' incorrect · ' + (questions.length - answered) + ' unanswered'
-  advance.textContent = 'Try again'
-  advance.hidden = false
-  session.querySelector('.exit').textContent = 'Choose another test'
-  session.querySelector('.exit').onclick = returnToTests
-  advance.onclick = () => start(current)
-  stage.querySelector('h3').focus()
-}
-
 function returnToTests() {
+  renderHistory()
   session.hidden = true
   catalog.hidden = false
   const returnButton = (current === quick ? catalog.querySelector('.quick') : launch)
