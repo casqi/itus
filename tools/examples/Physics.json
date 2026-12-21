@@ -1,0 +1,74 @@
+{
+  "title": "Physics",
+  "cleared_for_publication": true,
+  "questions": [
+    {
+      "number": "1",
+      "prompt": "A 60 W lamp runs for 5 seconds. How much energy does it use?",
+      "choices": [
+        "12 J",
+        "55 J",
+        "300 J"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Energy equals power multiplied by time. 60 W \u00d7 5 s = 300 J.",
+      "approved": true
+    },
+    {
+      "number": "2",
+      "prompt": "A cart moves east at constant velocity. What is the net force on it?",
+      "choices": [
+        "Zero",
+        "Eastward",
+        "Westward"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Constant velocity means zero acceleration. The net force is therefore zero.",
+      "approved": true
+    },
+    {
+      "number": "3",
+      "prompt": "Which device measures current in a circuit?",
+      "choices": [
+        "Ammeter",
+        "Voltmeter",
+        "Thermometer"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "An ammeter measures the flow of charge and is connected in series.",
+      "approved": true
+    },
+    {
+      "number": "4",
+      "prompt": "A sound wave travels 680 m in 2 seconds. What is its speed?",
+      "choices": [
+        "1360 m/s",
+        "340 m/s",
+        "682 m/s"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Divide the distance by the time. 680 m divided by 2 s is 340 m/s.",
+      "approved": true
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Biology",
+  "cleared_for_publication": true,
+  "questions": [
+    {
+      "number": "1",
+      "prompt": "Which cell structure controls what enters and leaves the cell?",
+      "choices": [
+        "Nucleus",
+        "Cell membrane",
+        "Ribosome"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The cell membrane is selectively permeable. It regulates which substances cross it.",
+      "approved": true
+    },
+    {
+      "number": "2",
+      "prompt": "Which process releases energy from glucose in cells?",
+      "choices": [
+        "Cellular respiration",
+        "Transpiration",
+        "Pollination"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Cellular respiration transfers energy from glucose to ATP for cell activities.",
+      "approved": true
+    },
+    {
+      "number": "3",
+      "prompt": "Which tissue carries water from roots to leaves?",
+      "choices": [
+        "Phloem",
+        "Epidermis",
+        "Xylem"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Water and dissolved minerals travel up the xylem. Phloem transports sugars.",
+      "approved": true
+    },
+    {
+      "number": "4",
+      "prompt": "Where does most nutrient absorption take place in humans?",
+      "choices": [
+        "Stomach",
+        "Small intestine",
+        "Oesophagus"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Villi in the small intestine provide a large surface area for nutrient absorption.",
+      "approved": true
+    }
+  ]
+}

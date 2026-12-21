@@ -12,7 +12,7 @@
 #practice .answers button:disabled:not(.solution) {opacity:.65}
 #practice strong{color:var(--peach,#4031c7)}
 #practice button[hidden] {display:none}
-.exam-paper {padding:20px;border-radius:12px;border:1px solid var(--edge,#e4e4dc)}
-.exam-paper h2 {font-weight:800;font-size:20px;margin-bottom:10px}
-.exam-paper a {color:var(--peach,#4031c7);text-decoration:underline;font-weight:700}
-.exam-paper[hidden] {display:none}
+#practice .test-picker {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;font-weight:700}
+#practice .test-picker[hidden] {display:none}
+#test-choice {max-width:100%;background:var(--ink,#fff);color:inherit;border:1px solid var(--edge,#cbd0e5);border-radius:10px;padding:8px 14px}
+#practice .answers button,#practice h3 {overflow-wrap:anywhere}

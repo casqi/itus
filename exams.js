@@ -1,4 +1,4 @@
-const questions = [
+const mixed = [
   ['Mathematics', 'Solve 2ˣ = 32. What is x?', ['4','5','16'], 1, 'Multiplying five factors of 2 gives 32, so x = 5.'],
   ['Physics', 'A 12 V battery is connected across a 4 Ω resistor. What current flows through it?', ['3 A','8 A','48 A'], 0, 'By Ohm’s law, I = V / R = 12 / 4 = 3 A.'],
   ['Chemistry', 'Which change increases the rate of reaction between marble and dilute acid without changing the mass of marble?', ['Cool the acid','Dilute the acid','Crush the marble'], 2, 'Crushing the marble exposes more surface area to the acid, so collisions occur more often.'],
@@ -12,13 +12,23 @@ const questions = [
 const practice = document.querySelector('#practice')
 const stage = practice.querySelector('.stage')
 const advance = practice.querySelector('button')
+const picker = practice.querySelector('.test-picker')
+const select = picker.querySelector('select')
+const tests = window.quizBank || []
+tests.forEach(({title, items}, index) => {
+  select.add(new Option(title + ' (' + items.length + ')', String(index)))
+})
+picker.hidden = !tests.length
+let questions = mixed
 let step = -1
 let score = 0
 
 function showQuestion() {
   const [subject, prompt, answers, correct, why] = questions[step]
-  stage.innerHTML = `<strong>${subject} · ${step + 1} of ${questions.length}</strong>
-    <h3 tabindex="-1">${prompt}</h3><div class="answers"></div><p role="status"></p>`
+  stage.innerHTML = `<strong></strong>
+    <h3 tabindex="-1"></h3><div class="answers"></div><p role="status"></p>`
+  stage.querySelector('strong').textContent = subject + ' · ' + (step + 1) + ' of ' + questions.length
+  stage.querySelector('h3').textContent = prompt
   advance.hidden = true
   const choices = stage.querySelector('.answers')
   answers.forEach((answer, index) => {
@@ -40,10 +50,15 @@ function showQuestion() {
 }
 
 advance.onclick = () => {
+  if (step === -1) {
+    questions = select.value === '' ? mixed : tests[Number(select.value)].items
+    picker.hidden = true
+  }
   step++
   if (step < questions.length) return showQuestion()
   stage.innerHTML = `<h3 tabindex="-1">Your score: ${score} / ${questions.length}</h3><p>Review the topics you found difficult, then try again.</p>`
   stage.querySelector('h3').focus({preventScroll:true})
+  picker.hidden = !tests.length
   advance.textContent = 'Try again'
   step = -1
   score = 0
