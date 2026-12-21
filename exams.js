@@ -11,16 +11,79 @@ const mixed = [
 
 const practice = document.querySelector('#practice')
 const catalog = practice.querySelector('.catalog')
-const filters = catalog.querySelectorAll('select')
-const grid = catalog.querySelector('.test-covers')
+const subjects = catalog.querySelector('.subjects')
+const years = catalog.querySelector('.years')
+const preview = catalog.querySelector('.preview')
+const launch = catalog.querySelector('.launch')
 const session = practice.querySelector('.session')
 const stage = session.querySelector('.stage')
 const advance = session.querySelector('.advance')
 const clock = session.querySelector('time')
-const tests = [...(window.quizBank || []).map(test => ({year:'2026', ...test})),
-  {title:'Mixed practice', items:mixed, year:''}]
+const tests = [...(window.practiceYears || []), ...(window.quizBank || []).map(test => ({year:'2026', ...test}))]
+const quick = {title:'Mixed practice', items:mixed, year:''}
+const icons = {
+  Mathematics:'M4 5h6M7 2v6M15 5h6M4 15l6 6m0-6-6 6M15 16h6m-6 4h6',
+  Physics:'M21 12c0 6-18 6-18 0s18-6 18 0M12 3c6 0 6 18 0 18s-6-18 0-18M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  Chemistry:'M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  Biology:'M4 3c0 9 16 9 16 18M20 3C20 12 4 12 4 21M6 5h12M8 9h8M8 15h8M6 19h12'
+}
+let selected = tests.find(t => t.title === 'Mathematics' && t.year === '2025') || tests[0]
 const previous = new Map()
 let current, questions, step, score, answered, deadline, interval
+
+function icon(title) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('aria-hidden','true')
+  const path = document.createElementNS(svg.namespaceURI, 'path')
+  path.setAttribute('d', icons[title] || 'M4 4h16v16H4zM8 9h8M8 14h6')
+  svg.append(path)
+  return svg
+}
+
+function choice(container, label, action) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = label
+  button.onclick = action
+  container.append(button)
+  return button
+}
+
+function renderSelection() {
+  for (const button of subjects.children) {
+    button.setAttribute('aria-pressed', String(button.textContent === selected.title))
+  }
+  for (const button of years.children) {
+    const available = tests.some(t => t.title === selected.title && t.year === button.textContent)
+    button.disabled = !available
+    button.setAttribute('aria-pressed', String(button.textContent === selected.year))
+  }
+  preview.querySelector('.preview-mark').replaceChildren(icon(selected.title))
+  preview.querySelector('h3').textContent = selected.title
+  preview.querySelector('.edition').textContent = 'Form 4 · ' + selected.year + ' practice'
+  preview.querySelector('.length').textContent = selected.items.length + ' questions · ' + selected.items.length + ' minutes'
+  launch.setAttribute('aria-label', 'Start ' + selected.title + ' ' + selected.year + ' practice')
+}
+
+for (const title of new Set(tests.map(t => t.title))) {
+  const button = choice(subjects, title, () => {
+    const matching = tests.filter(t => t.title === title)
+    selected = matching.find(t => t.year === selected.year) || matching[matching.length - 1]
+    renderSelection()
+  })
+  button.prepend(icon(title))
+}
+for (const year of [...new Set(tests.map(t => t.year))].sort()) {
+  choice(years, year, () => {
+    selected = tests.find(t => t.title === selected.title && t.year === year)
+    renderSelection()
+  })
+}
+launch.onclick = () => start(selected)
+catalog.querySelector('.quick').onclick = () => start(quick)
+renderSelection()
+
 
 function shuffled(items) {
   const order = items.slice()
@@ -32,36 +95,6 @@ function shuffled(items) {
   }
   return order
 }
-
-function displayTests() {
-  grid.replaceChildren()
-  tests.forEach((test, i) => {
-    if (filters[1].value && test.year !== filters[1].value) return
-    if (filters[2].value && filters[2].value !== String(i)) return
-    const card = document.createElement('button')
-    card.type = 'button'
-    card.className = 'cover'
-    card.innerHTML = '<span class="paper"><small>Somalia · Form 4</small><b></b><span class="seal"></span><small></small></span><span class="caption"></span>'
-    card.querySelector('b').textContent = test.title
-    card.querySelector('.seal').textContent = test.items.length + ' Q'
-    card.querySelector('small:last-child').textContent = test.items.length + ' minutes'
-    card.querySelector('.caption').textContent = test.year ? 'Practice · ' + test.year : 'Try It Now'
-    card.onclick = () => start(test)
-    grid.append(card)
-  })
-}
-
-for (const year of new Set(tests.map(t => t.year).filter(Boolean))) filters[1].add(new Option(year, year))
-tests.forEach((t,i) => filters[2].add(new Option(t.title + ' (' + t.items.length + ')', String(i))))
-filters[1].onchange = () => {
-  if (filters[1].value && filters[2].value && tests[filters[2].value].year !== filters[1].value) filters[2].value = ''
-  displayTests()
-}
-filters[2].onchange = () => {
-  if (filters[2].value && !tests[filters[2].value].year) filters[1].value = ''
-  displayTests()
-}
-displayTests()
 
 function start(test) {
   session.querySelector('.exit').onclick = () => {
@@ -105,7 +138,7 @@ document.addEventListener('visibilitychange', tick)
 function showQuestion() {
   const [subject, prompt, answers, correct, why] = questions[step]
   stage.innerHTML = '<strong></strong><h3 tabindex="-1"></h3><div class="answers"></div><p role="status"></p>'
-  stage.querySelector('strong').textContent = subject + ' · ' + (step + 1) + ' of ' + questions.length
+  stage.querySelector('strong').textContent = subject + (current.year ? ' ' + current.year : '') + ' · ' + (step + 1) + ' of ' + questions.length
   stage.querySelector('h3').textContent = prompt
   advance.hidden = true
   const choices = stage.querySelector('.answers')
@@ -140,7 +173,7 @@ function stopTimer() {
 function finish(reason) {
   stopTimer()
   stage.innerHTML = '<h3 tabindex="-1"></h3><p></p>'
-  stage.querySelector('h3').textContent = current.title + ' · Your score: ' + score + ' / ' + questions.length
+  stage.querySelector('h3').textContent = current.title + (current.year ? ' ' + current.year : '') + ' · Your score: ' + score + ' / ' + questions.length
   stage.querySelector('p').textContent = reason + ' ' + (answered - score) + ' incorrect · ' + (questions.length - answered) + ' unanswered'
   advance.textContent = 'Try again'
   advance.hidden = false
@@ -153,6 +186,7 @@ function finish(reason) {
 function returnToTests() {
   session.hidden = true
   catalog.hidden = false
-  filters[2].focus({preventScroll:true})
+  const returnButton = (current === quick ? catalog.querySelector('.quick') : launch)
+  returnButton.focus({preventScroll:true})
   practice.scrollIntoView({block:'start'})
 }

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" id="violet" href="violet.css">
 <script defer src="site.js"></script><link rel="stylesheet" href="css/exams.css">
-<script defer src="quiz-bank.js"></script><script defer src="exams.js"></script></head>
+<script defer src="quiz-bank.js"></script><script defer src="practice-years.js"></script><script defer src="exams.js"></script></head>
 <body class="nunito_7b9930fd-module__ppUpJq__className antialiased min-h-screen flex flex-col">
 <header id="bar">
 <a class="brand" href="index.html"><img src="images/itus-itaabsii.png" alt=""><span>ITUS TAABSII Labs<small><span class="tagline">See It.<br>Touch It.<br>Understand It.</span></small></span></a>
@@ -86,14 +86,25 @@
    <section id="practice" aria-labelledby="practice-heading">
     <h2 id="practice-heading">Test Yourself Before the Exam</h2>
     <div class="catalog">
-     <p>Choose a 40-question subject test or 8 mixed questions. Each attempt gives you one minute per question on a single countdown. Get feedback after each answer and a score at the end.</p>
-     <div class="test-picker">
-      <label>Exam class <select id="exam-class"><option>Form 4</option></select></label>
-      <label>Year <select id="exam-year"><option value="">All</option></select></label>
-      <label>Subject <select id="test-choice"><option value="">All</option></select></label>
+     <p>Original Somali Form 4 practice. Years label sets, not official papers.</p>
+     <div class="test-builder">
+      <div class="choices">
+       <div class="pick-label" id="subject-label"><span>01</span> Choose a subject</div>
+       <div class="subjects" role="group" aria-labelledby="subject-label"></div>
+       <div class="pick-label" id="year-label"><span>02</span> Practice year</div>
+       <div class="years" role="group" aria-labelledby="year-label"></div>
+      </div>
+      <div class="preview">
+       <div class="preview-mark"></div>
+       <div aria-live="polite" aria-atomic="true">
+        <div class="edition"></div>
+        <h3></h3>
+        <div class="length"></div>
+       </div>
+       <button type="button" class="launch">Start test <span aria-hidden="true">→</span></button>
+      </div>
      </div>
-     <div class="test-covers"></div>
-     <p>Original practice for Somalia's Form 4 curriculum. The year identifies the practice edition.</p>
+     <button type="button" class="quick"><span>Mixed practice · 8 questions · 8 minutes</span><span>Try It Now →</span></button>
     </div>
     <div class="session" hidden>
      <div class="session-tools"><time role="timer" aria-label="Time remaining"></time><button type="button" class="exit">End test</button></div>

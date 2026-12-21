@@ -53,3 +53,9 @@ The four practice sets each contain 40 original questions spanning the Somali Fo
 - [Chemistry unit outline](https://sheerxirfad.com/exam-prep/form-4-chemistry) (8 units)
 - [Biology unit outline](https://sheerxirfad.com/exam-prep/form-4-biology) (7 units)
 - [Physics unit outline](https://sheerxirfad.com/exam-prep/form-4-physics) (11 units)
+
+## Yearly practice editions
+
+Run `python tools/editions.py` from the project root to rebuild practice-years.js. The generator checks question counts, answer options and repeated prompts. A fixed seed keeps the editions reproducible. Each subject has a set of 40 tasks per year from 2015 through 2025, with numerical variants and terminology exercises. These dates label practice sets built using the same unit outlines listed above. They do not represent historical curricula or published exams.
+
+The 2026 sets are built separately from tools/examples. The picker groups available years by subject. The quiz shuffles copies of the questions and choices on every attempt.
