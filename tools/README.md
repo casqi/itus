@@ -49,10 +49,10 @@ Open resources.html and choose each test. Verify the score and explanations befo
 
 The four practice sets each contain 40 original questions spanning the Somali Form 4 textbook units. The mixed set adds two questions per subject. These are practice samples, with no claim of official exam weighting or endorsement.
 
-- [Mathematics textbook contents](https://sheerxirfad.com/library/mathematics-secondary-form-four-student-book) (7 units)
-- [Chemistry unit outline](https://sheerxirfad.com/exam-prep/form-4-chemistry) (8 units)
-- [Biology unit outline](https://sheerxirfad.com/exam-prep/form-4-biology) (7 units)
-- [Physics unit outline](https://sheerxirfad.com/exam-prep/form-4-physics) (11 units)
+- Mathematics textbook contents (7 units)
+- Chemistry unit outline (8 units)
+- Biology unit outline (7 units)
+- Physics unit outline (11 units)
 
 ## Yearly practice editions
 

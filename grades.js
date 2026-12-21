@@ -8,9 +8,6 @@ function showGrade() {
   grades.hidden = Boolean(active)
   for (const panel of panels) {
     panel.hidden = panel !== active
-    const frame = panel.querySelector('iframe')
-    if (panel === active) frame.src = frame.dataset.src
-    else frame.removeAttribute('src')
   }
   if (active) {
     previousGrade = grades.querySelector('[href="#' + active.id + '"]')

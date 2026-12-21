@@ -400,7 +400,8 @@ function renderSelection() {
       if (session.hidden) start(test)
     }
     cards.set(test,card)
-    grid.append(card)
+    if (params.get("subject") === test.title) grid.prepend(card)
+    else grid.append(card)
   }
   renderHistory()
 }

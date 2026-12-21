@@ -23,19 +23,17 @@
 .grade-card:focus-visible,.grade-subjects a:focus-visible{outline:3px solid #ff6600;outline-offset:4px}
 .grade-card:active{transform:scale(.97);transition-duration:70ms}
 .grade-panel{padding-top:32px}
-.back-grades,.grade-preview a{display:inline-block;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.back-grades{display:inline-block;font-weight:800;text-decoration:underline;text-underline-offset:4px}
 .grade-panel h1{font-size:36px;font-weight:900;margin:18px 0;outline:none}
-.grade-content{display:grid;grid-template-columns:1fr minmax(240px,30%);gap:32px}
-.grade-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.grade-upcoming{font-size:18px;font-weight:800;margin:24px 0 12px}
+.grade-planned{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
+.grade-planned li{border:1px solid #788bff55;border-radius:20px;padding:7px 15px}
+.grade-subjects{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
 .grade-subjects a{display:flex;justify-content:space-between;align-items:center;border:1px solid #788bff80;border-radius:10px;font-weight:700;padding:18px;background:#788bff14}
 .grade-subjects a:hover{background:#ff6600;color:#060311}
-.grade-preview{text-align:center}
-.grade-preview iframe{width:100%;aspect-ratio:3/4;border:none;border-radius:10px;margin-bottom:10px}
 @media(max-width:760px){
- .grade-content{grid-template-columns:1fr}
  .grade-subjects{gap:8px}
  .grade-subjects a{font-size:14px;padding:13px 9px}
- .grade-preview{width:min(100%,350px);margin:auto}
 }
 @media(max-width:360px){.grade-subjects{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
