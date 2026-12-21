@@ -7,12 +7,93 @@ const stage = session.querySelector('.stage')
 const advance = session.querySelector('.advance')
 const clock = session.querySelector('time')
 const paperBack = session.querySelector('.paper-back')
-paperBack.onclick = () => {
-  if (answered && answered < questions.length) {
-    if (!tick() || !confirm('Leave this test and discard your answers? Choose End test instead to save a partial score.') || !tick()) return
-  }
-  returnToTests()
+const pauseNotice = session.querySelector('.pause-notice')
+const paused = catalog.querySelector('.paused-tests')
+let attemptId, version, optionOrders
+
+async function draftRequest(action, body) {
+  const response = await fetch('/api/'+action, {
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),
+    signal:AbortSignal.timeout(10000)
+  })
+  const data = await response.json()
+  if (!response.ok) throw Error(data.error)
+  return data
 }
+
+function renderPaused() {
+  paused.replaceChildren()
+  paused.hidden = !profile.drafts?.length
+  for (const draft of profile.drafts || []) {
+    const name = [draft.title,draft.year,draft.retry?'Retry':''].filter(Boolean).join(' ')
+    const button = choice(paused,'Resume '+name+' · '+draft.answered+'/'+draft.total+' answered · '+formatTime(draft.remaining)+' left',
+      () => resumeExam(draft.attempt))
+    button.className='resume-test'
+  }
+}
+
+async function resumeExam(attempt) {
+  const notice = catalog.querySelector('.resume-notice')
+  notice.textContent=''
+  try {
+    if (!profile.user) throw Error('Sign in to resume your paused exam.')
+    const draft = await draftRequest('resume',{student:profile.user.id,attempt})
+    if (!session.hidden || profile.user?.id!==draft.student) return
+    const test = [...tests,quick].find(t=>t.title===draft.title && t.year===draft.year)
+    if (!test || draft.order.some(i=>!test.items[i])) throw Error('This edition is unavailable.')
+    subjects.value = test.title
+    if (test.year) years.value = test.year
+    renderSelection()
+    start(test,null,draft)
+  } catch(error) {
+    notice.textContent=error.message
+    ready=refreshProfile()
+  }
+}
+
+function formatTime(ms) {
+  const seconds = Math.ceil(ms/1000)
+  return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+}
+
+paperBack.onclick = async () => {
+  if (answered===questions.length) return returnToTests()
+  if (!tick()) return
+  if (!owner) {
+    if (answered && (!confirm('Guest attempts cannot be resumed. Leave and discard these answers?') || !tick())) return
+    return returnToTests()
+  }
+  const remaining = deadline-Date.now()
+  if (remaining<=0) return tick()
+  clearInterval(interval)
+  deadline=null
+  session.inert=true
+  pauseNotice.textContent='Saving your exam…'
+  const reviewed = []
+  stage.querySelectorAll('.exam-list li').forEach((row,i)=>{
+    if (row.querySelector('input:checked')) reviewed.push(i)
+  })
+  try {
+    await draftRequest('pause',{student:owner,attempt:attemptId,version,saveId:crypto.randomUUID(),
+      title:current.title,year:current.year,retry:retryOnly,remaining,
+      order:questions.map(q=>current.items.indexOf(q)),options:optionOrders,answers:[...responses],reviewed})
+    pauseNotice.textContent=''
+    session.inert=false
+    returnToTests()
+    await ready
+    catalog.querySelector('.resume-notice').textContent='Exam paused. Your answers and remaining time are saved.'
+    paused.scrollIntoView({block:'center'})
+  } catch(error) {
+    session.inert=false
+    pauseNotice.textContent='Exam not paused. '+error.message+' Your paper is still open.'
+    deadline=Date.now()+remaining
+    interval=setInterval(tick,250)
+    tick()
+    pauseNotice.scrollIntoView({block:'center'})
+  }
+}
+
+
 const tests = [...(window.practiceYears || []), ...(window.quizBank || []).map(test => ({year:'2026', ...test}))]
 const quick = {title:'Mixed practice', items:mixed, year:''}
 const covers = {
@@ -64,6 +145,7 @@ async function refreshProfile() {
     const data = await response.json()
     if (!('user' in data)) return
     profile = data
+    renderPaused()
     accountLink.textContent = data.user ? 'Dashboard · '+data.user.username+' →' : 'Student sign in →'
     renderHistory()
   } catch {}
@@ -78,9 +160,11 @@ async function syncResult(payload) {
     const record = await response.json()
     if (!response.ok) throw Error(record.error)
     if (pending !== payload) return
-    profile.results.unshift(record)
+    if (!record.empty) profile.results.unshift(record)
+    profile.drafts = profile.drafts?.filter(d=>d.attempt!==payload.attempt)
+    renderPaused()
     pending = null
-    saveMessage = 'Saved to your account.'
+    saveMessage = record.empty ? 'No answers submitted. No score saved.' : 'Saved to your account.'
   } catch {
     if (pending !== payload) return
     saveMessage = 'Score not saved. Check your connection and sign in to the same account before retrying.'
@@ -111,6 +195,12 @@ function canLeave() {
 }
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 let ready = refreshProfile()
+if (params.has('resume')) {
+  const attempt=params.get('resume')
+  params.delete('resume')
+  history.replaceState(null,'',location.pathname+location.hash)
+  ready.then(()=>resumeExam(attempt))
+}
 window.addEventListener('focus',()=>{if(session.hidden) ready = refreshProfile()})
 
 
@@ -131,13 +221,13 @@ function records(test) {
 
 function saveResult() {
   if (saveMessage) return
-  if (!responses.size) {
+  if (!responses.size && !version) {
     saveMessage = 'No answers submitted. No score saved.'
     return
   }
   if (owner) {
     saveMessage = 'Saving score…'
-    pending = {student:owner,attempt:crypto.randomUUID(),title:current.title,year:current.year,
+    pending = {student:owner,attempt:attemptId,version,title:current.title,year:current.year,
       total:questions.length,retry:retryOnly,answers:Array.from(responses, ([i,answer])=>[current.items.indexOf(questions[i]),answer])}
     saving = syncResult(pending)
     return
@@ -300,12 +390,18 @@ function shuffled(items) {
   return order
 }
 
-function start(test, subset = null) {
+function start(test, subset = null, draft = null) {
   if (!canLeave()) return
   owner = profile.user?.id
   accountLink.hidden = true
-  responses = new Map()
-  retryOnly = subset !== null
+  version = draft?.version || 0
+  attemptId = draft?.attempt || (owner ? crypto.randomUUID() : null)
+  pauseNotice.textContent=''
+  catalog.querySelector('.resume-notice').textContent=''
+  paperBack.title = owner ? 'Save and return to exam cards' : 'Back to exam cards'
+  paperBack.setAttribute('aria-label',paperBack.title)
+  responses = new Map(draft?.answers)
+  retryOnly = draft?.retry ?? (subset !== null)
   saveMessage = ''
   session.querySelector('.exit').onclick = () => {
     if (answered === questions.length) return finish('Test complete.')
@@ -313,19 +409,21 @@ function start(test, subset = null) {
   }
   advance.onclick = session.querySelector('.exit').onclick
   current = test
-  questions = shuffled(subset || test.items)
-  if (questions.length > 1 && previous.get(test) === questions[0]) questions.push(questions.shift())
+  questions = draft ? draft.order.map(i=>test.items[i]) : shuffled(subset || test.items)
+  if (!draft && questions.length > 1 && previous.get(test) === questions[0]) questions.push(questions.shift())
   previous.set(test, questions[0])
-  score = answered = 0
+  optionOrders = draft?.options || questions.map(q=>shuffled(q[2].map((_,i)=>i)))
+  answered = responses.size
+  score = questions.filter((q,i)=>responses.get(i)===q[3]).length
   catalog.hidden = true
   session.hidden = false
   paperBack.hidden = false
   clock.hidden = false
   session.querySelector('.exit').textContent = 'End test'
-  deadline = Date.now() + questions.length * 60000
+  deadline = Date.now() + (draft?.remaining ?? questions.length * 60000)
   interval = setInterval(tick, 250)
-  tick()
-  showPaper()
+  if (!tick()) return
+  showPaper(draft?.reviewed || [])
   practice.scrollIntoView({block:'start'})
 }
 
@@ -336,19 +434,20 @@ function tick() {
     finish('Time is up.')
     return false
   }
-  const value = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0')
+  const value = formatTime(seconds*1000)
   if (clock.textContent !== value) clock.textContent = value
   return true
 }
 document.addEventListener('visibilitychange', tick)
 
-function showPaper() {
+function showPaper(reviewed) {
   stage.innerHTML = '<h3 tabindex="-1"></h3><p>Answer in any order. Your first choice is final. Tick Check answer to see the explanation.</p><ol class="exam-list"></ol>'
   stage.querySelector('h3').textContent = [current.title,current.year,retryOnly ? 'Wrong answers' : 'Practice'].filter(Boolean).join(' · ')
+  if (owner) stage.querySelector('p').textContent += ' Use the back arrow to pause and save.'
   const list = stage.querySelector('.exam-list')
   const count = session.querySelector('.answered')
   count.hidden = false
-  count.textContent = '0 / ' + questions.length + ' answered'
+  count.textContent = answered + ' / ' + questions.length + ' answered'
   advance.hidden = false
   advance.textContent = 'Submit test'
   questions.forEach((question,i) => {
@@ -357,7 +456,7 @@ function showPaper() {
     row.innerHTML = '<fieldset><legend></legend><div class="options"></div></fieldset>'
     row.querySelector('legend').textContent = (i+1) + '. ' + (current === quick ? subject + ' · ' : '') + prompt
     const options = row.querySelector('.options')
-    shuffled(answers.map((_,index)=>index)).forEach((index,j)=>{
+    optionOrders[i].forEach((index,j)=>{
       const button = choice(options,answers[index],()=>{
         if (!tick() || responses.has(i)) return
         responses.set(i,index)
@@ -380,6 +479,15 @@ function showPaper() {
       letter.textContent = 'ABCDEF'[j]
       button.prepend(letter)
     })
+    if (responses.has(i)) {
+      const index = responses.get(i)
+      for (const item of options.children) item.disabled=true
+      const chosen = options.children[optionOrders[i].indexOf(index)]
+      chosen.classList.add('chosen')
+      chosen.setAttribute('aria-pressed','true')
+      const check = addReview(row,question,index,i+1,false)
+      if (reviewed.includes(i)) check.click()
+    }
     list.append(row)
   })
   stage.querySelector('h3').focus({preventScroll:true})

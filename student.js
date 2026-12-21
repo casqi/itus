@@ -52,7 +52,18 @@ function line(id,title,detail) {
   return row
 }
 const percent = (a,b) => b ? Math.round(100*a/b)+'%' : 'â€”'
-function dashboard({user,results}) {
+let lastDrafts = []
+function dashboard({user,results,drafts=[]}) {
+  lastDrafts = drafts
+  $('paused').hidden = !drafts.length
+  for (const draft of drafts) {
+    const seconds = Math.ceil(draft.remaining/1000)
+    const time = Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+    const row = line('paused-list',[draft.title,draft.year,draft.retry?'Retry':''].filter(Boolean).join(' '),
+      draft.answered+'/'+draft.total+' answered · '+time+' left · '+new Date(draft.at).toLocaleString())
+    const link = node(row,'a','Resume exam →')
+    link.href = 'resources.html?resume='+encodeURIComponent(draft.attempt)+'#practice'
+  }
   $('logout').hidden = $('dashboard').hidden = false
   $('name').textContent = 'Welcome, ' + user.username
   const subjects = [...new Set(['Mathematics','Chemistry','Biology','Physics','Mixed practice',...results.filter(r=>!r.revision).map(r=>r.title)])]
@@ -231,7 +242,7 @@ window.addEventListener('focus',async ()=>{
   if ($('dashboard').hidden && $('revision').hidden) return
   try {
     const state = await api('me')
-    if (!state.user || $('name').textContent !== 'Welcome, ' + state.user.username) location.reload()
+    if (!state.user || $('name').textContent !== 'Welcome, ' + state.user.username || JSON.stringify(state.drafts)!==JSON.stringify(lastDrafts)) location.reload()
   } catch {}
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})

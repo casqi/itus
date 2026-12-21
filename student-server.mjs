@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { homedir } from 'node:os'
-import { mark, revisionQuestions, markRevision } from './marking.mjs'
+import { validDraft, mark, revisionQuestions, markRevision } from './marking.mjs'
 
 const port = Number(process.env.PORT || 4178)
 const data = process.env.ITUS_DATA || join(process.env.LOCALAPPDATA || homedir(), 'ItusTaabsii','students')
@@ -16,8 +16,10 @@ db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;')
 db.exec([
   'CREATE TABLE IF NOT EXISTS students(id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, student INTEGER REFERENCES students(id), expires INTEGER)',
+  'CREATE TABLE IF NOT EXISTS drafts(student INTEGER REFERENCES students(id), attempt TEXT, draft TEXT NOT NULL, PRIMARY KEY(student,attempt))',
   'CREATE TABLE IF NOT EXISTS results(student INTEGER REFERENCES students(id), attempt TEXT, result TEXT NOT NULL, PRIMARY KEY(student,attempt))'
 ].join(';'))
+db.exec('CREATE TRIGGER IF NOT EXISTS finish_exam AFTER INSERT ON results BEGIN DELETE FROM drafts WHERE student=NEW.student AND attempt=NEW.attempt; END')
 const hash = value => createHash('sha256').update(value).digest('hex')
 const derive = promisify(scrypt)
 const attempts = new Map()
@@ -35,7 +37,11 @@ async function api(req,res,path) {
   if (req.method==='GET' && path==='/api/me') {
     if (!user) return send(200,{user:null})
     const results = db.prepare('SELECT result FROM results WHERE student=? ORDER BY rowid DESC').all(user.id)
-    return send(200,{user,results:results.map(r=>JSON.parse(r.result))})
+    const drafts = db.prepare('SELECT draft FROM drafts WHERE student=?').all(user.id).map(row=>{
+      const {attempt,title,year,retry,answers,order,remaining,at}=JSON.parse(row.draft)
+      return {attempt,title,year,retry,answered:answers.length,total:order.length,remaining,at}
+    }).sort((a,b)=>b.at-a.at)
+    return send(200,{user,drafts,results:results.map(r=>JSON.parse(r.result))})
   }
   if (req.method!=='POST' || req.headers.origin!=='http://'+req.headers.host ||
       req.headers['content-type']!=='application/json') return fail(403,'Invalid request.')
@@ -56,6 +62,38 @@ async function api(req,res,path) {
     session('',0)
     return send(200,{ok:true})
   }
+  if (path==='/api/pause' || path==='/api/resume') {
+    if (!user || user.id!==body.student) return fail(401,'Please sign back into the original account.')
+    if (typeof body.attempt!=='string' || !/^[a-f0-9-]{36}$/.test(body.attempt)) return fail(400,'Invalid attempt.')
+    const key=[user.id,body.attempt]
+    const row=db.prepare('SELECT draft FROM drafts WHERE student=? AND attempt=?').get(...key)
+    const existing=row && JSON.parse(row.draft)
+    if (path==='/api/resume') {
+      if (!existing) return fail(404,'This exam is no longer paused.')
+      if (!validDraft(existing)) return fail(409,'This exam version is no longer available.')
+      return send(200,existing)
+    }
+    if (!validDraft(body)) return fail(400,'Unable to save this exam.')
+    if (db.prepare('SELECT 1 FROM results WHERE student=? AND attempt=?').get(...key))
+      return fail(409,'This attempt has already been submitted.')
+    if (existing && existing.version!==body.version) {
+      if (existing.saveId===body.saveId) return send(200,{ok:true})
+      return fail(409,'A newer copy is already saved. Resume it from your dashboard.')
+    }
+    if (existing) {
+      const answers=new Map(body.answers)
+      if (existing.title!==body.title || existing.year!==body.year || existing.retry!==body.retry ||
+          JSON.stringify(existing.order)!==JSON.stringify(body.order) ||
+          JSON.stringify(existing.options)!==JSON.stringify(body.options) ||
+          existing.answers.some(([index,answer])=>answers.get(index)!==answer) ||
+          body.remaining>existing.remaining) return fail(409,'Invalid change to the paused exam.')
+    }
+    const draft={...body,version:(existing?.version||0)+1,at:Date.now()}
+    db.prepare('INSERT OR REPLACE INTO drafts(student,attempt,draft) VALUES (?,?,?)').run(...key,JSON.stringify(draft))
+    return send(200,{ok:true})
+  }
+
+
   if (['/api/results','/api/revision','/api/revision-score'].includes(path)) {
     if (!user || user.id!==body.student) return fail(401,'Sign back into the original account and retry saving.')
     const history = () => db.prepare('SELECT result FROM results WHERE student=? ORDER BY rowid DESC')
@@ -66,6 +104,24 @@ async function api(req,res,path) {
     if (typeof body.attempt !== 'string') return fail(400,'Missing attempt.')
     const previous = db.prepare('SELECT result FROM results WHERE student=? AND attempt=?').get(user.id,body.attempt)
     if (previous) return send(200,JSON.parse(previous.result))
+    if (path==='/api/results') {
+      const row=db.prepare('SELECT draft FROM drafts WHERE student=? AND attempt=?').get(user.id,body.attempt)
+      if (row) {
+        const draft=JSON.parse(row.draft)
+        if (draft.version!==body.version || draft.title!==body.title || draft.year!==body.year ||
+            draft.retry!==body.retry || draft.order.length!==body.total)
+          return fail(409,'A newer version of this exam is saved.')
+        if (!Array.isArray(body.answers) || body.answers.some(pair=>!Array.isArray(pair) || !draft.order.includes(pair[0])))
+          return fail(400,'Invalid answers.')
+        const answers=new Map(body.answers)
+        if (draft.answers.some(([index,answer])=>answers.get(draft.order[index])!==answer))
+          return fail(409,'Saved answers cannot be changed.')
+        if (!answers.size) {
+          db.prepare('DELETE FROM drafts WHERE student=? AND attempt=?').run(user.id,body.attempt)
+          return send(200,{empty:true})
+        }
+      }
+    }
     const result=path==='/api/results' ? mark(body) : markRevision(history(),body)
     if (!result || !/^[a-f0-9-]{36}$/.test(body.attempt)) return fail(400,'Invalid attempt.')
     db.prepare('INSERT OR IGNORE INTO results VALUES (?,?,?)').run(user.id,body.attempt,JSON.stringify(result))

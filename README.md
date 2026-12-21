@@ -17,3 +17,7 @@ Account data is in `%LOCALAPPDATA%\ItusTaabsii\students` on Windows, outside thi
 Full tests include unanswered questions in the denominator. Wrong-only retries have separate history entries. Revision recommendations use correct answers divided by attempted questions per topic across the selected results, including retries. A topic below 70% is listed for practice. Mixed tests have no year. Topic groupings in marking.mjs follow original question indices, so update the mappings when editing the banks.
 
 This local practice site ships answers to browsers. It is unsuitable for supervised assessment. Remote access would require a hosted application, HTTPS, secure cookies, a persistent backed-up database and account recovery.
+
+### Paused exams
+
+Sign in before starting an exam. The in-paper back arrow saves the current question order, option order, locked answers, open reviews and remaining time. Resume from Exam Prep or the student dashboard. Each saved attempt belongs to one student. Time does not run while paused. Submitting or timing out closes that draft. An unanswered paper earns no score. Browser navigation and closing the tab do not trigger a save.

@@ -49,3 +49,5 @@ button:disabled{opacity:.6;cursor:default}
 #feedback,#revision-status{margin-top:18px}
 #revision-status,.milestone{color:var(--accent,#ffa66a);font-weight:800}
 #revision-heading:focus,#prompt:focus{outline:none}
+
+#paused {margin-top:20px}

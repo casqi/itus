@@ -127,3 +127,29 @@ export function markRevision(results,{subject,year,answers}) {
   return {title:'Topic practice',year:'',revision:true,retry:true,total:answers.length,
     attempted:answers.length,score,topics:[...topics.values()],at:Date.now()}
 }
+
+export function validDraft(draft) {
+  const {title,year,retry,order,options,answers,remaining,reviewed} = draft
+  const bank = banks.get(JSON.stringify([title,year]))
+  if (!bank || typeof retry !== 'boolean' || !Array.isArray(order) ||
+      !order.length || order.length > bank.length || (!retry && order.length !== bank.length) ||
+      new Set(order).size !== order.length || !Array.isArray(options) || options.length !== order.length ||
+      !Number.isInteger(remaining) || remaining < 1 || remaining > order.length * 60000 ||
+      !Array.isArray(answers) || answers.length >= order.length || !Array.isArray(reviewed)) return false
+  const valid = (n,length) => Number.isInteger(n) && n >= 0 && n < length
+  for (const [i,id] of order.entries()) {
+    if (!valid(id,bank.length)) return false
+    const choices = options[i]
+    const count = bank[id].count
+    if (!Array.isArray(choices) || choices.length !== count ||
+        new Set(choices).size !== count || !choices.every(n => valid(n,count))) return false
+  }
+  const seen = new Set()
+  for (const pair of answers) {
+    if (!Array.isArray(pair)) return false
+    const [i,choice] = pair
+    if (!valid(i,order.length) || seen.has(i) || !valid(choice,bank[order[i]].count)) return false
+    seen.add(i)
+  }
+  return reviewed.every(i=>seen.has(i))
+}
