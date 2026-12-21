@@ -120,6 +120,567 @@
       "answer": "B",
       "explanation": "Native mangroves provide shelter and nursery sites for many species. Restoring them protects the wider community.",
       "approved": true
+    },
+    {
+      "number": "8",
+      "prompt": "Which part of a neuron usually receives signals from other neurons?",
+      "choices": [
+        "Axon terminals",
+        "Myelin sheath",
+        "Dendrites"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Branched dendrites receive signals and carry them toward the cell body.",
+      "approved": true
+    },
+    {
+      "number": "9",
+      "prompt": "How does a myelin sheath help a nerve fibre?",
+      "choices": [
+        "It makes synaptic fluid",
+        "It releases hormones",
+        "It speeds impulse conduction"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Insulation allows impulses to pass rapidly between nodes along the axon.",
+      "approved": true
+    },
+    {
+      "number": "10",
+      "prompt": "What carries a signal across a chemical synapse?",
+      "choices": [
+        "A tendon",
+        "A red blood cell",
+        "A neurotransmitter"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "A chemical messenger diffuses across the gap and binds to receptors.",
+      "approved": true
+    },
+    {
+      "number": "11",
+      "prompt": "Which brain region coordinates balance and precise movement?",
+      "choices": [
+        "Hypothalamus",
+        "Medulla only",
+        "Cerebellum"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The cerebellum integrates information needed for posture and coordinated motion.",
+      "approved": true
+    },
+    {
+      "number": "12",
+      "prompt": "Which retinal receptors work best in dim light?",
+      "choices": [
+        "Cones",
+        "Hair cells",
+        "Rods"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Rods are highly sensitive to low light. Cones support colour vision in brighter conditions.",
+      "approved": true
+    },
+    {
+      "number": "13",
+      "prompt": "Which inner ear structure converts sound vibrations into nerve signals?",
+      "choices": [
+        "Cochlea",
+        "Pinna",
+        "Eardrum"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Sensory hair cells inside the cochlea respond to vibrations.",
+      "approved": true
+    },
+    {
+      "number": "14",
+      "prompt": "How do endocrine glands deliver hormones to distant organs?",
+      "choices": [
+        "Through ducts to the skin",
+        "Through the bloodstream",
+        "Through motor axons"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Endocrine glands release hormones into surrounding fluid and then the blood.",
+      "approved": true
+    },
+    {
+      "number": "15",
+      "prompt": "Which hormone stimulates the liver to release glucose when blood glucose falls?",
+      "choices": [
+        "Melatonin",
+        "Insulin",
+        "Glucagon"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Glucagon promotes breakdown of stored glycogen in the liver.",
+      "approved": true
+    },
+    {
+      "number": "16",
+      "prompt": "Which gland releases thyroxine?",
+      "choices": [
+        "Adrenal cortex",
+        "Thyroid",
+        "Pancreas"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Thyroxine is produced by the thyroid and helps regulate metabolic rate.",
+      "approved": true
+    },
+    {
+      "number": "17",
+      "prompt": "What is the effect of increased ADH on kidney collecting ducts?",
+      "choices": [
+        "Less water is reabsorbed",
+        "Glucose secretion doubles",
+        "More water is reabsorbed"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "ADH increases water permeability, allowing more water to return to the blood.",
+      "approved": true
+    },
+    {
+      "number": "18",
+      "prompt": "Why does a hormone affect only certain target cells?",
+      "choices": [
+        "They have matching receptors",
+        "They have no cell membrane",
+        "Only those cells contain water"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "A matching receptor allows a cell to respond to a particular hormone.",
+      "approved": true
+    },
+    {
+      "number": "19",
+      "prompt": "What connects a skeletal muscle to a bone?",
+      "choices": [
+        "Ligament",
+        "Tendon",
+        "Cartilage"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "A tendon transfers the pulling force of a muscle to bone.",
+      "approved": true
+    },
+    {
+      "number": "20",
+      "prompt": "Which type of joint allows the shoulder to move in many directions?",
+      "choices": [
+        "Fixed",
+        "Hinge",
+        "Ball-and-socket"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "A rounded bone head rotates within a socket.",
+      "approved": true
+    },
+    {
+      "number": "21",
+      "prompt": "What is the main role of articular cartilage at a joint?",
+      "choices": [
+        "Produce nerve impulses",
+        "Join muscles to bones",
+        "Reduce friction and cushion bone ends"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The smooth resilient layer protects bones as they move against one another.",
+      "approved": true
+    },
+    {
+      "number": "22",
+      "prompt": "How does evaporation of sweat cool the skin?",
+      "choices": [
+        "It creates a thicker fat layer",
+        "It stops all blood flow",
+        "It takes heat from the skin"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Water molecules take up energy from the skin as they enter the gas phase.",
+      "approved": true
+    },
+    {
+      "number": "23",
+      "prompt": "In double-stranded DNA, adenine makes up 28% of bases. What percentage is cytosine?",
+      "choices": [
+        "28%",
+        "44%",
+        "22%"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Thymine also makes up 28%. The remaining 44% is shared equally by cytosine and guanine.",
+      "approved": true
+    },
+    {
+      "number": "24",
+      "prompt": "Which sugar occurs in RNA?",
+      "choices": [
+        "Deoxyribose",
+        "Ribose",
+        "Sucrose"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "RNA nucleotides contain ribose, while DNA contains deoxyribose.",
+      "approved": true
+    },
+    {
+      "number": "25",
+      "prompt": "What is the role of transfer RNA during translation?",
+      "choices": [
+        "Break down all proteins",
+        "Duplicate the DNA molecule",
+        "Deliver specific amino acids to the ribosome"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "A tRNA anticodon pairs with an mRNA codon to position the correct amino acid.",
+      "approved": true
+    },
+    {
+      "number": "26",
+      "prompt": "A coding sequence contains 60 bases with no stop codon. How many complete codons are present?",
+      "choices": [
+        "20",
+        "30",
+        "60"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Each codon consists of three bases, so divide 60 by 3.",
+      "approved": true
+    },
+    {
+      "number": "27",
+      "prompt": "Why is DNA replication called semi-conservative?",
+      "choices": [
+        "Each new molecule retains one parental strand",
+        "Each new molecule contains only RNA",
+        "Only half of the genes are copied"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Each original strand acts as a template for a complementary new strand.",
+      "approved": true
+    },
+    {
+      "number": "28",
+      "prompt": "Which genotype is heterozygous at a single locus?",
+      "choices": [
+        "tt",
+        "Tt",
+        "TT"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Heterozygous individuals have two different alleles at the locus.",
+      "approved": true
+    },
+    {
+      "number": "29",
+      "prompt": "A tall plant with genotype Tt is crossed with another Tt plant. If T is completely dominant, what fraction should be tall?",
+      "choices": [
+        "1/4",
+        "1/2",
+        "3/4"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "TT and both Tt combinations are tall. Only tt is short.",
+      "approved": true
+    },
+    {
+      "number": "30",
+      "prompt": "Which process separates homologous chromosomes during gamete formation?",
+      "choices": [
+        "Prophase of mitosis",
+        "Fertilisation",
+        "Anaphase I of meiosis"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Homologous chromosomes move to opposite poles during the first meiotic division.",
+      "approved": true
+    },
+    {
+      "number": "31",
+      "prompt": "A person with blood group AB and a person with group O have children. Which ABO groups are possible under ordinary inheritance?",
+      "choices": [
+        "AB or O",
+        "A or B",
+        "O only"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The AB parent passes on A or B. The O parent always passes on O.",
+      "approved": true
+    },
+    {
+      "number": "32",
+      "prompt": "A red flower crossed with a white flower gives all pink offspring. Which inheritance pattern best fits this intermediate colour?",
+      "choices": [
+        "Sex linkage alone",
+        "Incomplete dominance",
+        "Complete dominance"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The heterozygote shows a phenotype between the two parental forms.",
+      "approved": true
+    },
+    {
+      "number": "33",
+      "prompt": "Which enzyme cuts DNA at specific recognition sequences?",
+      "choices": [
+        "Restriction enzyme",
+        "Amylase",
+        "DNA ligase"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Restriction enzymes recognise particular sequences and cleave DNA there.",
+      "approved": true
+    },
+    {
+      "number": "34",
+      "prompt": "What is the role of DNA ligase in genetic engineering?",
+      "choices": [
+        "Join DNA fragments",
+        "Break down starch",
+        "Read mRNA codons"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Ligase seals breaks in the sugar-phosphate backbone.",
+      "approved": true
+    },
+    {
+      "number": "35",
+      "prompt": "Why is PCR useful when only a small sample of DNA is available?",
+      "choices": [
+        "It separates cells by size",
+        "It makes many copies of a selected DNA region",
+        "It converts proteins into DNA"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Repeated cycles amplify the chosen DNA sequence.",
+      "approved": true
+    },
+    {
+      "number": "36",
+      "prompt": "Which process makes bread dough rise when yeast uses sugar?",
+      "choices": [
+        "Carbon dioxide release during fermentation",
+        "Oxygen storage in starch",
+        "Conversion of water into protein"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Gas bubbles produced by yeast expand the dough.",
+      "approved": true
+    },
+    {
+      "number": "37",
+      "prompt": "Which example represents genetic diversity?",
+      "choices": [
+        "Several drought-tolerant varieties of one sorghum species",
+        "Three different desert ecosystems",
+        "A forest with many bird species"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Differences among varieties within one species represent variation in genes.",
+      "approved": true
+    },
+    {
+      "number": "38",
+      "prompt": "Why can excessive grazing increase soil erosion in rangelands?",
+      "choices": [
+        "Vegetation always becomes denser",
+        "Loss of plant cover exposes soil to wind and rain",
+        "More roots bind the soil"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Fewer roots and less surface cover leave soil particles easier to remove.",
+      "approved": true
+    },
+    {
+      "number": "39",
+      "prompt": "Why can a large algal bloom lead to low dissolved oxygen in a lake?",
+      "choices": [
+        "Algae permanently stop evaporation",
+        "Decomposers consume oxygen as dead algae decay",
+        "Fish convert oxygen to sunlight"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Microbial respiration during decomposition uses up dissolved oxygen.",
+      "approved": true
+    },
+    {
+      "number": "40",
+      "prompt": "Which is an example of in situ conservation?",
+      "choices": [
+        "Storing seeds in a laboratory",
+        "Protecting wild populations in their natural habitat",
+        "Growing rare plants in a distant greenhouse"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "In situ conservation maintains organisms in the ecosystems where they naturally live.",
+      "approved": true
     }
   ]
 }

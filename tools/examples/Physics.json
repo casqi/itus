@@ -188,6 +188,499 @@
       "answer": "A",
       "explanation": "Three half-lives pass. The amount falls from 80 to 40, then 20, then 10 mg.",
       "approved": true
+    },
+    {
+      "number": "12",
+      "prompt": "A vibrating string completes 120 cycles in 4 seconds. Find its frequency.",
+      "choices": [
+        "30 Hz",
+        "480 Hz",
+        "0.033 Hz"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Frequency is cycles per second. Divide 120 by 4.",
+      "approved": true
+    },
+    {
+      "number": "13",
+      "prompt": "In ideal simple harmonic motion, where is speed greatest?",
+      "choices": [
+        "At maximum negative displacement",
+        "At equilibrium",
+        "At maximum positive displacement"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "At equilibrium the potential energy is lowest and the kinetic energy is highest.",
+      "approved": true
+    },
+    {
+      "number": "14",
+      "prompt": "If the length of a simple pendulum quadruples, what happens to its small-angle period at the same location?",
+      "choices": [
+        "It quadruples",
+        "It halves",
+        "It doubles"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The period is proportional to the square root of the length.",
+      "approved": true
+    },
+    {
+      "number": "15",
+      "prompt": "Which quantity describes the greatest displacement from equilibrium?",
+      "choices": [
+        "Period",
+        "Amplitude",
+        "Wavelength"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Amplitude measures the largest displacement on either side of equilibrium.",
+      "approved": true
+    },
+    {
+      "number": "16",
+      "prompt": "How do particles move in a longitudinal wave?",
+      "choices": [
+        "In fixed circles only",
+        "Parallel to the direction of travel",
+        "Only perpendicular to the direction of travel"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Compressions and rarefactions form as particles oscillate along the wave direction.",
+      "approved": true
+    },
+    {
+      "number": "17",
+      "prompt": "A wave enters a slower medium without changing frequency. What happens to its wavelength?",
+      "choices": [
+        "It increases",
+        "It stays constant",
+        "It decreases"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Wavelength equals speed divided by frequency.",
+      "approved": true
+    },
+    {
+      "number": "18",
+      "prompt": "What determines the pitch of a pure sound?",
+      "choices": [
+        "Amplitude",
+        "Frequency",
+        "Distance alone"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "A greater frequency is heard as a higher pitch.",
+      "approved": true
+    },
+    {
+      "number": "19",
+      "prompt": "Why can sound travel through air but not through a vacuum?",
+      "choices": [
+        "It requires visible light",
+        "It is an electromagnetic wave",
+        "It requires particles to transmit vibrations"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Sound is a mechanical wave that transfers energy through matter.",
+      "approved": true
+    },
+    {
+      "number": "20",
+      "prompt": "A stationary listener hears an approaching siren. Compared with its emitted frequency, what frequency is heard?",
+      "choices": [
+        "Exactly zero",
+        "Lower",
+        "Higher"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Successive wavefronts arrive closer together as the source approaches.",
+      "approved": true
+    },
+    {
+      "number": "21",
+      "prompt": "A student stands 1.5 m in front of a plane mirror. How far apart are the student and the image?",
+      "choices": [
+        "3 m",
+        "1.5 m",
+        "0.75 m"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The image is 1.5 m behind the mirror, so the total separation is 3 m.",
+      "approved": true
+    },
+    {
+      "number": "22",
+      "prompt": "A spherical concave mirror has a radius of curvature of 40 cm. Find its paraxial focal length.",
+      "choices": [
+        "80 cm",
+        "20 cm",
+        "40 cm"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The focal length is half the radius of curvature.",
+      "approved": true
+    },
+    {
+      "number": "23",
+      "prompt": "Which image does a convex mirror form for a real object?",
+      "choices": [
+        "Real and inverted",
+        "Virtual, upright and smaller",
+        "Virtual and larger"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Reflected rays diverge and appear to come from a reduced image behind the mirror.",
+      "approved": true
+    },
+    {
+      "number": "24",
+      "prompt": "When light passes obliquely from air into glass, how does its direction change?",
+      "choices": [
+        "It always travels along the surface",
+        "It bends towards the normal",
+        "It bends away from the normal"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Light slows in glass and its angle to the normal decreases.",
+      "approved": true
+    },
+    {
+      "number": "25",
+      "prompt": "Which condition produces total internal reflection at a glass-air boundary?",
+      "choices": [
+        "Light in glass strikes below the critical angle",
+        "Light in glass strikes above the critical angle",
+        "Light in air enters glass normally"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Light must travel toward a lower-index medium at an angle greater than the critical angle.",
+      "approved": true
+    },
+    {
+      "number": "26",
+      "prompt": "A converging lens has focal length 0.25 m. What is its power?",
+      "choices": [
+        "\u22124 D",
+        "+0.25 D",
+        "+4 D"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Lens power in dioptres is the reciprocal of focal length in metres.",
+      "approved": true
+    },
+    {
+      "number": "27",
+      "prompt": "Which visible colour usually deviates most in an ordinary glass prism?",
+      "choices": [
+        "Violet",
+        "Yellow",
+        "Red"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Ordinary glass has a higher refractive index for violet than for red light.",
+      "approved": true
+    },
+    {
+      "number": "28",
+      "prompt": "Which visible light has the longest wavelength in a vacuum?",
+      "choices": [
+        "Red",
+        "Blue",
+        "Violet"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Red lies at the long-wavelength end of the visible spectrum.",
+      "approved": true
+    },
+    {
+      "number": "29",
+      "prompt": "Which processes create the main colours of a primary rainbow?",
+      "choices": [
+        "Diffraction through clouds alone",
+        "Absorption and conduction only",
+        "Refraction, dispersion and internal reflection"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Sunlight separates into colours as it refracts through droplets and reflects inside them.",
+      "approved": true
+    },
+    {
+      "number": "30",
+      "prompt": "What does Lenz\u2019s law predict about an induced current?",
+      "choices": [
+        "Its magnetic field opposes the change in magnetic flux",
+        "It always increases the original flux",
+        "It always flows clockwise"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The induced field resists the change that caused the current.",
+      "approved": true
+    },
+    {
+      "number": "31",
+      "prompt": "An ideal transformer has 500 primary turns and 100 secondary turns. The primary receives 240 V AC. Find the secondary voltage.",
+      "choices": [
+        "48 V",
+        "120 V",
+        "1200 V"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The voltage ratio equals the turns ratio. Multiply 240 by 100/500.",
+      "approved": true
+    },
+    {
+      "number": "32",
+      "prompt": "A steady magnetic field passes through a fixed coil. What voltage is induced if the magnetic flux stays constant?",
+      "choices": [
+        "0 V",
+        "1 V",
+        "It rises continuously"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Induction requires a change in magnetic flux linkage.",
+      "approved": true
+    },
+    {
+      "number": "33",
+      "prompt": "Find the period of a 50 Hz alternating current.",
+      "choices": [
+        "0.2 s",
+        "50 s",
+        "0.02 s"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The period is the reciprocal of frequency, or 1/50 second.",
+      "approved": true
+    },
+    {
+      "number": "34",
+      "prompt": "A 12 \u03a9 resistor is connected to a 24 V rms AC source. Find the rms current.",
+      "choices": [
+        "2 A",
+        "288 A",
+        "0.5 A"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "For a pure resistor divide rms voltage by resistance.",
+      "approved": true
+    },
+    {
+      "number": "35",
+      "prompt": "Which logic gate outputs 1 only when both inputs are 1?",
+      "choices": [
+        "OR",
+        "AND",
+        "NOT"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "An AND gate requires both inputs to be high.",
+      "approved": true
+    },
+    {
+      "number": "36",
+      "prompt": "What is the main purpose of a smoothing capacitor after a rectifier?",
+      "choices": [
+        "Reduce output voltage ripple",
+        "Reverse current every half-cycle",
+        "Increase supply frequency"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The capacitor stores charge near voltage peaks and releases it between them.",
+      "approved": true
+    },
+    {
+      "number": "37",
+      "prompt": "Which particle is emitted from a metal surface in the photoelectric effect?",
+      "choices": [
+        "Proton",
+        "Neutron",
+        "Electron"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "A photon of sufficient energy can release a surface electron.",
+      "approved": true
+    },
+    {
+      "number": "38",
+      "prompt": "Light below the threshold frequency shines on a metal. What happens if only its intensity increases in the single-photon model?",
+      "choices": [
+        "Each photon gains energy",
+        "No photoelectrons are emitted",
+        "Electrons immediately leave faster"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "More photons arrive, but each photon still has too little energy to overcome the work function.",
+      "approved": true
+    },
+    {
+      "number": "39",
+      "prompt": "Which radiation has no electric charge and no rest mass?",
+      "choices": [
+        "Alpha radiation",
+        "Beta-minus radiation",
+        "Gamma radiation"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Gamma rays are electromagnetic radiation made of photons.",
+      "approved": true
+    },
+    {
+      "number": "40",
+      "prompt": "A nucleus contains 8 protons and 10 neutrons. What is its mass number?",
+      "choices": [
+        "18",
+        "8",
+        "10"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The mass number counts all protons and neutrons.",
+      "approved": true
     }
   ]
 }

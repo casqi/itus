@@ -85,11 +85,21 @@
   <div class="max-w-[1200px] mx-auto px-5 sm:px-10 lg:px-16 py-8 w-full">
    <section id="practice" aria-labelledby="practice-heading">
     <h2 id="practice-heading">Test Yourself Before the Exam</h2>
-    <div class="stage">
-     <p>Choose Mathematics, Chemistry, Biology or Physics, or try 8 mixed questions. Get an explanation after each answer and a score at the end.</p>
+    <div class="catalog">
+     <p>Choose a 40-question subject test or 8 mixed questions. Each attempt gives you one minute per question on a single countdown. Get feedback after each answer and a score at the end.</p>
+     <div class="test-picker">
+      <label>Exam class <select id="exam-class"><option>Form 4</option></select></label>
+      <label>Year <select id="exam-year"><option value="">All</option></select></label>
+      <label>Subject <select id="test-choice"><option value="">All</option></select></label>
+     </div>
+     <div class="test-covers"></div>
+     <p>Original practice for Somalia's Form 4 curriculum. The year identifies the practice edition.</p>
     </div>
-    <label class="test-picker">Choose a test <select id="test-choice"><option value="">Mixed practice (8)</option></select></label>
-    <button type="button">Try It Now</button>
+    <div class="session" hidden>
+     <div class="session-tools"><time role="timer" aria-label="Time remaining"></time><button type="button" class="exit">End test</button></div>
+     <div class="stage"></div>
+     <button type="button" class="advance" hidden>Next question</button>
+    </div>
    </section>
   </div>
   <div id="resources" class="sticky top-0 z-40" style="background:#fff;border-bottom:1px solid #e4e4dc">

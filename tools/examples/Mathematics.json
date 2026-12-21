@@ -120,6 +120,567 @@
       "answer": "A",
       "explanation": "An antiderivative is x\u00b2 + x. Its value at 3 minus its value at 0 is 12.",
       "approved": true
+    },
+    {
+      "number": "8",
+      "prompt": "For acute \u03b8 with cos \u03b8 = 12/13, find tan \u03b8.",
+      "choices": [
+        "5/13",
+        "5/12",
+        "12/5"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "A right triangle with hypotenuse 13 and adjacent side 12 has opposite side 5.",
+      "approved": true
+    },
+    {
+      "number": "9",
+      "prompt": "Simplify (1 \u2212 cos\u00b2 x)/sin x when sin x \u2260 0.",
+      "choices": [
+        "tan x",
+        "cos x",
+        "sin x"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The numerator equals sin\u00b2 x. Cancelling one sine gives sin x.",
+      "approved": true
+    },
+    {
+      "number": "10",
+      "prompt": "How many solutions does sin x = 1/2 have for 0\u00b0 \u2264 x < 360\u00b0?",
+      "choices": [
+        "1",
+        "2",
+        "4"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Sine is positive in quadrants I and II. The angles are 30\u00b0 and 150\u00b0.",
+      "approved": true
+    },
+    {
+      "number": "11",
+      "prompt": "What is cos 75\u00b0 written using a sum identity?",
+      "choices": [
+        "cos 45\u00b0 + cos 30\u00b0",
+        "cos 45\u00b0 cos 30\u00b0 + sin 45\u00b0 sin 30\u00b0",
+        "cos 45\u00b0 cos 30\u00b0 \u2212 sin 45\u00b0 sin 30\u00b0"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The cosine of a sum uses the difference of the two products.",
+      "approved": true
+    },
+    {
+      "number": "12",
+      "prompt": "If tan x = 2, find tan 2x.",
+      "choices": [
+        "\u22124/3",
+        "4/5",
+        "4/3"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Use 2 tan x divided by 1 \u2212 tan\u00b2 x. This gives 4 divided by \u22123.",
+      "approved": true
+    },
+    {
+      "number": "13",
+      "prompt": "Find i\u00b2\u00b3 where i\u00b2 = \u22121.",
+      "choices": [
+        "i",
+        "\u22121",
+        "\u2212i"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Powers repeat every four. The remainder is 3 and i\u00b3 = \u2212i.",
+      "approved": true
+    },
+    {
+      "number": "14",
+      "prompt": "Calculate (3 + 2i) + (4 \u2212 5i).",
+      "choices": [
+        "7 + 7i",
+        "\u22121 + 7i",
+        "7 \u2212 3i"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Add the real parts and the imaginary coefficients separately.",
+      "approved": true
+    },
+    {
+      "number": "15",
+      "prompt": "Which number is the conjugate of \u22122 + 7i?",
+      "choices": [
+        "\u22122 \u2212 7i",
+        "2 \u2212 7i",
+        "2 + 7i"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Conjugation changes only the sign of the imaginary part.",
+      "approved": true
+    },
+    {
+      "number": "16",
+      "prompt": "Simplify 1/(1 + i).",
+      "choices": [
+        "(1 + i)/2",
+        "1 \u2212 i",
+        "(1 \u2212 i)/2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Multiplying top and bottom by 1 \u2212 i makes the denominator 2.",
+      "approved": true
+    },
+    {
+      "number": "17",
+      "prompt": "What are the roots of x\u00b2 + 16 = 0?",
+      "choices": [
+        "4i and \u22124i",
+        "4 and \u22124",
+        "16i and \u221216i"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Both square roots of \u221216 are imaginary with magnitude 4.",
+      "approved": true
+    },
+    {
+      "number": "18",
+      "prompt": "Two fair dice are rolled independently. What is the probability of a total of 7?",
+      "choices": [
+        "7/36",
+        "1/12",
+        "1/6"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Six of the 36 equally likely ordered pairs total 7.",
+      "approved": true
+    },
+    {
+      "number": "19",
+      "prompt": "Independent events have probabilities 0.3 and 0.4. Find the probability both occur.",
+      "choices": [
+        "0.1",
+        "0.12",
+        "0.7"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "For independent events multiply 0.3 by 0.4.",
+      "approved": true
+    },
+    {
+      "number": "20",
+      "prompt": "A fair coin is tossed three times. What is the probability of at least one head?",
+      "choices": [
+        "3/8",
+        "7/8",
+        "1/2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Only three tails fail. Subtract 1/8 from 1.",
+      "approved": true
+    },
+    {
+      "number": "21",
+      "prompt": "How many different pairs can a teacher select from 6 pupils?",
+      "choices": [
+        "12",
+        "15",
+        "30"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "There are 6 \u00d7 5 ordered choices. Divide by 2 because order does not matter.",
+      "approved": true
+    },
+    {
+      "number": "22",
+      "prompt": "Of 12 learners who play football, 5 also run. Given that a learner selected at random plays football, what is the probability they run?",
+      "choices": [
+        "5/12",
+        "5/7",
+        "7/12"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The condition limits the sample to the 12 football players.",
+      "approved": true
+    },
+    {
+      "number": "23",
+      "prompt": "Find the median of 4, 9, 2, 11, 8 and 6.",
+      "choices": [
+        "8",
+        "6",
+        "7"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "After sorting, the two middle numbers are 6 and 8. Their mean is 7.",
+      "approved": true
+    },
+    {
+      "number": "24",
+      "prompt": "Values 1, 2 and 5 have frequencies 2, 3 and 1. Find the mean.",
+      "choices": [
+        "13/3",
+        "13/6",
+        "8/3"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The weighted sum is 2 + 6 + 5 = 13 across six observations.",
+      "approved": true
+    },
+    {
+      "number": "25",
+      "prompt": "What is the population variance of 2, 4 and 6?",
+      "choices": [
+        "8/3",
+        "4",
+        "2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The mean is 4. Divide the sum of squared deviations, 8, by the population size 3.",
+      "approved": true
+    },
+    {
+      "number": "26",
+      "prompt": "Every score is increased by 5. How does the standard deviation change?",
+      "choices": [
+        "It stays the same",
+        "It increases by 5",
+        "It multiplies by 5"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Adding a constant shifts the mean and every score equally, preserving deviations.",
+      "approved": true
+    },
+    {
+      "number": "27",
+      "prompt": "Which measure is least affected when the largest of 9 distinct scores rises sharply?",
+      "choices": [
+        "Range",
+        "Median",
+        "Mean"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The middle score stays in fifth position while the total and range change.",
+      "approved": true
+    },
+    {
+      "number": "28",
+      "prompt": "Find the limit of (x\u00b2 + 1)/(x + 1) as x approaches 2.",
+      "choices": [
+        "3/5",
+        "5/3",
+        "2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The denominator is nonzero at 2 so direct substitution works.",
+      "approved": true
+    },
+    {
+      "number": "29",
+      "prompt": "As x tends to positive infinity, what does (3x\u00b2 + 1)/(2x\u00b2 \u2212 5) approach?",
+      "choices": [
+        "3/2",
+        "3/5",
+        "0"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Dividing by x\u00b2 leaves constant terms 3 and 2 as the fractions vanish.",
+      "approved": true
+    },
+    {
+      "number": "30",
+      "prompt": "For continuity at x = 1, what must f(1) equal if f(x) = (x\u00b2 \u2212 1)/(x \u2212 1) elsewhere?",
+      "choices": [
+        "0",
+        "2",
+        "1"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Away from 1 the expression simplifies to x + 1, which approaches 2.",
+      "approved": true
+    },
+    {
+      "number": "31",
+      "prompt": "The left limit of a function at 0 is 2 and the right limit is 5. What is its two-sided limit?",
+      "choices": [
+        "3.5",
+        "5",
+        "It does not exist"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Both one-sided limits must agree.",
+      "approved": true
+    },
+    {
+      "number": "32",
+      "prompt": "Find the derivative of 5x\u2074 \u2212 2x + 7.",
+      "choices": [
+        "20x\u00b3 + 7",
+        "20x\u00b3 \u2212 2",
+        "5x\u00b3 \u2212 2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Apply the power rule term by term. The derivative of a constant is zero.",
+      "approved": true
+    },
+    {
+      "number": "33",
+      "prompt": "Where does y = x\u00b2 \u2212 6x + 11 have its minimum?",
+      "choices": [
+        "x = 6",
+        "x = \u22123",
+        "x = 3"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The derivative 2x \u2212 6 vanishes at 3 and the second derivative is positive.",
+      "approved": true
+    },
+    {
+      "number": "34",
+      "prompt": "Differentiate (3x + 1)\u00b2.",
+      "choices": [
+        "6(3x + 1)",
+        "2(3x + 1)",
+        "3(3x + 1)"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The chain rule multiplies the outer derivative by the inner derivative 3.",
+      "approved": true
+    },
+    {
+      "number": "35",
+      "prompt": "A particle has displacement s(t) = 4t\u00b2 + t metres. Find its velocity at t = 3 seconds.",
+      "choices": [
+        "39 m/s",
+        "13 m/s",
+        "25 m/s"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Velocity is ds/dt = 8t + 1. Substituting 3 gives 25.",
+      "approved": true
+    },
+    {
+      "number": "36",
+      "prompt": "What is the tangent line to y = x\u00b2 at x = 1?",
+      "choices": [
+        "y = x",
+        "y = 2x + 1",
+        "y = 2x \u2212 1"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The slope is 2 and the point is (1, 1). Use y \u2212 1 = 2(x \u2212 1).",
+      "approved": true
+    },
+    {
+      "number": "37",
+      "prompt": "Which is an antiderivative of 6x\u00b2?",
+      "choices": [
+        "12x",
+        "2x\u00b3",
+        "3x\u00b2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Differentiating 2x\u00b3 returns 6x\u00b2.",
+      "approved": true
+    },
+    {
+      "number": "38",
+      "prompt": "Evaluate the integral of 3x\u00b2 from 1 to 2.",
+      "choices": [
+        "7",
+        "9",
+        "8"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The antiderivative x\u00b3 gives 8 \u2212 1 = 7.",
+      "approved": true
+    },
+    {
+      "number": "39",
+      "prompt": "If f\u2032(x) = 2x and f(0) = 4, find f(x).",
+      "choices": [
+        "x\u00b2 + 4",
+        "2x\u00b2 + 4",
+        "x\u00b2 \u2212 4"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Integrate to get x\u00b2 + C. The initial value fixes C at 4.",
+      "approved": true
+    },
+    {
+      "number": "40",
+      "prompt": "Find the signed integral of x\u00b3 from \u22122 to 2.",
+      "choices": [
+        "4",
+        "0",
+        "8"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The function is odd, so the contributions on the two halves cancel.",
+      "approved": true
     }
   ]
 }

@@ -10,56 +10,149 @@ const mixed = [
 ]
 
 const practice = document.querySelector('#practice')
-const stage = practice.querySelector('.stage')
-const advance = practice.querySelector('button')
-const picker = practice.querySelector('.test-picker')
-const select = picker.querySelector('select')
-const tests = window.quizBank || []
-tests.forEach(({title, items}, index) => {
-  select.add(new Option(title + ' (' + items.length + ')', String(index)))
-})
-picker.hidden = !tests.length
-let questions = mixed
-let step = -1
-let score = 0
+const catalog = practice.querySelector('.catalog')
+const filters = catalog.querySelectorAll('select')
+const grid = catalog.querySelector('.test-covers')
+const session = practice.querySelector('.session')
+const stage = session.querySelector('.stage')
+const advance = session.querySelector('.advance')
+const clock = session.querySelector('time')
+const tests = [...(window.quizBank || []).map(test => ({year:'2026', ...test})),
+  {title:'Mixed practice', items:mixed, year:''}]
+const previous = new Map()
+let current, questions, step, score, answered, deadline, interval
+
+function shuffled(items) {
+  const order = items.slice()
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const temp = order[i]
+    order[i] = order[j]
+    order[j] = temp
+  }
+  return order
+}
+
+function displayTests() {
+  grid.replaceChildren()
+  tests.forEach((test, i) => {
+    if (filters[1].value && test.year !== filters[1].value) return
+    if (filters[2].value && filters[2].value !== String(i)) return
+    const card = document.createElement('button')
+    card.type = 'button'
+    card.className = 'cover'
+    card.innerHTML = '<span class="paper"><small>Somalia · Form 4</small><b></b><span class="seal"></span><small></small></span><span class="caption"></span>'
+    card.querySelector('b').textContent = test.title
+    card.querySelector('.seal').textContent = test.items.length + ' Q'
+    card.querySelector('small:last-child').textContent = test.items.length + ' minutes'
+    card.querySelector('.caption').textContent = test.year ? 'Practice · ' + test.year : 'Try It Now'
+    card.onclick = () => start(test)
+    grid.append(card)
+  })
+}
+
+for (const year of new Set(tests.map(t => t.year).filter(Boolean))) filters[1].add(new Option(year, year))
+tests.forEach((t,i) => filters[2].add(new Option(t.title + ' (' + t.items.length + ')', String(i))))
+filters[1].onchange = () => {
+  if (filters[1].value && filters[2].value && tests[filters[2].value].year !== filters[1].value) filters[2].value = ''
+  displayTests()
+}
+filters[2].onchange = () => {
+  if (filters[2].value && !tests[filters[2].value].year) filters[1].value = ''
+  displayTests()
+}
+displayTests()
+
+function start(test) {
+  session.querySelector('.exit').onclick = () => {
+    if (answered === questions.length || confirm('End this test and see your score?')) finish('Test ended.')
+  }
+  advance.onclick = () => {
+    if (answered === questions.length) return finish('Test complete.')
+    if (!tick()) return
+    step++
+    showQuestion()
+  }
+  current = test
+  questions = shuffled(test.items)
+  if (questions.length > 1 && previous.get(test) === questions[0]) questions.push(questions.shift())
+  previous.set(test, questions[0])
+  step = score = answered = 0
+  catalog.hidden = true
+  session.hidden = false
+  clock.hidden = false
+  session.querySelector('.exit').textContent = 'End test'
+  deadline = Date.now() + questions.length * 60000
+  interval = setInterval(tick, 250)
+  tick()
+  showQuestion()
+  practice.scrollIntoView({block:'start'})
+}
+
+function tick() {
+  if (!deadline) return false
+  const seconds = Math.ceil((deadline - Date.now()) / 1000)
+  if (seconds <= 0) {
+    finish('Time is up.')
+    return false
+  }
+  const value = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0')
+  if (clock.textContent !== value) clock.textContent = value
+  return true
+}
+document.addEventListener('visibilitychange', tick)
 
 function showQuestion() {
   const [subject, prompt, answers, correct, why] = questions[step]
-  stage.innerHTML = `<strong></strong>
-    <h3 tabindex="-1"></h3><div class="answers"></div><p role="status"></p>`
+  stage.innerHTML = '<strong></strong><h3 tabindex="-1"></h3><div class="answers"></div><p role="status"></p>'
   stage.querySelector('strong').textContent = subject + ' · ' + (step + 1) + ' of ' + questions.length
   stage.querySelector('h3').textContent = prompt
   advance.hidden = true
   const choices = stage.querySelector('.answers')
-  answers.forEach((answer, index) => {
+  for (const index of shuffled(answers.map((_, i) => i))) {
     const option = document.createElement('button')
-    option.textContent = answer
+    option.type = 'button'
+    option.textContent = answers[index]
+    if (index === correct) option.dataset.solution = 'true'
     choices.append(option)
     option.onclick = () => {
-      const success = correct === index
-      if (success) score++
+      if (!tick() || answered > step) return
+      answered++
+      if (index === correct) score++
       for (const button of choices.children) button.disabled = true
-      choices.children[correct].classList.add('solution')
-      stage.querySelector('p').textContent = (success ? 'Correct. ' : 'Correct answer: ' + answers[correct] + '. ') + why
-      advance.textContent = step === questions.length - 1 ? 'See my score' : 'Next question'
+      choices.querySelector('[data-solution]').classList.add('solution')
+      stage.querySelector('p').textContent = (index === correct ? 'Correct. ' : 'Correct answer: ' + answers[correct] + '. ') + why
+      advance.textContent = answered === questions.length ? 'See my score' : 'Next question'
       advance.hidden = false
+      if (answered === questions.length) stopTimer()
       advance.focus({preventScroll:true})
     }
-  })
+  }
   stage.querySelector('h3').focus({preventScroll:true})
 }
 
-advance.onclick = () => {
-  if (step === -1) {
-    questions = select.value === '' ? mixed : tests[Number(select.value)].items
-    picker.hidden = true
-  }
-  step++
-  if (step < questions.length) return showQuestion()
-  stage.innerHTML = `<h3 tabindex="-1">Your score: ${score} / ${questions.length}</h3><p>Review the topics you found difficult, then try again.</p>`
-  stage.querySelector('h3').focus({preventScroll:true})
-  picker.hidden = !tests.length
+function stopTimer() {
+  clearInterval(interval)
+  deadline = null
+  clock.hidden = true
+}
+
+function finish(reason) {
+  stopTimer()
+  stage.innerHTML = '<h3 tabindex="-1"></h3><p></p>'
+  stage.querySelector('h3').textContent = current.title + ' · Your score: ' + score + ' / ' + questions.length
+  stage.querySelector('p').textContent = reason + ' ' + (answered - score) + ' incorrect · ' + (questions.length - answered) + ' unanswered'
   advance.textContent = 'Try again'
-  step = -1
-  score = 0
+  advance.hidden = false
+  session.querySelector('.exit').textContent = 'Choose another test'
+  session.querySelector('.exit').onclick = returnToTests
+  advance.onclick = () => start(current)
+  stage.querySelector('h3').focus()
+}
+
+function returnToTests() {
+  session.hidden = true
+  catalog.hidden = false
+  filters[2].focus({preventScroll:true})
+  practice.scrollIntoView({block:'start'})
 }

@@ -137,6 +137,550 @@
       "answer": "C",
       "explanation": "An alpha particle carries two protons and two neutrons. The mass number falls by four and the atomic number by two.",
       "approved": true
+    },
+    {
+      "number": "9",
+      "prompt": "Which formula represents an open-chain alkane with five carbon atoms?",
+      "choices": [
+        "C\u2085H\u2081\u2080",
+        "C\u2085H\u2088",
+        "C\u2085H\u2081\u2082"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Alkanes follow C\u2099H\u2082\u2099\u208a\u2082. For n = 5 the hydrogen count is 12.",
+      "approved": true
+    },
+    {
+      "number": "10",
+      "prompt": "What is the IUPAC name of CH\u2083CH\u2082CH\u2082CH\u2083?",
+      "choices": [
+        "Butane",
+        "Propane",
+        "Butene"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Four carbons give the prefix but- and single bonds give the ending -ane.",
+      "approved": true
+    },
+    {
+      "number": "11",
+      "prompt": "Which pair consists of structural isomers?",
+      "choices": [
+        "Butane and 2-methylpropane",
+        "Methane and ethane",
+        "Ethane and ethene"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Both members of the first pair have formula C\u2084H\u2081\u2080 with different carbon skeletons.",
+      "approved": true
+    },
+    {
+      "number": "12",
+      "prompt": "Which product forms when hydrogen adds across the double bond of propene?",
+      "choices": [
+        "Propyne",
+        "Ethanol",
+        "Propane"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Adding H\u2082 saturates the double bond and preserves the three-carbon chain.",
+      "approved": true
+    },
+    {
+      "number": "13",
+      "prompt": "How many moles of oxygen are needed for complete combustion of one mole of methane?",
+      "choices": [
+        "1",
+        "2",
+        "4"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The balanced equation is CH\u2084 + 2O\u2082 \u2192 CO\u2082 + 2H\u2082O.",
+      "approved": true
+    },
+    {
+      "number": "14",
+      "prompt": "What repeating unit forms when ethene undergoes addition polymerisation?",
+      "choices": [
+        "\u2013CH=CH\u2013",
+        "\u2013CH\u2082\u2013O\u2013",
+        "\u2013CH\u2082\u2013CH\u2082\u2013"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The double bond opens and neighbouring ethene units join through single bonds.",
+      "approved": true
+    },
+    {
+      "number": "15",
+      "prompt": "Which alcohol is secondary?",
+      "choices": [
+        "Propan-2-ol",
+        "Propan-1-ol",
+        "Ethanol"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The carbon bearing the OH group in propan-2-ol is bonded to two other carbons.",
+      "approved": true
+    },
+    {
+      "number": "16",
+      "prompt": "What distinguishes a phenol from an ordinary alcohol?",
+      "choices": [
+        "It contains two oxygen atoms",
+        "OH bonds directly to an aromatic ring",
+        "It has no carbon atoms"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "A phenolic hydroxyl group attaches directly to an aromatic carbon.",
+      "approved": true
+    },
+    {
+      "number": "17",
+      "prompt": "Why does ethanol boil at a higher temperature than dimethyl ether at the same pressure?",
+      "choices": [
+        "Ethanol has a greater molar mass",
+        "Ethanol molecules form hydrogen bonds with one another",
+        "Ethanol is ionic"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "These isomers have the same molar mass, but only ethanol has an O\u2013H hydrogen donor.",
+      "approved": true
+    },
+    {
+      "number": "18",
+      "prompt": "Which two substances form during alcoholic fermentation of glucose?",
+      "choices": [
+        "Ethene and water",
+        "Methanol and oxygen",
+        "Ethanol and carbon dioxide"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "One glucose molecule yields two ethanol molecules and two carbon dioxide molecules.",
+      "approved": true
+    },
+    {
+      "number": "19",
+      "prompt": "Which formula represents ethanal?",
+      "choices": [
+        "CH\u2083CH\u2082OH",
+        "CH\u2083CHO",
+        "CH\u2083COOH"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The terminal CHO group identifies an aldehyde with two carbon atoms.",
+      "approved": true
+    },
+    {
+      "number": "20",
+      "prompt": "Which acid has formula HCOOH?",
+      "choices": [
+        "Ethanoic acid",
+        "Propanoic acid",
+        "Methanoic acid"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "The carboxyl carbon is the only carbon in the molecule.",
+      "approved": true
+    },
+    {
+      "number": "21",
+      "prompt": "Which products form when ethanoic acid reacts with ethanol in esterification?",
+      "choices": [
+        "Ethyl ethanoate and water",
+        "Methane and carbon dioxide",
+        "Ethanal and hydrogen"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The acid and alcohol combine to make an ester and release water.",
+      "approved": true
+    },
+    {
+      "number": "22",
+      "prompt": "Which functional group is shared by aldehydes and ketones?",
+      "choices": [
+        "Hydroxyl only",
+        "Amino",
+        "Carbonyl"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Both contain a carbon atom double-bonded to oxygen.",
+      "approved": true
+    },
+    {
+      "number": "23",
+      "prompt": "Which simple sugar is the repeating unit of starch?",
+      "choices": [
+        "Glucose",
+        "Ribose",
+        "Fructose"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Starch consists of chains of alpha-glucose units.",
+      "approved": true
+    },
+    {
+      "number": "24",
+      "prompt": "Which molecules form when a triglyceride undergoes complete hydrolysis in water with an acid catalyst?",
+      "choices": [
+        "Glucose and amino acids",
+        "Glycerol and fatty acids",
+        "Glycerol and starch"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Breaking the three ester bonds releases glycerol and three fatty acid molecules.",
+      "approved": true
+    },
+    {
+      "number": "25",
+      "prompt": "Why can very high temperatures reduce enzyme activity?",
+      "choices": [
+        "All substrates turn into enzymes",
+        "The active site changes shape",
+        "The activation energy becomes zero"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Heat can disrupt protein structure and prevent the substrate from fitting.",
+      "approved": true
+    },
+    {
+      "number": "26",
+      "prompt": "Which two groups occur in a typical amino acid?",
+      "choices": [
+        "Aldehyde and ether",
+        "Amino and carboxyl",
+        "Ketone and ester"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "An amino acid contains a basic amino group and an acidic carboxyl group.",
+      "approved": true
+    },
+    {
+      "number": "27",
+      "prompt": "How many valence electrons does a neutral Group 14 atom have?",
+      "choices": [
+        "6",
+        "4",
+        "2"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The outer configuration is ns\u00b2 np\u00b2, giving four electrons.",
+      "approved": true
+    },
+    {
+      "number": "28",
+      "prompt": "Which pair belongs to the same p-block group?",
+      "choices": [
+        "Boron and carbon",
+        "Oxygen and chlorine",
+        "Nitrogen and phosphorus"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Nitrogen and phosphorus are both in Group 15.",
+      "approved": true
+    },
+    {
+      "number": "29",
+      "prompt": "Why are noble gases generally unreactive?",
+      "choices": [
+        "Their outer electron shells are full",
+        "They have no electrons",
+        "They all have one valence electron"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Full valence shells reduce the tendency to gain or lose electrons.",
+      "approved": true
+    },
+    {
+      "number": "30",
+      "prompt": "Which element commonly forms a 2\u2212 ion by gaining two electrons?",
+      "choices": [
+        "Chlorine",
+        "Sulfur",
+        "Aluminium"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "Sulfur has six valence electrons and gains two to complete its octet.",
+      "approved": true
+    },
+    {
+      "number": "31",
+      "prompt": "How does a catalyst speed up a reaction?",
+      "choices": [
+        "It provides a pathway with lower activation energy",
+        "It increases the mass of products at equilibrium",
+        "It increases the enthalpy change"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The lower barrier allows a larger fraction of collisions to produce a reaction.",
+      "approved": true
+    },
+    {
+      "number": "32",
+      "prompt": "Why does raising temperature usually increase reaction rate?",
+      "choices": [
+        "Activation energy always rises",
+        "More particles have enough energy to react",
+        "Particles move more slowly"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "B",
+      "explanation": "The fraction of collisions meeting the activation energy increases.",
+      "approved": true
+    },
+    {
+      "number": "33",
+      "prompt": "For rate = k[A]\u00b2, what happens when [A] doubles at constant temperature?",
+      "choices": [
+        "Rate quadruples",
+        "Rate stays constant",
+        "Rate doubles"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The concentration factor becomes 2\u00b2 = 4.",
+      "approved": true
+    },
+    {
+      "number": "34",
+      "prompt": "A reactant concentration falls from 0.80 to 0.50 mol/L in 10 s. Find its average disappearance rate.",
+      "choices": [
+        "0.03 mol/L/s",
+        "0.13 mol/L/s",
+        "3 mol/L/s"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "The decrease is 0.30 mol/L. Divide by 10 seconds.",
+      "approved": true
+    },
+    {
+      "number": "35",
+      "prompt": "What is equal at dynamic chemical equilibrium?",
+      "choices": [
+        "Masses of every substance",
+        "Reactant and product concentrations",
+        "Forward and reverse rates"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Both directions continue at the same rate, keeping concentrations constant.",
+      "approved": true
+    },
+    {
+      "number": "36",
+      "prompt": "For H\u2082 + I\u2082 \u21cc 2HI in the gas phase, which expression gives Kc?",
+      "choices": [
+        "[H\u2082][I\u2082]/[HI]\u00b2",
+        "[HI]/([H\u2082][I\u2082])",
+        "[HI]\u00b2/([H\u2082][I\u2082])"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Products go above reactants with powers taken from the balanced equation.",
+      "approved": true
+    },
+    {
+      "number": "37",
+      "prompt": "For an exothermic forward reaction, how does cooling shift equilibrium?",
+      "choices": [
+        "Towards products",
+        "It never shifts",
+        "Towards reactants"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Cooling favours the direction that releases heat.",
+      "approved": true
+    },
+    {
+      "number": "38",
+      "prompt": "An isotope has atomic number 17 and mass number 37. How many neutrons does it contain?",
+      "choices": [
+        "20",
+        "37",
+        "17"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "explanation": "Subtract the proton count from the total nucleon count.",
+      "approved": true
+    },
+    {
+      "number": "39",
+      "prompt": "What happens to the atomic number in beta-minus decay?",
+      "choices": [
+        "It decreases by two",
+        "It stays unchanged",
+        "It increases by one"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "A neutron changes into a proton, increasing the proton count by one.",
+      "approved": true
+    },
+    {
+      "number": "40",
+      "prompt": "Which process joins light nuclei to form a heavier nucleus?",
+      "choices": [
+        "Fission",
+        "Ionisation",
+        "Fusion"
+      ],
+      "labels": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "explanation": "Fusion combines nuclei. Fission splits a heavy nucleus.",
+      "approved": true
     }
   ]
 }

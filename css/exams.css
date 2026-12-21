@@ -12,7 +12,24 @@
 #practice .answers button:disabled:not(.solution) {opacity:.65}
 #practice strong{color:var(--peach,#4031c7)}
 #practice button[hidden] {display:none}
-#practice .test-picker {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;font-weight:700}
-#practice .test-picker[hidden] {display:none}
-#test-choice {max-width:100%;background:var(--ink,#fff);color:inherit;border:1px solid var(--edge,#cbd0e5);border-radius:10px;padding:8px 14px}
+#practice {scroll-margin-top:135px}
+#practice [hidden]{display:none!important}
+.test-picker {display:flex;gap:16px 24px;flex-wrap:wrap;margin:22px 0}
+.test-picker label {display:flex;gap:10px;align-items:center;font-weight:800}
+.test-picker select {min-width:98px;max-width:100%;padding:8px 10px;border-radius:4px;border:1px solid var(--peri,#778098);background:var(--ink,#fff);color:inherit;font-weight:500}
+.test-covers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+#practice .cover {padding:0;background:transparent;color:inherit;border-radius:10px}
+.paper {display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:260px;aspect-ratio:4/5;padding:12% 6%;border-radius:8px;background:#1467a2;color:white;outline:2px solid #fff;outline-offset:-14px;transition:transform .2s}
+.paper small {font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.paper b {font:700 clamp(20px,2vw,30px) Georgia,serif;overflow-wrap:anywhere;max-width:100%}
+.seal {display:grid;place-items:center;width:70px;aspect-ratio:1;border-radius:50%;background:#18143b;outline:1px solid #ffa66a;outline-offset:-6px;color:#ffa66a;font-weight:900;font-size:19px}
+.caption {display:block;margin-top:10px}
+#practice .cover:hover .paper,#practice .cover:focus-visible .paper {transform:translateY(-4px);background:#4031c7}
+#practice .cover:focus-visible {outline:3px solid #ff6600}
+.session-tools {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
+.session-tools time {font-size:23px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--peach,#4031c7)}
+#practice .exit {background:transparent;color:inherit;border:1px solid currentColor}
 #practice .answers button,#practice h3 {overflow-wrap:anywhere}
+@media(max-width:960px){.test-covers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.test-picker label{justify-content:space-between;width:100%;flex-wrap:wrap}.test-picker select{max-width:100%}.test-covers{grid-template-columns:1fr}.paper{aspect-ratio:auto;min-height:245px;padding:28px 18px}}
+@media(prefers-reduced-motion:reduce){.paper{transition:none}}
