@@ -98,7 +98,7 @@ function triangleToolkit(){
             if(blocked.some(([cx,cy,cw,ch])=>Math.abs(cx-u)<w+cw+2&&Math.abs(cy-v)<h+ch+2))continue
             blocked.push([u,v,w,h])
             if(Math.hypot(u-x,v-y)>49)tags+=`<path d="M${x} ${y}L${u} ${v}" stroke="${color}" stroke-dasharray="3 3"/>`
-            tags+=`<g class="measure"><rect x="${u-w}" y="${v-h}" width="${2*w}" height="28" rx="7" fill="#09061bf2"/><text x="${u}" y="${v+1}" fill="${color}" font-size="18" text-anchor="middle" dominant-baseline="middle" font-weight="800">${txt}</text></g>`
+            tags+=`<g class="measure" data-measure="${txt[0]}"><rect x="${u-w}" y="${v-h}" width="${2*w}" height="28" rx="7" fill="#09061bf2"/><text x="${u}" y="${v+1}" fill="${color}" font-size="18" text-anchor="middle" dominant-baseline="middle" font-weight="800">${txt}</text></g>`
             return
           }
         }
@@ -130,9 +130,9 @@ function triangleToolkit(){
         }
         const arc=Math.abs(angle-90)<.0001?`l${dx} ${dy} l${ex} ${ey} l${-dx} ${-dy}`:
           `m${dx} ${dy} A${radius} ${radius} 0 0 0 ${x+ex} ${y+ey}`
-        html+=`<path d="M${x} ${y}L${q[0]} ${q[1]}" stroke="${ink[i]}" stroke-width="4"/><path d="M${x} ${y}${arc}" stroke="${angleColor}" fill="none" stroke-width="1.7"/>`
+        html+=`<path data-measure="${sides[i]}" d="M${x} ${y}L${q[0]} ${q[1]}" stroke="${ink[i]}" stroke-width="4"/><path data-measure="${names[i]}" d="M${x} ${y}${arc}" stroke="${angleColor}" fill="none" stroke-width="1.7"/>`
         tag(x,y,(start+end)/2+Math.PI,`${names[i]}=${angleLabels?.[names[i]] ?? +angle.toFixed(1)}°`,angleColor,46)
-        handles+=`<g data-corner="${i}"><circle cx="${x}" cy="${y}" r="9" fill="${classify?angleColor:'#ff6600'}" stroke="white" stroke-width="3"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/></g>`
+        handles+=`<g data-measure="${names[i]}" data-corner="${i}"><circle cx="${x}" cy="${y}" r="9" fill="${classify?angleColor:'#ff6600'}" stroke="white" stroke-width="3"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/></g>`
       })
       points.forEach(([x,y],i)=>{
         const [u,v]=points[(i+1)%3]

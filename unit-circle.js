@@ -159,11 +159,6 @@ function specialTriangles(panel){
           <div class="length-controls"></div>
           <small>Change a leg to adjust the angle. Change the hypotenuse to scale all sides.</small>
         </div>
-        <div class="fixed-ratios" id="live-ratios">
-          <span id="ratio-note">At a fixed angle, scaling keeps the ratios unchanged.</span>
-          <div><span>sin θ <b></b></span><span>cos θ <b></b></span><span>tan θ <b></b></span></div>
-        </div>
-
         <section class="side-guide" id="side-definitions">
           <strong>In a right-angled triangle, relative to your chosen angle</strong>
           <ul>
@@ -172,12 +167,21 @@ function specialTriangles(panel){
             <li><button type="button" data-definition="A" aria-pressed="false" aria-controls="demo">Adjacent</button> The side next to your chosen angle, excluding the hypotenuse.</li>
           </ul>
         </section>
-      <div class="special-sums" id="angle-sums">
+      <div id="angle-sums">
+      <div class="special-sums">
         <div>A + B = 90°<strong id="sum-ab"></strong></div>
         <div>A + B + C = 180°<strong id="sum-abc"></strong></div>
       </div>
       <div class="special-proof" id="triangle-proof"><strong>Pythagorean theorem</strong><b>c² = a² + b²</b><span id="special-equation"></span></div>
+      </div>
+      <div id="trig-guide">
+        <div class="fixed-ratios" id="live-ratios">
+          <span id="ratio-note">At a fixed angle, scaling keeps the ratios unchanged.</span>
+          <div><span>sin θ <b></b></span><span>cos θ <b></b></span><span>tan θ <b></b></span></div>
+        </div>
+
       <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
+      </div>
       </aside>
       <div class="angle-actions">
       <button type="button" id="guide-toggle" aria-controls="triangle-guide" aria-expanded="true">
@@ -190,7 +194,7 @@ function specialTriangles(panel){
       <button id="switch-angle" title="Switch angle" aria-label="Switch angle" type="button" aria-controls="demo special-values">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>
       </button>
-      <button id="side-labels" type="button" aria-controls="demo" aria-pressed="true" aria-label="Side labels" title="Hide side labels">
+      <button id="side-labels" type="button" aria-controls="demo similar-pair" aria-pressed="true" aria-label="Side labels" title="Hide side labels">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg>
       </button>
       <button id="compare-triangles" type="button" aria-pressed="false" aria-label="Compare triangles" title="Compare triangles" aria-controls="similar-pair">
@@ -212,7 +216,7 @@ function specialTriangles(panel){
             <label><input type="number" inputmode="decimal" aria-label="Comparison multiplier" min="0.01" step="any" id="pair-factor" value="2">×</label>
             <button type="button" aria-label="Increase multiplier" id="factor-up">+</button>
           </div><button id="pair-example" type="button">Try 3–4–5</button></div>
-        <svg viewBox="0 0 700 292" role="img"></svg>
+        <div class="pair-window" tabindex="0" aria-label="Scroll to explore enlarged triangles"><svg viewBox="0 0 700 292" role="img"></svg></div>
         <div class="pair-key"><span>Adjacent</span><span>Opposite</span><span>Hypotenuse</span></div>
         <table aria-label="Compare the ratios"><thead><tr><th>Ratio</th><th>Original</th><th id="pair-column">2×</th><th>Same value</th></tr></thead><tbody></tbody></table>
       </section>
@@ -242,11 +246,9 @@ function specialTriangles(panel){
   const guideTools=$('.guide-tools')
   const sections=[
     ['side-lengths','Lengths','Side lengths','M2 16 16 2l6 6L8 22ZM6 12l3 3M10 8l3 3M14 4l3 3'],
-    ['side-definitions','Sides','Side definitions','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'],
-    ['live-ratios','Ratios','Live trigonometric ratios','M5 6h.01M19 18h.01M5 19 19 5M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M22 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
-    ['angle-sums','Angles','Angle sums','M21 19H3L17 4M12 19a9 9 0 0 0-3-7'],
-    ['triangle-proof','a² + b²','Pythagorean theorem','M3 21h18V3ZM16 21v-5h5'],
-    ['special-values','Trig','SOH CAH TOA formulas','M2 12h20M3 12C6 0 9 0 12 12S18 24 21 12']
+    ['side-definitions','Definitions','Side definitions','M1 8l11-5 11 5-11 5ZM5 10v6q7 6 14 0v-6M22 9v9'],
+    ['angle-sums','Angles','Angle sums and Pythagorean theorem','M21 19H3L17 4M12 19a9 9 0 0 0-3-7'],
+    ['trig-guide','Trig','Trigonometric ratios and formulas','M2 12h20M3 12C6 0 9 0 12 12S18 24 21 12']
   ]
   for(const [id,caption,name,path] of sections){
     const target=$('#'+id)
@@ -293,10 +295,10 @@ function specialTriangles(panel){
   }
   viewer.onclick=toggleViewer
   $('#switch-angle').onclick=()=>select(ref==='A'?'B':'A')
-  function observer(){
+  function observer(anchor){
     if(viewer.getAttribute('aria-pressed')!=='true')return ''
-    const atA=ref==='A'
-    const pos=atA?[x0-23,y0]:[x+23,y]
+    const atA=anchor||ref==='A'
+    const pos=anchor||(atA?[x0-23,y0]:[x+23,y])
     return '<g data-observer transform="translate('+pos.join(' ')+') scale('+(atA?1:-1)+' 1)">'+
       '<title>Hide angle view</title><rect x="-11" y="-12" width="24" height="70" fill="transparent"/>'+
       '<path d="M-5 26L-6 51H-2L0 34L4 51H8L6 26Z" fill="#788bff"/>'+
@@ -316,6 +318,7 @@ function specialTriangles(panel){
     button.onclick=()=>highlight(button.dataset.definition)
   })
   function highlight(choice){
+    section.classList.remove("angle-changing")
     active=choice
     definitions.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.definition===active))
     draw()
@@ -333,7 +336,7 @@ function specialTriangles(panel){
   function resizeTo(next){
     stop()
     scaledAt=theta
-    if(fitting){
+    if(fitting&&pair.hidden){
       // Start growing from the fitted view, without jumping to the old zoom.
       unit=scale
       setFit(false)
@@ -375,6 +378,7 @@ function specialTriangles(panel){
     function change(next){
       if(!Number.isFinite(next)||next<.01){draw();return}
       stop()
+      highlight(key)
       if(key==='H'){
         resizeTo(next)
       }else{
@@ -413,7 +417,24 @@ function specialTriangles(panel){
   const pair=$('#similar-pair'),compare=$('#compare-triangles')
   const pairGraph=pair.querySelector('svg'),pairRows=pair.querySelector('tbody')
   const factorInput=$('#pair-factor')
-  let multiplier=2
+  pairGraph.onclick=e=>{
+    if(e.target.closest('[data-observer]'))toggleViewer()
+  }
+  const viewport=$('.pair-window')
+  let multiplier=2,pairUnit=0,pan
+  viewport.onpointerdown=e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('[data-observer]'))return
+    pan={x:e.clientX+viewport.scrollLeft,y:e.clientY+viewport.scrollTop}
+    viewport.setPointerCapture(e.pointerId)
+  }
+  viewport.onpointermove=e=>{
+    if(pan)viewport.scrollTo(pan.x-e.clientX,pan.y-e.clientY)
+  }
+  viewport.onlostpointercapture=()=>{pan=null}
+  function fitPair(){
+    pairUnit=0
+    viewport.scrollTo(0,0)
+  }
   function changeFactor(next){
     if(Number.isFinite(next)&&next>=.01)multiplier=next
     factorInput.value=multiplier
@@ -426,6 +447,7 @@ function specialTriangles(panel){
   $('#factor-down').onclick=()=>changeFactor(Math.max(.01,multiplier-1))
   $('#factor-up').onclick=()=>changeFactor(multiplier+1)
   function comparing(on){
+    if(on)fitPair()
     pair.hidden=!on
     graph.inert=on
     section.classList.toggle('comparing',on)
@@ -442,6 +464,7 @@ function specialTriangles(panel){
   $('#pair-example').onclick=()=>{
     changeFactor(2)
     length=5
+    fitPair()
     ref='A'
     syncSize()
     set(Math.atan2(3,4)*180/Math.PI)
@@ -449,28 +472,43 @@ function specialTriangles(panel){
   function drawPair(lengths){
     const angle=Number(theta.toFixed(2))+'°'
     const cos=Math.cos(rad(theta)),sin=Math.sin(rad(theta))
-    const pixels=Math.min(252/Math.max(cos,.001),189/Math.max(sin,.001))
+    // Hold the drawing unit steady across scale and multiplier changes.
+    if(!pairUnit)pairUnit=Math.min(216/cos,155/sin)/Math.max(1,multiplier)/length
+    const spans=[length*pairUnit,length*pairUnit*multiplier]
+    const slots=spans.map(span=>Math.max(350,span*cos+134))
+    const base=Math.max(222,Math.max(...spans)*sin+67)
+    const wide=slots[0]+slots[1],tall=base+70
+    pairGraph.setAttribute('viewBox','0 0 '+wide+' '+tall)
+    pairGraph.style.width=wide/7+'%'
+    pairGraph.style.height=tall/2.92+'%'
     const label=(key,factor)=>value(lengths[key]*factor)
     function triangle(cx,factor){
-      const span=pixels*(factor/Math.max(1,multiplier))
+      const span=length*pairUnit*factor
       const w=span*cos,h=span*sin
-      const left=cx-w/2-15,right=left+w,base=238,top=base-h,mid=(left+right)/2
+      const left=cx-w/2-10,right=left+w,top=base-h,mid=(left+right)/2
       const corner=Math.min(13,w/3,h/3)
       const side=(key,x1,y1,x2,y2,tx,ty)=>{
         const lit=typeof active==='number'?formulas[active][1].slice(1).includes(key):active===key
-        return '<g data-lit="'+lit+'">'+line(x1,y1,x2,y2,colors[key],lit?8:4)+
-          '<g class="pair-measure">'+text(tx,ty,label(key,factor),colors[key],22)+'</g></g>'
+        const words=names[key]+' = '+label(key,factor)
+        const rotation=key==='O'?' transform="rotate(-90 '+tx+' '+ty+')"':''
+        const font=Math.min(18,300/words.length)
+        return '<g data-side="'+key+'" data-lit="'+lit+'">'+line(x1,y1,x2,y2,colors[key],lit?8:4)+
+          '<g class="pair-measure"'+rotation+'>'+text(tx,ty,words,colors[key],font)+'</g></g>'
       }
       return '<g data-factor="'+factor+'"><polygon points="'+left+','+base+' '+right+','+base+' '+right+','+top+'" fill="#788bff20"/>'+
         line(right-corner,base,right-corner,base-corner,'white')+
         line(right-corner,base-corner,right,base-corner,'white')+
-        arc(left,base,Math.min(27,w*.45),theta)+
-        side('A',left,base,right,base,mid,272)+
-        side('O',right,base,right,top,Math.min(cx+140,right+40),(base+top)/2+6)+
-        side('H',left,base,right,top,mid-24,(base+top)/2-17)+
-        text(cx,25,angle,'white',22)+dot(left,base,6,orange)+'</g>'
+        '<g class="angle-arc">'+arc(left,base,Math.min(27,w*.45),theta)+'</g>'+
+        side('A',left,base,right,base,cx,base+61)+
+        side('O',right,base,right,top,right+47,(base+top)/2)+
+        side('H',left,base,right,top,mid-14,top-13)+
+        text(cx,top-42,ref+' = '+angle,'white',22)+dot(left,base,6,orange)+observer([left-20,base])+'</g>'
     }
-    pairGraph.innerHTML=line(10,238,690,238,'#788bff66',1)+triangle(175,1)+triangle(525,multiplier)
+    pairGraph.innerHTML=line(10,base,wide-10,base,'#788bff66',1)+triangle(slots[0]/2,1)+triangle(slots[0]+slots[1]/2,multiplier)
+    if(!pan&&viewport.dataset.height!==String(tall)){
+      viewport.dataset.height=tall
+      viewport.scrollTop=viewport.scrollHeight
+    }
     pairGraph.setAttribute('aria-label','Two right triangles at '+angle+'. The second has '+multiplier+' times the length of each side.')
     pairRows.innerHTML=formulas.map(([fn,key])=>{
       const [,n,d]=key
@@ -525,10 +563,10 @@ function specialTriangles(panel){
     const hx=mx-155,hy=my-38
     const diagonal=caption('H',mx,my,hx,hy,hx+34,hy+7)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
-    section.classList.toggle('ratio-active',active!==null)
+    section.classList.toggle('ratio-active',active!==null||section.classList.contains('angle-changing'))
     const edge=(name,u,v,w,z)=>`<line data-point="${name}" x1="${u}" y1="${v}" x2="${w}" y2="${z}" stroke="transparent" stroke-width="28"/>`
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
-      (right?activeArc:'')+
+      (right?'<g class="angle-arc">'+activeArc+'</g>':'')+
       side(base,[x0,y0],[x,y0],caption(base,mx,y0,mx,y0+66,mx,y0+45))+
       side(height,[x,y0],[x,y],caption(height,x,my,x+126,my+5,x+40,my))+
       side('H',[x0,y0],[x,y],diagonal)+rightMark+
@@ -601,11 +639,15 @@ function specialTriangles(panel){
   }
   fitButton.onclick=()=>{
     stop()
+    if(!pair.hidden){fitPair();draw();return}
     setFit(!fitting)
     if(!fitting)home()
     rotate()
   }
   const {set,stop}=angleControls(panel,tilt,$('#animate'),speed,rotate,true)
+  tilt.addEventListener('input',()=>{
+    section.classList.add('angle-changing','ratio-active')
+  })
   function select(name){
     stop()
     if(name!==ref)theta=90-theta
@@ -670,14 +712,14 @@ function specialTriangles(panel){
   speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
   function reset(){
     pointer=null
-    comparing(false)
-    setFit(false);home();length=1;ref='A';active=null;scaledAt=null
+    section.classList.remove('angle-changing')
+    fitPair();setFit(false);home();length=1;ref='A';active=null;scaledAt=null
     definitions.forEach(btn=>btn.setAttribute('aria-pressed','false'))
     size.max=2
     lengthControls.forEach(({slider})=>slider.max=2)
     syncSize()
     speed.value=1;speed.oninput();set(60)
-    changeFactor(2)
+    fitPair();changeFactor(2)
   }
   $('#reset-special').onclick=reset
   addSimulationScreen($('.uc-split'),$('.uc-screen'))

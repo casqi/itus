@@ -71,9 +71,16 @@ function triangleTypes(panel,heading){
   const stats=[...root.querySelectorAll('.type-stats strong')]
   let current,alternate=null
   const cards=[...root.querySelectorAll('[data-type]')]
+  function markMeasurement(key){
+    root.classList.toggle('adjusting',!!key)
+    root.querySelectorAll('[data-measure]').forEach(el=>{
+      el.classList.toggle('adjusted',el.dataset.measure===key)
+    })
+  }
   const sliders=[...'aAbBcC'].map(key=>{
     const angle=key===key.toUpperCase()
     const label=document.createElement('label')
+    label.dataset.measure=key
     const name=(angle?'Angle ':'Side ')+key
     label.innerHTML='<span>'+name+'</span><output></output><input type="range" aria-label="'+name+'">'
     $('.type-sliders').append(label)
@@ -87,7 +94,7 @@ function triangleTypes(panel,heading){
       sides[i]=angle?Math.hypot(u-v*Math.cos(rad(n)),v*sin(n)):n
       const [a,b,c]=sides
       const cosine=(a*a+b*b-c*c)/(2*a*b)
-      if(cosine>-1&&cosine<1)display(a,b,deg(Math.acos(cosine)))
+      if(cosine>-1&&cosine<1)display(a,b,deg(Math.acos(cosine)),false,key)
     }
     return {input,angle,key,output:label.querySelector('output')}
   })
@@ -136,7 +143,7 @@ function triangleTypes(panel,heading){
     $('#other').hidden=true
     message.textContent=''
   }
-  function display(a,b,C,keepInputs=false){
+  function display(a,b,C,keepInputs=false,changed=null){
     const c=Math.hypot(a-b*Math.cos(rad(C)),b*sin(C))
     const A=deg(Math.atan2(a*sin(C),b-a*Math.cos(rad(C)))),B=180-C-A
     current={a,b,c,A,B,C}
@@ -148,6 +155,7 @@ function triangleTypes(panel,heading){
     const rounded=displayAngles(angles)
     syncSliders(sides,rounded)
     draw(a,b,C,false,{A:rounded[0],B:rounded[1],C:rounded[2]})
+    markMeasurement(changed)
     $('.angle-total strong').textContent=rounded.join('° + ')+'° = 180°'
     highlight(0,bySide)
     highlight(1,byAngle)

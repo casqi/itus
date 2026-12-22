@@ -278,10 +278,8 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
 .uc #triangle #compare-triangles{width:auto;padding:0 10px}
 .uc #triangle #compare-triangles[aria-pressed=true]{background:#ff6600;color:#060311}
 .comparing #demo{visibility:hidden}
-.uc.comparing #triangle :is(#angle-view,#fit-triangle){display:none}
-.comparing #reset-special{margin-left:auto}
 #similar-pair:not([hidden]){grid-area:diagram;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;overflow:auto;text-align:center;font-variant-numeric:tabular-nums}
-#similar-pair svg{flex:1;min-height:130px;width:100%;touch-action:auto;cursor:default}
+#similar-pair .pair-window{flex:1;min-height:130px;width:100%;touch-action:auto;cursor:default}
 #similar-pair text{paint-order:stroke;stroke:#09061b;stroke-width:4px}
 #similar-pair.hide-side-labels :is(.pair-measure,.pair-key){display:none}
 #similar-pair [data-lit=true]>path{stroke-opacity:var(--ratio-pulse,1)}
@@ -299,7 +297,7 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
  .uc #triangle #compare-triangles{width:36px;padding:0}
  #similar-pair :is(.pair-heading,.pair-key,table,#pair-example){font-size:12px}
  #similar-pair :is(th,td){padding:2px 1px}
- #similar-pair svg{min-height:112px}
+ #similar-pair .pair-window{min-height:112px}
  .pair-heading{gap:6px}
 }
 @media(max-width:380px){
@@ -309,19 +307,19 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
 
 @media(max-width:600px) and (orientation:portrait){
  #similar-pair:not([hidden]){justify-content:safe center;gap:10px}
- #similar-pair svg{flex:none;height:44vw}
+ #similar-pair .pair-window{flex:none;height:44vw}
  #similar-pair :is(th,td){padding:6px 1px}
 }
 @media(max-height:500px) and (orientation:landscape){
  #similar-pair:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(218px,43%);grid-template-rows:auto minmax(114px,1fr) auto}
  #similar-pair .pair-heading{grid-column:1/-1}
- #similar-pair svg{width:100%;height:100%}
+ #similar-pair .pair-window{width:100%;height:100%}
  #similar-pair table{grid-column:2;grid-row:2/4;align-self:center}
  #similar-pair .pair-key{gap:6px;font-size:11px}
 }
 
 #triangle-guide>[hidden]{display:none}
-.guide-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:sticky;top:0;background:#09061b;z-index:2;padding:2px 2px 8px}
+.guide-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;position:sticky;top:0;background:#09061b;z-index:2;padding:2px 2px 8px}
 .uc .guide-tools button{display:grid;place-items:center;gap:3px;padding:6px 0;font-size:12px;line-height:1.2;color:#d1d2ec;background:#18143b;border:1px solid #788bff55}
 .uc .guide-tools button[aria-pressed=true]{color:#ffa66a;border-color:#ff9148;background:#18143b}
 .guide-tools svg{width:20px;height:20px;cursor:pointer;touch-action:auto}
@@ -345,3 +343,27 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
 .type-sliders output{color:var(--accent);font-variant-numeric:tabular-nums}
 .type-sliders input{grid-column:1/-1;min-width:0;margin:0}
 @media(max-width:480px){.type-sliders{gap:6px 12px}.type-sliders label{font-size:12px}}
+
+.types.adjusting{--slider-ink:#4be1bb}
+.types .type-sliders label.adjusted{color:var(--slider-ink)}
+.types .type-sliders .adjusted output{color:inherit}
+.types .type-sliders .adjusted input{accent-color:var(--slider-ink)}
+#type-graph path.adjusted{stroke:var(--slider-ink);stroke-width:6px}
+#type-graph .adjusted text,#type-graph .adjusted circle:first-child{fill:var(--slider-ink)}
+#type-graph .adjusted rect{stroke:var(--slider-ink)}
+#type-graph .adjusted,.type-sliders label.adjusted{opacity:var(--ratio-pulse,1)}
+@media(prefers-reduced-motion:no-preference){
+ .types.adjusting{animation:ratio-pulse 1.45s ease-in-out infinite}
+}
+#similar-pair [data-observer]{cursor:pointer}
+#similar-pair [data-lit=true]>path{stroke-width:calc(4px + 6px * var(--ratio-pulse,1))}
+#similar-pair .pair-measure{pointer-events:none}
+.uc .guide-tools button{min-width:0}
+@media(max-width:440px){.uc .guide-tools button{font-size:10px}}
+
+#similar-pair .pair-window{overflow:auto;min-width:0;cursor:grab;overscroll-behavior:contain}
+#similar-pair .pair-window:active{cursor:grabbing}
+#similar-pair .pair-window svg{display:block;touch-action:auto;cursor:inherit;max-width:none;max-height:none}
+.angle-changing .angle-arc path{stroke-width:6px;stroke-opacity:var(--ratio-pulse,1)}
+.angle-changing #tilt{accent-color:#4be1bb}
+.angle-changing #tilt-value{color:#4be1bb}
