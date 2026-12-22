@@ -244,9 +244,100 @@ function specialTriangles(panel){
   const tilt=$('#tilt'),graph=$('#demo'),speed=$('#lesson-speed')
   const guide=$('#triangle-guide'),toggle=$('#guide-toggle')
   const guideTools=$('.guide-tools')
+  const stage=$('.uc-screen')
+  // Leave a marker for each section so returning it preserves the original order.
+  const floating=new Map()
+  function place(node,left,top){
+    node.style.left=Math.max(0,Math.min(left,stage.clientWidth-node.offsetWidth))+'px'
+    node.style.top=Math.max(0,Math.min(top,stage.clientHeight-node.offsetHeight))+'px'
+  }
+  function confine(){
+    for(const node of floating.keys()){
+      if(node.offsetWidth)place(node,parseFloat(node.style.left),parseFloat(node.style.top))
+    }
+  }
+  const bounds=new ResizeObserver(confine)
+  bounds.observe(stage)
+  function movable(node,title,hide){
+    const main=node===guide
+    const marker=document.createComment(title)
+    node.before(marker)
+    const bar=document.createElement('div')
+    bar.className='move-bar'
+    bar.innerHTML='<button type="button" class="move-handle" title="Drag or use arrow keys"><svg viewBox="0 0 18 20" aria-hidden="true"><path d="M6 4h.1M12 4h.1M6 10h.1M12 10h.1M6 16h.1M12 16h.1" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'+title+'</button>'+
+      '<button type="button" class="panel-dock"></button><button type="button" aria-label="Close '+title+'">×</button>'
+    node.prepend(bar)
+    const [handle,dock,close]=bar.children
+    const caption=()=>{
+      const action=floating.has(node)?'Dock':'Float'
+      dock.textContent=action
+      dock.setAttribute('aria-label',action+' '+title)
+    }
+    function lift(){
+      for(const item of floating.keys())item.classList.toggle('front-panel',item===node)
+    }
+    function detach(){
+      if(floating.has(node))return
+      const box=node.getBoundingClientRect(),area=stage.getBoundingClientRect()
+      floating.set(node,true)
+      if(!main)stage.append(node)
+      node.classList.add('free-panel')
+      if(main)stage.classList.add('guide-free')
+      place(node,box.left-area.left,box.top-area.top)
+      lift()
+      caption()
+    }
+    dock.onclick=()=>{
+      if(!floating.has(node)){
+        detach()
+        if(!main)place(node,stage.clientWidth-node.offsetWidth-8,56)
+      }else{
+        floating.delete(node)
+        node.classList.remove('free-panel','front-panel')
+        node.style.left=node.style.top=''
+        if(main)stage.classList.remove('guide-free')
+        else{
+          marker.after(node)
+          showGuide(true)
+          guide.scrollTop+=node.getBoundingClientRect().top-guideTools.getBoundingClientRect().bottom
+        }
+        caption()
+      }
+      dock.focus({preventScroll:true})
+    }
+    close.onclick=hide
+    node.addEventListener('pointerdown',()=>{if(floating.has(node))lift()})
+    let drag=null
+    handle.onpointerdown=e=>{
+      if(e.button!==0)return
+      const rect=handle.getBoundingClientRect()
+      drag={x:e.clientX-rect.left,y:e.clientY-rect.top,id:e.pointerId}
+      handle.setPointerCapture(e.pointerId)
+    }
+    handle.onpointermove=e=>{
+      if(!drag||drag.id!==e.pointerId)return
+      detach()
+      if(!handle.hasPointerCapture(e.pointerId))handle.setPointerCapture(e.pointerId)
+      const area=stage.getBoundingClientRect()
+      place(node,e.clientX-area.left-drag.x,e.clientY-area.top-drag.y)
+    }
+    handle.onlostpointercapture=()=>{drag=null}
+    handle.onkeydown=e=>{
+      if(!e.key.startsWith('Arrow'))return
+      e.preventDefault()
+      detach()
+      handle.focus({preventScroll:true})
+      const step=e.shiftKey?40:10
+      place(node,node.offsetLeft+step*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),
+        node.offsetTop+step*((e.key==='ArrowDown')-(e.key==='ArrowUp')))
+    }
+    caption()
+    bounds.observe(node)
+  }
+  movable(guide,'Guide',()=>showGuide(false))
   const sections=[
     ['side-lengths','Lengths','Side lengths','M2 16 16 2l6 6L8 22ZM6 12l3 3M10 8l3 3M14 4l3 3'],
-    ['side-definitions','Definitions','Side definitions','M1 8l11-5 11 5-11 5ZM5 10v6q7 6 14 0v-6M22 9v9'],
+    ['side-definitions','Definitions','Side definitions','M9 17h6M10 21h4M9 14c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7M12 14V9m-2-2 2 2 2-2'],
     ['angle-sums','Angles','Angle sums and Pythagorean theorem','M21 19H3L17 4M12 19a9 9 0 0 0-3-7'],
     ['trig-guide','Trig','Trigonometric ratios and formulas','M2 12h20M3 12C6 0 9 0 12 12S18 24 21 12']
   ]
@@ -264,10 +355,12 @@ function specialTriangles(panel){
     }
     button.onclick=()=>{
       displaySection(target.hidden)
-      if(!target.hidden){
+      if(!target.hidden&&floating.has(target))confine()
+      else if(!target.hidden){
         guide.scrollTop+=target.getBoundingClientRect().top-guideTools.getBoundingClientRect().bottom
       }
     }
+    movable(target,caption,()=>displaySection(false))
     displaySection(true)
     guideTools.append(button)
   }
@@ -276,7 +369,8 @@ function specialTriangles(panel){
     toggle.setAttribute('aria-expanded',open)
     toggle.title=(open?'Hide':'Show')+' definitions and ratios'
     toggle.setAttribute('aria-label',toggle.title)
-    $('.uc-screen').classList.toggle('guide-closed',!open)
+    stage.classList.toggle('guide-closed',!open)
+    if(open)confine()
   }
   toggle.onclick=()=>showGuide(guide.inert)
   showGuide(!matchMedia('(max-width:720px)').matches)
@@ -297,7 +391,7 @@ function specialTriangles(panel){
   $('#switch-angle').onclick=()=>select(ref==='A'?'B':'A')
   function observer(anchor){
     if(viewer.getAttribute('aria-pressed')!=='true')return ''
-    const atA=anchor||ref==='A'
+    const atA=ref==='A'
     const pos=anchor||(atA?[x0-23,y0]:[x+23,y])
     return '<g data-observer transform="translate('+pos.join(' ')+') scale('+(atA?1:-1)+' 1)">'+
       '<title>Hide angle view</title><rect x="-11" y="-12" width="24" height="70" fill="transparent"/>'+
@@ -419,11 +513,13 @@ function specialTriangles(panel){
   const factorInput=$('#pair-factor')
   pairGraph.onclick=e=>{
     if(e.target.closest('[data-observer]'))toggleViewer()
+    const point=e.target.closest('[data-pair-angle]')
+    if(point)select(point.dataset.pairAngle)
   }
   const viewport=$('.pair-window')
   let multiplier=2,pairUnit=0,pan
   viewport.onpointerdown=e=>{
-    if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('[data-observer]'))return
+    if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('[data-observer],[data-pair-angle]'))return
     pan={x:e.clientX+viewport.scrollLeft,y:e.clientY+viewport.scrollTop}
     viewport.setPointerCapture(e.pointerId)
   }
@@ -471,7 +567,9 @@ function specialTriangles(panel){
   }
   function drawPair(lengths){
     const angle=Number(theta.toFixed(2))+'°'
-    const cos=Math.cos(rad(theta)),sin=Math.sin(rad(theta))
+    const atA=ref==='A'
+    const baseAngle=rad(fromBase(theta))
+    const cos=Math.cos(baseAngle),sin=Math.sin(baseAngle)
     // Hold the drawing unit steady across scale and multiplier changes.
     if(!pairUnit)pairUnit=Math.min(216/cos,155/sin)/Math.max(1,multiplier)/length
     const spans=[length*pairUnit,length*pairUnit*multiplier]
@@ -490,19 +588,23 @@ function specialTriangles(panel){
       const side=(key,x1,y1,x2,y2,tx,ty)=>{
         const lit=typeof active==='number'?formulas[active][1].slice(1).includes(key):active===key
         const words=names[key]+' = '+label(key,factor)
-        const rotation=key==='O'?' transform="rotate(-90 '+tx+' '+ty+')"':''
+        const rotation=x1===x2?' transform="rotate(-90 '+tx+' '+ty+')"':''
         const font=Math.min(18,300/words.length)
         return '<g data-side="'+key+'" data-lit="'+lit+'">'+line(x1,y1,x2,y2,colors[key],lit?8:4)+
           '<g class="pair-measure"'+rotation+'>'+text(tx,ty,words,colors[key],font)+'</g></g>'
       }
+      const mark=atA?arc(left,base,Math.min(27,w*.45),theta):
+        '<g transform="translate('+right+' '+top+') rotate(90) scale(1 -1)">'+arc(0,0,Math.min(27,h*.45),theta)+'</g>'
+      const point=(name,u,v)=>'<g data-pair-angle="'+name+'" cursor="pointer">'+
+        dot(u,v,ref===name?7:4,ref===name?orange:'white')+dot(u,v,15,'transparent')+'</g>'
       return '<g data-factor="'+factor+'"><polygon points="'+left+','+base+' '+right+','+base+' '+right+','+top+'" fill="#788bff20"/>'+
         line(right-corner,base,right-corner,base-corner,'white')+
         line(right-corner,base-corner,right,base-corner,'white')+
-        '<g class="angle-arc">'+arc(left,base,Math.min(27,w*.45),theta)+'</g>'+
-        side('A',left,base,right,base,cx,base+61)+
-        side('O',right,base,right,top,right+47,(base+top)/2)+
+        '<g class="angle-arc">'+mark+'</g>'+
+        side(atA?'A':'O',left,base,right,base,cx,base+61)+
+        side(atA?'O':'A',right,base,right,top,right+48,Math.max(100,(base+top)/2-16))+
         side('H',left,base,right,top,mid-14,top-13)+
-        text(cx,top-42,ref+' = '+angle,'white',22)+dot(left,base,6,orange)+observer([left-20,base])+'</g>'
+        text(cx,top-42,ref+' = '+angle,'white',22)+point('A',left,base)+point('B',right,top)+observer(atA?[left-20,base]:[right+20,top])+'</g>'
     }
     pairGraph.innerHTML=line(10,base,wide-10,base,'#788bff66',1)+triangle(slots[0]/2,1)+triangle(slots[0]+slots[1]/2,multiplier)
     if(!pan&&viewport.dataset.height!==String(tall)){
