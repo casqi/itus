@@ -184,7 +184,7 @@ function specialTriangles(panel){
       </div>
       </aside>
       <div class="angle-actions">
-      <button type="button" id="guide-toggle" aria-controls="triangle-guide" aria-expanded="true">
+      <button type="button" id="guide-toggle" aria-controls="triangle-guide" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16M5 8h1M5 12h1M5 16h1"/></svg>
         <span>Guide</span>
       </button>
@@ -364,7 +364,7 @@ function specialTriangles(panel){
       }
     }
     movable(target,caption,()=>displaySection(false))
-    displaySection(true)
+    displaySection(false)
     guideTools.append(button)
   }
   function showGuide(open){
@@ -376,7 +376,7 @@ function specialTriangles(panel){
     if(open)confine()
   }
   toggle.onclick=()=>showGuide(guide.inert)
-  showGuide(!matchMedia('(max-width:720px)').matches)
+  showGuide(false)
   const labels=$('#side-labels')
   labels.onclick=()=>{
     const visible=labels.getAttribute('aria-pressed')!=='true'
