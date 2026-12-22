@@ -276,3 +276,48 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
  .uc #triangle .angle-actions{gap:3px;padding-right:42px}
  .uc #triangle .angle-actions button,.uc #triangle #guide-toggle,.uc #triangle #fit-triangle{width:33px;height:38px}
 }
+
+.uc #triangle #compare-triangles{width:auto;padding:0 10px}
+.uc #triangle #compare-triangles[aria-pressed=true]{background:#ff6600;color:#060311}
+.comparing #demo{visibility:hidden}
+.uc.comparing #triangle :is(#angle-view,#fit-triangle){display:none}
+.comparing #reset-special{margin-left:auto}
+#similar-pair:not([hidden]){grid-area:diagram;display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;overflow:auto;text-align:center;font-variant-numeric:tabular-nums}
+#similar-pair svg{flex:1;min-height:130px;width:100%;touch-action:auto;cursor:default}
+#similar-pair text{paint-order:stroke;stroke:#09061b;stroke-width:4px}
+#similar-pair.hide-side-labels :is(.pair-measure,.pair-key){display:none}
+#similar-pair [data-lit=true]>path{stroke-opacity:var(--ratio-pulse,1)}
+.pair-heading,.pair-key{display:flex;justify-content:center;align-items:center;gap:14px}
+#pair-example{color:#ffa66a;border-color:#ff914880;font-size:14px;padding:5px 9px}
+.pair-key{font-size:14px;font-weight:800;color:#af95ff}
+.pair-key :first-child{color:#ff9148}
+.pair-key :last-child,#similar-pair td:last-child{color:#4be1bb}
+#similar-pair table{margin:0 auto;width:min(100%,760px);color:white;background:#18143b;border-radius:12px;overflow:hidden;font-size:15px}
+#similar-pair :is(th,td){padding:5px 2px;text-align:center}
+#similar-pair thead{color:#ffa66a}
+#similar-pair td:last-child{font-weight:900}
+@media(max-width:600px),(max-height:500px){
+ #compare-triangles span{display:none}
+ .uc #triangle #compare-triangles{width:36px;padding:0}
+ #similar-pair :is(.pair-heading,.pair-key,table,#pair-example){font-size:12px}
+ #similar-pair :is(th,td){padding:2px 1px}
+ #similar-pair svg{min-height:112px}
+ .pair-heading{gap:6px}
+}
+@media(max-width:380px){
+ .uc #triangle .angle-actions button,.uc #triangle #guide-toggle,.uc #triangle #fit-triangle,.uc #triangle #compare-triangles{width:31px;padding:0}
+ .uc #triangle .angle-actions{gap:3px}
+}
+
+@media(max-width:600px) and (orientation:portrait){
+ #similar-pair:not([hidden]){justify-content:safe center;gap:10px}
+ #similar-pair svg{flex:none;height:44vw}
+ #similar-pair :is(th,td){padding:6px 1px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #similar-pair:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(218px,43%);grid-template-rows:auto minmax(114px,1fr) auto}
+ #similar-pair .pair-heading{grid-column:1/-1}
+ #similar-pair svg{width:100%;height:100%}
+ #similar-pair table{grid-column:2;grid-row:2/4;align-self:center}
+ #similar-pair .pair-key{gap:6px;font-size:11px}
+}

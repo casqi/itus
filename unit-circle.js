@@ -188,6 +188,10 @@ function specialTriangles(panel){
       <button id="side-labels" type="button" aria-controls="demo" aria-pressed="true" aria-label="Side labels" title="Hide side labels">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg>
       </button>
+      <button id="compare-triangles" type="button" aria-pressed="false" aria-label="Compare triangles" title="Compare triangles" aria-controls="similar-pair">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="M1 19h7v-8Z M11 19h12V4Z"/></svg>
+        <span>Compare</span>
+      </button>
       <button id="fit-triangle" type="button" aria-label="Fit triangle to view" title="Fit triangle to view" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M6 17h11V7Z"/></svg>
         <span>Fit</span>
@@ -197,6 +201,12 @@ function specialTriangles(panel){
       </button>
       </div>
       <svg id="demo" viewBox="0 0 660 384" aria-label="Draggable right triangle"></svg>
+      <section id="similar-pair" hidden aria-label="Similar right triangles">
+        <div class="pair-heading"><strong>Same angle, same ratios</strong><button id="pair-example" type="button">Try 3–4–5</button></div>
+        <svg viewBox="0 0 700 292" role="img"></svg>
+        <div class="pair-key"><span>Adjacent</span><span>Opposite</span><span>Hypotenuse</span></div>
+        <table aria-label="Compare the ratios"><thead><tr><th>Ratio</th><th>Original</th><th>Double</th><th>Same value</th></tr></thead><tbody></tbody></table>
+      </section>
       <div class="special-playback">
         <div class="triangle-slider">
           <label for="tilt">Angle θ</label><output id="tilt-value" for="tilt"></output>
@@ -235,6 +245,7 @@ function specialTriangles(panel){
     labels.setAttribute('aria-pressed',visible)
     labels.title=visible?'Hide side labels':'Show side labels'
     graph.classList.toggle('hide-side-labels',!visible)
+    pair.classList.toggle('hide-side-labels',!visible)
   }
   const viewer=$('#angle-view')
   function toggleViewer(){
@@ -328,6 +339,60 @@ function specialTriangles(panel){
     $('#special-values').append(button)
     return button
   })
+  const pair=$('#similar-pair'),compare=$('#compare-triangles')
+  const pairGraph=pair.querySelector('svg'),pairRows=pair.querySelector('tbody')
+  function comparing(on){
+    pair.hidden=!on
+    graph.inert=on
+    section.classList.toggle('comparing',on)
+    compare.setAttribute('aria-pressed',on)
+    compare.title=on?'Return to one triangle':'Compare triangles'
+  }
+  compare.onclick=()=>{
+    comparing(pair.hidden)
+    if(pair.hidden && (x-x0>width-356 || y0-y>height-134)){
+      setFit(true)
+      rotate()
+    }else draw()
+  }
+  $('#pair-example').onclick=()=>{
+    length=5
+    ref='A'
+    syncSize()
+    set(Math.atan2(3,4)*180/Math.PI)
+  }
+  function drawPair(lengths){
+    const angle=Number(theta.toFixed(2))+'°'
+    const cos=Math.cos(rad(theta)),sin=Math.sin(rad(theta))
+    const pixels=Math.min(252/Math.max(cos,.001),189/Math.max(sin,.001))
+    const label=(key,factor)=>value(lengths[key]*factor)
+    function triangle(cx,factor){
+      const w=pixels*cos*factor/2,h=pixels*sin*factor/2
+      const left=cx-w/2-15,right=left+w,base=238,top=base-h,mid=(left+right)/2
+      const corner=Math.min(13,w/3,h/3)
+      const side=(key,x1,y1,x2,y2,tx,ty)=>{
+        const lit=typeof active==='number'?formulas[active][1].slice(1).includes(key):active===key
+        return '<g data-lit="'+lit+'">'+line(x1,y1,x2,y2,colors[key],lit?8:4)+
+          '<g class="pair-measure">'+text(tx,ty,label(key,factor),colors[key],22)+'</g></g>'
+      }
+      return '<g data-factor="'+factor+'"><polygon points="'+left+','+base+' '+right+','+base+' '+right+','+top+'" fill="#788bff20"/>'+
+        line(right-corner,base,right-corner,base-corner,'white')+
+        line(right-corner,base-corner,right,base-corner,'white')+
+        arc(left,base,Math.min(27,w*.45),theta)+
+        side('A',left,base,right,base,mid,272)+
+        side('O',right,base,right,top,Math.min(cx+140,right+40),(base+top)/2+6)+
+        side('H',left,base,right,top,mid-24,(base+top)/2-17)+
+        text(cx,25,angle,'white',22)+dot(left,base,6,orange)+'</g>'
+    }
+    pairGraph.innerHTML=line(10,238,690,238,'#788bff66',1)+triangle(175,1)+triangle(525,2)
+    pairGraph.setAttribute('aria-label','Two right triangles at '+angle+'. The second has twice the length of each side.')
+    pairRows.innerHTML=formulas.map(([fn,key])=>{
+      const [,n,d]=key
+      const quotient=k=>label(n,k)+' / '+label(d,k)
+      const answer=theta===90&&fn==='tan'?'Undefined':value(lengths[n]/lengths[d])
+      return '<tr><th scope="row">'+fn+' θ</th><td>'+quotient(1)+'</td><td>'+quotient(2)+'</td><td>'+answer+'</td></tr>'
+    }).join('')
+  }
   function badge(name,cx,cy,a){
     const selected=name===ref
     return `<g tabindex="0" role="button" aria-pressed="${selected}" data-angle-ref="${name}" transform="translate(${cx} ${cy})">
@@ -343,6 +408,7 @@ function specialTriangles(panel){
     $('#sum-ab').textContent=pair+' = 90°'
     $('#sum-abc').textContent=pair+' + 90° = 180°'
     const lengths={H:length,O:length*Math.sin(rad(theta)),A:length*Math.cos(rad(theta))}
+    if(!pair.hidden)drawPair(lengths)
     const base=ref==='A'?'A':'O',height=ref==='A'?'O':'A'
     const corner=Math.min(14,(x-x0)/2,(y0-y)/2)
     const right=theta>0&&theta<90
@@ -510,6 +576,7 @@ function specialTriangles(panel){
   speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
   function reset(){
     pointer=null
+    comparing(false)
     setFit(false);home();length=1;ref='A';active=null;scaledAt=null
     definitions.forEach(btn=>btn.setAttribute('aria-pressed','false'))
     size.max=2
