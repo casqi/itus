@@ -3,9 +3,7 @@
 .uc button:disabled{opacity:.45;cursor:default}
 .uc button:hover,.uc a:hover,.uc .uc-highlight{outline:2px solid #ff6600;outline-offset:1px}
 .uc button.primary,.uc button[aria-pressed=true]{background:#ff6600;color:#060311}
-.uc-actions,.uc-row,.uc-box>header,.uc-options,.uc-key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.uc-actions{margin:12px 0 18px}
-.uc-actions span{color:var(--accent);font-weight:800;margin-right:auto}
+.uc-row,.uc-box>header,.uc-options,.uc-key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .uc-box{background:var(--sheet);border:1px solid var(--border);border-radius:18px;overflow:hidden}
 .uc-box>header{justify-content:space-between;padding:20px 25px;border-bottom:1px solid var(--border)}
 .uc small{font-weight:900;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
@@ -23,11 +21,6 @@
 .uc p{color:var(--copy,#454766);line-height:1.65;margin:8px 0 16px}
 .uc-row{justify-content:space-between}
 .uc-info>.uc-row{margin-top:auto}
-.uc #segments{display:flex;gap:6px}
-.uc #segments i{height:6px;border-radius:8px;flex:1;background:#788bff42}
-.uc #segments .lit{background:#ff6600}
-.uc #free,.uc #guide{scroll-margin-top:155px;outline:none}
-.uc #free{padding-top:22px}
 .uc-key{justify-content:center;font-weight:800}
 .uc-key span:first-child{color:#ff9148}
 .uc-key span:nth-child(2){color:#af95ff}
@@ -42,19 +35,23 @@
 .uc #values div{padding:10px 2px;text-align:center;background:#788bff1f;border-radius:9px;font-size:14px}
 .uc #values strong{display:block;font-weight:900;font-variant-numeric:tabular-nums}
 .uc #summary{margin:0;font-size:14px}
-.uc-practice,.uc #tip{padding:18px;margin:18px 0}
-.uc #tip{border-left:4px solid #ff6600;background:var(--sheet)}
-.uc #tip p{margin-top:0}
-.uc:fullscreen,.uc.uc-wide{background:var(--ink,#fff);padding:24px;overflow:auto}
-.uc.uc-wide{position:fixed;inset:0;z-index:9999}
-.uc:is(:fullscreen,.uc-wide) .uc-actions{position:sticky;top:0;background:var(--ink,#fff);padding:8px;z-index:2}
+.uc-practice{padding:18px;margin:18px 0}
 @media(max-width:850px){
  .uc-split{grid-template-columns:minmax(0,1fr)}
- .uc-actions span{width:100%}
  .uc :is(button,a){font-size:14px;padding:9px}
  .uc-box>header{padding:15px}
  .uc-screen{padding:6px}
  .uc #values div{font-size:12px}
- .uc:fullscreen,.uc.uc-wide{padding:10px}
- .uc #tip:not([hidden]){position:sticky;top:100px;z-index:1}
 }
+.uc [hidden]{display:none!important}
+.uc .lab-switch button[aria-pressed=true]{background:#ff6600;color:#060311}
+.uc #triangle .uc-split{grid-template-columns:1fr;border-radius:16px;overflow:hidden}
+.uc #triangle #demo{max-height:56dvh}
+.uc #triangle .uc-row{width:100%;max-width:800px;margin:auto}
+.pyth #proof{max-height:58dvh;touch-action:auto;cursor:auto}
+.pyth figure figcaption{font-weight:800;text-align:center;padding:14px;color:#ffa66a}
+.pyth .uc-info .uc-options{margin:0}
+.pyth-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.pyth-notes section{padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--sheet)}
+.pyth-notes p{margin-bottom:0}
+@media(max-width:850px){.pyth-notes{grid-template-columns:1fr}}
