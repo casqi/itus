@@ -51,6 +51,7 @@ function angleGraphics(){
 }
 
 function unitCircle(panel,heading){
+  const holdSeconds=15
   const presets=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360]
   const functions=['cos','sin','tan','sec','cot','csc']
   const formulas=['x','y','sin / cos','1 / cos','cos / sin','1 / sin']
@@ -84,7 +85,7 @@ function unitCircle(panel,heading){
           <div id="presets"></div>
           <label><input type="checkbox" id="marks"> Angle marks</label>
           <label><input type="checkbox" id="coords" checked> Coordinates (cos θ, sin θ)</label>
-          <label><input type="checkbox" id="wait-play"> Wait for Play after 5 s</label>
+          <label><input type="checkbox" id="wait-play"> Wait for Play after ${holdSeconds} s</label>
           <label><input type="checkbox" id="arc-length"> Show radian arc</label>
         </div>
       </div>
@@ -99,7 +100,7 @@ function unitCircle(panel,heading){
         <div class="orbit-note" role="status" hidden></div>
         <aside data-pane="guide" hidden><header>Explore the circle</header>
           <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose degrees or radians in Angles and enter a value such as 45 or π/4.</p>
-          <p><b>Auto-pause</b> · Use the pause icon beside Play to stop for five seconds at each special angle. Tap Play to continue early. To stay paused, select Wait for Play in Angles.</p>
+          <p><b>Auto-pause</b> · Use the pause icon beside Play to stop for ${holdSeconds} seconds at each special angle. Tap Play to continue early. To stay paused, select Wait for Play in Angles.</p>
           <p><b>Exact values</b> · Tap a special angle for fractions and square roots. Use the √ icon to switch to decimals.</p>
           <p><b>Radians</b> · Select Show radian arc in Angles to wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
           <p><b>Shadows</b> · Turn on Light for both shadows. Choose X or Y in Shadows for a single projection. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
@@ -274,7 +275,7 @@ function unitCircle(panel,heading){
       pulse?.cancel()
       pulse=null
       if(!reducedMotion.matches){
-        pulse=flash.animate([{opacity:1},{opacity:.35},{opacity:1}],{duration:1000,iterations:5,easing:'ease-in-out'})
+        pulse=flash.animate([{opacity:1},{opacity:.52},{opacity:1}],{duration:1000,iterations:holdSeconds,easing:'ease-in-out'})
       }
     }else flashPoint()
     if(!audio||from===to)return
@@ -297,7 +298,7 @@ function unitCircle(panel,heading){
       b.querySelector('span').textContent=tools[key]+' · '+count+' ▾'
       b.title=tools[key]+' · '+count+' selected'
     }
-    $('[data-tool="autoPause"]').title=has('autoPause')?'Turn off auto-pause':'Pause for 5 seconds at each special angle'
+    $('[data-tool="autoPause"]').title=has('autoPause')?'Turn off auto-pause':'Pause for '+holdSeconds+' seconds at each special angle'
     soundButton.title=has('sound')?'Mute special angle chimes':'Play special angle chimes'
 
     for(const button of actions){
@@ -548,7 +549,7 @@ function unitCircle(panel,heading){
   }
   function update(next,keepTurn=false,continuous=false){
     if(!Number.isFinite(next))return
-    if(next!==a&&pulse?.effect.getTiming().iterations===5)pulse.cancel()
+    if(next!==a&&pulse?.effect.getTiming().iterations===holdSeconds)pulse.cancel()
     signalAngle(a,next,continuous)
     a=next
     if(!keepTurn)turn=360*Math.floor(a/360)
@@ -563,7 +564,7 @@ function unitCircle(panel,heading){
     countdown.textContent=''
   }
   function holdAngle(){
-    const until=performance.now()+5000
+    const until=performance.now()+holdSeconds*1000
     function refresh(){
       if(!graph.isConnected||panel.hidden){clearHold();return}
       const remaining=Math.ceil((until-performance.now())/1000)
@@ -571,7 +572,7 @@ function unitCircle(panel,heading){
         clearHold()
         if(!waitForPlay.checked)run(false)
       }else{
-        const message=(waitForPlay.checked?'Paused':'Resumes in '+remaining+' s')+' · '
+        const message=(waitForPlay.checked?'Paused · ':'Resumes in ')+remaining+' s'+' · '
         if(countdown.textContent!==message)countdown.textContent=message
       }
     }
