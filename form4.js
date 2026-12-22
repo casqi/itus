@@ -79,10 +79,21 @@ function openLab(subject) {
     ]
   }
   if (!Object.hasOwn(experiments,subject)) return false
-  const labs=experiments[subject]
+  const math=subject==='math'
+  const labs=math ? [...trigonometry({line,label,dot,orange,blue}),...experiments.math] : experiments[subject]
+  const menu=math ? `<div class="chapter-heading">
+      <h2>Chapter 1 · Analytic Trigonometry</h2><span>Pages 11–54 · 6 lessons</span>
+    </div>
+    <label class="lesson-picker">Choose a lesson
+      <select>${['Chapter 1','Extra tools','Calculus'].map((group,i)=>{
+        const from=[0,6,10][i],to=[6,10,12][i]
+        return '<optgroup label="'+group+'">'+labs.slice(from,to).map(([name],j)=>
+          '<option value="'+(from+j)+'">'+(i===0?'1.'+(j+1)+' · ':'')+name+'</option>').join('')+'</optgroup>'
+      }).join('')}</select>
+    </label><h3 class="lesson-name"></h3>` : `<div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>`
   panel.innerHTML=`<a href="#grade-12" class="back-grades">← Grade 12</a>
     <h1 tabindex="-1">${subject[0].toUpperCase()+subject.slice(1)} Lab</h1>
-    <div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>
+    ${menu}
     <div class="lab-bench"><figure><svg viewBox="0 0 400 250" aria-hidden="true"></svg><figcaption aria-live="polite"></figcaption></figure>
     <div class="lab-controls"><h2>Try it yourself</h2><p></p><div class="lab-fields"></div>
     <button class="lab-check">Check result</button> <button class="lab-reset">Reset</button>
@@ -91,12 +102,31 @@ function openLab(subject) {
   const buttons=[...panel.querySelectorAll('.lab-switch button')]
   function start(index){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
-    const [,task,controls,model]=labs[index]
+    const [,task,controls,model,setup]=labs[index]
+    if(math){
+      get('.lesson-name').textContent=labs[index][0]
+      get('.chapter-heading h2').textContent=index<6?'Chapter 1 · Analytic Trigonometry':index<10?'Trigonometry · Extra tools':'Calculus'
+      get('.chapter-heading span').textContent=index<6?'Pages 11–54 · Lesson '+(index+1)+' of 6':'Form 4 · Math'
+    }
     get('p').textContent=task
     const fields=get('.lab-fields')
     fields.innerHTML=controls.map(([title,min,max,step,value])=>`<label>${title} ${
       Array.isArray(min)?`<select>${min.map(v=>`<option>${v}</option>`).join('')}</select>`:
       `<output></output><input type="range" min="${min}" max="${max}" step="${step}" value="${value}">`}</label>`).join('')
+    setup?.(fields)
+    const graph=get('svg')
+    graph.classList.toggle('unit-drag',math&&index===6)
+    graph.onpointerdown=graph.onpointermove=null
+    if(math&&index===6){
+      const drag=e=>{
+        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse())
+        const input=fields.querySelector('input')
+        input.value=Math.round((Math.atan2(125-point.y,point.x-125)*180/Math.PI+360)%360)
+        update()
+      }
+      graph.onpointerdown=e=>{ graph.setPointerCapture(e.pointerId); drag(e) }
+      graph.onpointermove=e=>{ if(graph.hasPointerCapture(e.pointerId)) drag(e) }
+    }
     function update(){
       const values=[...fields.querySelectorAll('input,select')].map(el=>{
         if(el.tagName==='SELECT') return el.value
@@ -109,12 +139,13 @@ function openLab(subject) {
       get('.lab-note').textContent=explanation
       const status=get('[role=status]')
       status.textContent=''
-      get('.lab-check').onclick=()=>status.textContent=pass?'Correct! Try the other experiment.':'Try again. Compare your reading with the target.'
+      get('.lab-check').onclick=()=>status.textContent=pass?'Correct! Try another experiment.':'Try again. Compare your reading with the target.'
     }
     fields.oninput=update
     get('.lab-reset').onclick=()=>start(index)
     update()
   }
+  if(math) get('.lesson-picker select').onchange=e=>start(Number(e.target.value))
   buttons.forEach((b,i)=>b.onclick=()=>start(i))
   start(0)
   return true
