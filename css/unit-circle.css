@@ -566,3 +566,14 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tone) calc(100% * var(--ratio-pulse)),transparent),
     0 0 calc(14px * var(--ratio-pulse)) color-mix(in srgb,var(--tone) calc(80% * var(--ratio-pulse)),transparent);
 }
+
+.orbit-root{display:inline-flex;align-items:stretch;white-space:nowrap;vertical-align:middle}
+.orbit-root>span:first-child{width:.84em;overflow:hidden;text-indent:-3em;background:currentColor;clip-path:polygon(0 58%,25% 52%,50% 80%,91% 0,100% 0,55% 100%,21% 59%,0 63%)}
+.orbit-root .orbit-fraction{border-top:1px solid currentColor;padding-top:2px;font-size:.9em}
+.orbit-fraction{white-space:nowrap}
+.orbit-math .orbit-fraction{vertical-align:middle}
+@media(max-width:720px),(max-height:500px){
+ .expanded-roots .orbit-values button{flex-direction:column;gap:1px;padding:2px}
+ .expanded-roots .orbit-point{font-size:12px}
+ .expanded-roots #position{font-size:11px}
+}

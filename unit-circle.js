@@ -101,7 +101,7 @@ function unitCircle(panel,heading){
         <aside data-pane="guide" hidden><header>Explore the circle</header>
           <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose degrees or radians in Angles and enter a value such as 45 or π/4.</p>
           <p><b>Auto-pause</b> · Use the pause icon beside Play to stop for ${holdSeconds} seconds at each special angle. Tap Play to continue early. To stay paused, select Wait for Play in Angles.</p>
-          <p><b>Exact values</b> · Tap a special angle for fractions and square roots. Use the √ icon to switch to decimals.</p>
+          <p><b>Exact values</b> · Turn √ on for fractions and radicals, or off for decimals. At 45°, cos θ = √2/2. For other angles we can use cos² θ = (1 + cos 2θ)/2 and sin² θ = (1 − cos 2θ)/2. The quadrant determines the sign of each root.</p>
           <p><b>Radians</b> · Select Show radian arc in Angles to wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
           <p><b>Shadows</b> · Turn on Light for both shadows. Choose X or Y in Shadows for a single projection. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
           <p><b>Triangle</b> · The legs have lengths |cos θ| and |sin θ|. The radius is always 1. Turn on Squares to compare their areas.</p>
@@ -138,6 +138,8 @@ function unitCircle(panel,heading){
   // Magnitudes in the first quadrant, ordered like the six function cards.
   const exactValues={
     0:['1','0','0','1',null,null],
+    15:['√6+√2/4','√6−√2/4','2−√3','√6−√2','2+√3','√6+√2'],
+    75:['√6−√2/4','√6+√2/4','2+√3','√6+√2','2−√3','√6−√2'],
     30:['√3/2','1/2','√3/3','2√3/3','√3','2'],
     45:['√2/2','√2/2','1','√2','1','√2'],
     60:['1/2','√3/2','√3','2','√3/3','2√3/3'],
@@ -147,8 +149,19 @@ function unitCircle(panel,heading){
     if(!exact)return fixed(value)
     const sign=value<0?'−':''
     const [top,bottom]=exact.split('/')
-    if(!bottom)return sign+top
+    if(!bottom)return sign&&/[+−]/.test(top)?'−('+top+')':sign+top
     return sign+'<span class="orbit-fraction"><span>'+top+'</span><span class="bar">/</span><span>'+bottom+'</span></span>'
+  }
+  // Exact half-angle identities avoid inventing a simplified radical by rounding.
+  function halfAngleValues(t,vals){
+    const twice=mod(2*t)
+    const arg=Number.isInteger(twice)?twice+'°':'2θ'
+    const plus='1+cos '+arg,minus='1−cos '+arg
+    return [[plus,'2'],[minus,'2'],[minus,plus],['2',plus],[plus,minus],['2',minus]].map(([top,bottom],i)=>{
+      if(!Number.isFinite(vals[i]))return 'Undefined'
+      const sign=vals[i]<0?'−':''
+      return sign+'<span class="orbit-root"><span>√</span>'+displayValue(1,top+'/'+bottom)+'</span>'
+    })
   }
   const state=new Set()
   const angle=$('#angle'),degrees=$('#degrees'),speed=$('#speed')
@@ -322,8 +335,9 @@ function unitCircle(panel,heading){
     angleTool.querySelector('span').textContent='Angles · '+unit+' ▾'
     angleTool.removeAttribute('aria-pressed')
     const format=$('[data-tool="exact"]')
-    format.querySelector('span').textContent=has('exact')?'Exact':'Decimal'
-    format.title=has('exact')?'Show decimal values':'Show exact values at special angles'
+    format.querySelector('span').textContent=has('exact')?'Radicals':'Decimals'
+    format.querySelector('path').setAttribute('d',has('exact')?icons.exact:'M4 17h.1M9 7h4v10H9ZM17 7h4v10h-4Z')
+    format.title=has('exact')?'Radicals on · Tap for decimals':'Decimals on · Tap for exact fractions and radicals'
     format.setAttribute('aria-label',format.title)
     degrees.setAttribute('aria-label',radians?'Angle in radians, for example pi/4':'Angle in degrees')
     degrees.title=radians?'Radians, e.g. pi/4 or 1.57':'Degrees, e.g. 45'
@@ -386,7 +400,9 @@ function unitCircle(panel,heading){
     const x=clean(Math.cos(u)),y=clean(Math.sin(u))
     const vals=[x,y,x?y/x:NaN,x?1/x:NaN,y?x/y:NaN,y?1/y:NaN]
     const exact=exactValues[Math.min(t%180,180-t%180)]
-    const values=vals.map((v,i)=>displayValue(v,has('exact')&&exact?.[i]))
+    const useRoots=has('exact')&&!exact
+    stage.classList.toggle('expanded-roots',useRoots)
+    const values=useRoots?halfAngleValues(t,vals):vals.map((v,i)=>displayValue(v,has('exact')&&exact?.[i]))
     trig.forEach((button,i)=>{
       const value=button.querySelector('strong')
       const html=values[i]
@@ -396,7 +412,7 @@ function unitCircle(panel,heading){
     if(!w||!h)return
     if(has('guide')){
       for(const [id,i] of [['tan',2],['cot',4]]){
-        $('#'+id+'-proof').textContent=Number.isFinite(vals[i])?'1 + '+fixed(vals[i]**2)+' = '+fixed(vals[i+1]**2):'Undefined at this angle'
+        $('#'+id+'-proof').innerHTML=Number.isFinite(vals[i])?'1 + ('+values[i]+')² = ('+values[i+1]+')²':'Undefined at this angle'
       }
     }
     const ext=functions.slice(2).some(has)
@@ -441,8 +457,11 @@ function unitCircle(panel,heading){
       if(Math.abs(x)*r>31)svg+=text(x/2,a1/2,'cos²','cos')
       if(Math.abs(y)*r>31)svg+=text(x+a2/2,y/2,'sin²','sin')
       svg+=text((x+b)/2,(y+c)/2,'1','tan')
-      const square=n=>has('exact')&&exact?['0','1/4','1/2','3/4','1'][Math.round(n*n*4)]:fixed(n*n)
-      $('.orbit-proof span').textContent=square(y)+' + '+square(x)+' = 1'
+      const square=n=>['0','1/4','1/2','3/4','1'][Math.round(n*n*4)]
+      const pair=useRoots?['(1−cos 2θ)/2','(1+cos 2θ)/2']:
+        !has('exact')?[fixed(y*y),fixed(x*x)]:
+        [15,75].includes(t%90)?(y*y<x*x?['(2−√3)/4','(2+√3)/4']:['(2+√3)/4','(2−√3)/4']):[square(y),square(x)]
+      $('.orbit-proof span').textContent=pair.join(' + ')+' = 1'
       $('.orbit-proof i').style.width=(y*y*100)+'%'
     }
     if(has('cos'))svg+=line(x,y,x,0,'cos',2,'5 5')
@@ -517,7 +536,7 @@ function unitCircle(panel,heading){
     graph.innerHTML=svg+markLabels+targets
     flash.style.left=X(x)+'px'
     flash.style.top=Y(y)+'px'
-    flash.classList.toggle('at-special',!!exact)
+    flash.classList.toggle('at-special',presets.includes(t))
     const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
     const reading=exact?fixed(a)+'° = '+pi(a)+' rad':label
     $('#reading').textContent='θ = '+reading
