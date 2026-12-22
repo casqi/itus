@@ -144,12 +144,12 @@ function pythagorean(panel,heading){
         const arc=Math.abs(angle-90)<.0001?`l${dx} ${dy} l${ex} ${ey} l${-dx} ${-dy}`:
           `m${dx} ${dy} A${radius} ${radius} 0 0 0 ${x+ex} ${y+ey}`
         html+=`<path d="M${x} ${y}L${q[0]} ${q[1]}" stroke="${ink[i]}" stroke-width="4"/><path d="M${x} ${y}${arc}" stroke="white" fill="none" stroke-width="1.7"/>`
-        tag(x,y,(start+end)/2+Math.PI,`${names[i]} ${+angle.toFixed(1)}°`,'white',46)
+        tag(x,y,(start+end)/2+Math.PI,`${names[i]}=${+angle.toFixed(1)}°`,'white',46)
         handles+=`<g data-corner="${i}"><circle cx="${x}" cy="${y}" r="9" fill="#ff6600" stroke="white" stroke-width="3"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/></g>`
       })
       points.forEach(([x,y],i)=>{
         const [u,v]=points[(i+1)%3]
-        tag((x+u)/2,(y+v)/2,Math.atan2(v-y,u-x)+Math.PI/2,`${sides[i]} ${fmt(distance(points[i],[u,v])/scale)}`,ink[i],22)
+        tag((x+u)/2,(y+v)/2,Math.atan2(v-y,u-x)+Math.PI/2,`${sides[i]}=${fmt(distance(points[i],[u,v])/scale)}`,ink[i],22)
       })
       canvas.innerHTML=html+`<g pointer-events="none">${tags}</g>`+handles
       canvas.setAttribute('aria-label',Array.from(canvas.querySelectorAll('.measure')).map(el=>el.textContent).join(', '))
