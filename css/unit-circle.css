@@ -182,7 +182,6 @@
 #demo [data-point="height"]{cursor:ew-resize}
 #demo [data-point="hypotenuse"]{cursor:nwse-resize}
 
-.special-info{display:contents}
 .side-guide{order:0;margin:0 auto 8px 0;box-sizing:border-box;text-align:left;width:min(100%,850px);padding:12px 50px 12px 16px;background:#18143b;border-radius:12px;font-size:16px;line-height:1.5}
 .side-guide ul{margin:6px 0 0;padding-left:20px}
 .side-guide summary{cursor:pointer;font-weight:800;color:#ffa66a}
@@ -229,23 +228,43 @@
  .special-playback{font-size:13px;column-gap:12px}
 }
 .uc #triangle .sim-view:is(:fullscreen,.sim-overlay){border-radius:0;grid-template-rows:minmax(0,1fr)}
-.uc #triangle .sim-view:is(:fullscreen,.sim-overlay) .sim-stage{
- display:grid;grid-template-columns:minmax(310px,36%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
- grid-template-areas:"info viewer" "info diagram" "info controls";height:100dvh;box-sizing:border-box;gap:4px 12px;padding:8px;
+.uc #triangle .sim-stage{
+ display:grid;grid-template-columns:minmax(300px,35%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-areas:"viewer viewer" "info diagram" "info controls";height:clamp(490px,78dvh,780px);box-sizing:border-box;gap:6px 12px;
 }
-#triangle :is(:fullscreen,.sim-overlay) .angle-actions{grid-area:viewer;padding-right:48px;align-self:center}
-.uc #triangle :is(:fullscreen,.sim-overlay) #demo{grid-area:diagram;height:100%;max-height:none;min-height:0}
-#triangle :is(:fullscreen,.sim-overlay) .special-playback{grid-area:controls}
-#triangle :is(:fullscreen,.sim-overlay) .special-info{grid-area:info;display:block;overflow:auto;margin:0}
-#triangle :is(:fullscreen,.sim-overlay) #special-values{grid-template-columns:1fr}
-#triangle :is(:fullscreen,.sim-overlay) .side-guide{padding:10px;font-size:15px}
-#triangle :is(:fullscreen,.sim-overlay) .uc-row{padding:4px;box-sizing:border-box}
+.uc #triangle .sim-stage.guide-closed{grid-template-columns:0px minmax(0,1fr);column-gap:0}
+.uc #triangle .sim-view:is(:fullscreen,.sim-overlay) .sim-stage{height:100dvh}
+#triangle .angle-actions{grid-area:viewer;align-self:center}
+.uc #triangle #guide-toggle{width:auto;padding:0 10px}
+.uc #triangle #guide-toggle[aria-expanded=true]{border-color:#ffa66a;color:#ffa66a}
+.uc #triangle .sim-stage #demo{grid-area:diagram;height:100%;max-height:none;min-height:0}
+#triangle .special-playback{grid-area:controls}
+#triangle .special-info{grid-area:info;overflow:auto;min-width:0;min-height:0;overscroll-behavior:contain}
+#triangle .special-info[inert]{visibility:hidden;overflow:hidden}
+#triangle #special-values{grid-template-columns:1fr}
+#triangle .side-guide{padding:10px;font-size:15px}
+#triangle .fixed-ratios{margin-bottom:8px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+ #triangle .special-info{animation:open-guide .2s ease-out}
+ #triangle .special-info[inert]{animation:none}
+ @keyframes open-guide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+}
 @media(max-width:720px),(orientation:portrait){
- .uc #triangle .sim-view:is(:fullscreen,.sim-overlay) .sim-stage{
-  grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,min(63vw,42dvh)) auto minmax(0,1fr);
-  grid-template-areas:"viewer" "diagram" "controls" "info";
+ .uc #triangle .sim-stage,.uc #triangle .sim-stage.guide-closed{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:40px minmax(0,min(62vw,40dvh)) auto minmax(0,1fr);
+  grid-template-areas:"viewer" "diagram" "controls" "info";height:clamp(520px,82dvh,860px);
  }
- .uc .angle-actions button{font-size:13px;padding:7px 5px;gap:3px}
- .angle-actions{gap:5px;flex-wrap:wrap}
- .side-guide{padding:12px;font-size:14px}
+ .uc #triangle .sim-stage.guide-closed{grid-template-rows:40px minmax(0,1fr) auto 0;height:clamp(360px,calc(62vw + 220px),740px)}
+ .angle-actions{gap:5px}
+ .uc #triangle #guide-toggle{font-size:13px;padding:0 6px}
+}
+@media(max-width:410px){
+ #guide-toggle span{display:none}
+ .uc #triangle #guide-toggle{width:40px}
+}
+
+#demo.hide-side-labels [data-side]>:not(path){display:none}
+.uc #triangle #side-labels[aria-pressed=true]{border-color:#ffa66a;color:#ffa66a}
+@media(max-width:330px){
+ .uc #triangle .angle-actions button,.uc #triangle #guide-toggle{width:34px}
 }

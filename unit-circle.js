@@ -149,10 +149,15 @@ function specialTriangles(panel){
   const section=document.createElement('section')
   section.className='uc special-triangles'
   section.innerHTML=`<div id="triangle">
-    <h2>Special Right Triangles</h2>
+    <h2>The Right Angle Triangles</h2>
     <p>Drag any side or corner to resize or drag inside to move the triangle. Tap a side name or formula to highlight its sides. Change the scale to see why the ratios stay the same at a fixed angle.</p>
     <div class="uc-split"><div class="uc-screen">
-      <div class="special-info">
+      <aside class="special-info" id="triangle-guide" aria-label="Definitions and ratios">
+        <div class="fixed-ratios">
+          <span id="ratio-note">At a fixed angle, scaling keeps the ratios unchanged.</span>
+          <div><span>sin θ <b></b></span><span>cos θ <b></b></span><span>tan θ <b></b></span></div>
+        </div>
+
         <details class="side-guide" open>
           <summary>Side definitions</summary>
           <strong>In a right-angled triangle, relative to your chosen angle</strong>
@@ -168,13 +173,20 @@ function specialTriangles(panel){
       </div>
       <div class="special-proof"><strong>Pythagorean theorem</strong><b>c² = a² + b²</b><span id="special-equation"></span></div>
       <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
-      </div>
+      </aside>
       <div class="angle-actions">
+      <button type="button" id="guide-toggle" aria-controls="triangle-guide" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16M5 8h1M5 12h1M5 16h1"/></svg>
+        <span>Guide</span>
+      </button>
       <button id="angle-view" title="Angle view" aria-label="Angle view" type="button" aria-pressed="true" aria-controls="demo">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="4" r="3"/><path d="M6 15V9Q12 6 18 9V15H16V11H15V22H13L12 16L11 22H9V11H8V15Z"/></svg>
       </button>
       <button id="switch-angle" title="Switch angle" aria-label="Switch angle" type="button" aria-controls="demo special-values">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>
+      </button>
+      <button id="side-labels" type="button" aria-controls="demo" aria-pressed="true" aria-label="Side labels" title="Hide side labels">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg>
       </button>
       <button id="reset-special" type="button" title="Reset triangle" aria-label="Reset triangle">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
@@ -182,10 +194,6 @@ function specialTriangles(panel){
       </div>
       <svg id="demo" viewBox="0 0 660 384" aria-label="Draggable right triangle"></svg>
       <div class="special-playback">
-        <div class="fixed-ratios">
-          <span id="ratio-note">At a fixed angle, scaling keeps the ratios unchanged.</span>
-          <div><span>sin θ <b></b></span><span>cos θ <b></b></span><span>tan θ <b></b></span></div>
-        </div>
         <div class="triangle-slider">
           <label for="tilt">Angle θ</label><output id="tilt-value" for="tilt"></output>
           <input id="tilt" type="range" min="0" max="90" step="any">
@@ -207,6 +215,23 @@ function specialTriangles(panel){
   panel.append(section)
   const $=s=>section.querySelector(s)
   const tilt=$('#tilt'),graph=$('#demo'),speed=$('#lesson-speed')
+  const guide=$('#triangle-guide'),toggle=$('#guide-toggle')
+  function showGuide(open){
+    guide.inert=!open
+    toggle.setAttribute('aria-expanded',open)
+    toggle.title=(open?'Hide':'Show')+' definitions and ratios'
+    toggle.setAttribute('aria-label',toggle.title)
+    $('.uc-screen').classList.toggle('guide-closed',!open)
+  }
+  toggle.onclick=()=>showGuide(guide.inert)
+  showGuide(!matchMedia('(max-width:720px)').matches)
+  const labels=$('#side-labels')
+  labels.onclick=()=>{
+    const visible=labels.getAttribute('aria-pressed')!=='true'
+    labels.setAttribute('aria-pressed',visible)
+    labels.title=visible?'Hide side labels':'Show side labels'
+    graph.classList.toggle('hide-side-labels',!visible)
+  }
   const viewer=$('#angle-view')
   function toggleViewer(){
     viewer.setAttribute('aria-pressed',viewer.getAttribute('aria-pressed')!=='true')
@@ -258,7 +283,7 @@ function specialTriangles(panel){
     rotate()
   }
   function syncSize(){
-    if(length>+size.max)size.max=Math.ceil(length*1.25)
+    if(length>+size.max)size.max=Math.min(Number.MAX_VALUE,Math.ceil(length*1.25))
     size.value=length
     exactSize.value=value(length)
   }
@@ -266,12 +291,15 @@ function specialTriangles(panel){
     resizeTo(+Number(size.value).toFixed(2))
     exactSize.value=length
   }
-  size.onchange=()=>{if(length>=+size.max)size.max=length*2}
+  // Extend the next drag without moving the thumb during the current one.
+  size.onchange=()=>{
+    if(length>=+size.max*.98)size.max=Math.min(Number.MAX_VALUE,+size.max*2)
+  }
   exactSize.onchange=()=>{
     const next=exactSize.valueAsNumber
     if(Number.isFinite(next)&&next>=.01){
       resizeTo(next)
-      size.max=Math.max(2,Math.ceil(length*1.25))
+      size.max=Math.max(2,Math.min(Number.MAX_VALUE,Math.ceil(length*1.25)))
     }
     syncSize()
   }
@@ -367,8 +395,8 @@ function specialTriangles(panel){
   function rotate(){
     theta=+tilt.value
     const a=rad(fromBase(theta))
-    // Keep the drawing scale fixed from 0.5× to 2×. Fit extreme sizes without changing their measurements.
-    scale=clamp(115,58/length,230/length)
+    // Scale every side together and ease the camera out to keep large triangles visible.
+    scale=Math.max(58/length,230/(1+length))
     const w=Math.cos(a)*length*scale,h=Math.sin(a)*length*scale
     x0=clamp(centerX-w/2,210,444-w)
     y0=clamp(centerY+h/2,58+h,312)
