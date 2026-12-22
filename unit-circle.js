@@ -4,6 +4,7 @@ function angleControls(panel,input,button,speed,draw,bounce=false){
     cancelAnimationFrame(frame)
     frame=0
     button.textContent='Play'
+    button.title='Play'
   }
   function set(value){
     stop()
@@ -14,6 +15,7 @@ function angleControls(panel,input,button,speed,draw,bounce=false){
   button.onclick=()=>{
     if(frame){stop();return}
     button.textContent='Pause'
+    button.title='Pause'
     let last=performance.now(),v=+input.value
     function tick(now){
       if(!input.isConnected||panel.hidden){stop();return}
@@ -148,17 +150,18 @@ function specialTriangles(panel){
   section.className='uc special-triangles'
   section.innerHTML=`<div id="triangle">
     <h2>Special Right Triangles</h2>
-    <p>Drag any side or corner to resize or drag inside to move the triangle. Select A or B, then tap sin, cos or tan to highlight the two sides in the formula.</p>
+    <p>Drag any side or corner to resize or drag inside to move the triangle. Tap a side name or formula to highlight its sides. Change the scale to see why the ratios stay the same at a fixed angle.</p>
     <div class="uc-split"><div class="uc-screen">
       <div class="special-info">
-        <div class="side-guide">
+        <details class="side-guide" open>
+          <summary>Side definitions</summary>
           <strong>In a right-angled triangle, relative to your chosen angle</strong>
           <ul>
-            <li><b data-definition="H">Hypotenuse</b> The longest side, across from the 90° angle.</li>
-            <li><b data-definition="O">Opposite</b> The side directly across from your chosen angle.</li>
-            <li><b data-definition="A">Adjacent</b> The side next to your chosen angle, excluding the hypotenuse.</li>
+            <li><button type="button" data-definition="H" aria-pressed="false" aria-controls="demo">Hypotenuse</button> The longest side, across from the 90° angle.</li>
+            <li><button type="button" data-definition="O" aria-pressed="false" aria-controls="demo">Opposite</button> The side directly across from your chosen angle.</li>
+            <li><button type="button" data-definition="A" aria-pressed="false" aria-controls="demo">Adjacent</button> The side next to your chosen angle, excluding the hypotenuse.</li>
           </ul>
-        </div>
+        </details>
       <div class="special-sums">
         <div>A + B = 90°<strong id="sum-ab"></strong></div>
         <div>A + B + C = 180°<strong id="sum-abc"></strong></div>
@@ -178,8 +181,22 @@ function specialTriangles(panel){
       </div>
       <svg id="demo" viewBox="0 0 580 384" aria-label="Draggable right triangle"></svg>
       <div class="special-playback">
-      <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Reference angle" type="range" min="0" max="90" step="any"><output id="tilt-value"></output></div>
-      <div class="uc-row"><label for="lesson-speed">Speed</label><input id="lesson-speed" type="range" min="0.25" max="3" step="0.25" value="1"><output id="lesson-rate" for="lesson-speed">1×</output></div>
+        <div class="triangle-slider">
+          <label for="tilt">Angle θ</label><output id="tilt-value" for="tilt"></output>
+          <input id="tilt" type="range" min="0" max="90" step="any">
+        </div>
+        <div class="triangle-slider">
+          <label for="triangle-scale">Triangle scale</label><span class="scale-entry"><input type="number" aria-label="Exact triangle scale" id="scale-value" min="0.01" step="any" value="1">×</span>
+          <input id="triangle-scale" type="range" min="0.01" max="2" step="any" value="1">
+        </div>
+        <div class="play-row">
+          <button id="animate" type="button">Play</button>
+          <label for="lesson-speed" title="Animation speed" aria-label="Animation speed">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M5 12h1M12 5v1M19 12h-1"/><circle cx="12" cy="14" r="1.5"/></svg>
+          </label>
+          <input id="lesson-speed" aria-label="Animation speed" type="range" min="0.25" max="3" step="0.25" value="1">
+          <output id="lesson-rate" for="lesson-speed">1×</output>
+        </div>
       </div>
     </div></div></div>`
   panel.append(section)
@@ -209,13 +226,44 @@ function specialTriangles(panel){
   const exact={0:['0','1','0'],30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3'],90:['1','0','Undefined']}
   const {rad,orange,purple,mint,red,line,dot,text,arc}=angleGraphics()
   const colors={O:purple,A:orange,H:mint}
-  section.querySelectorAll('[data-definition]').forEach(label=>label.style.color=colors[label.dataset.definition])
+  const definitions=section.querySelectorAll('[data-definition]')
+  definitions.forEach(button=>{
+    button.style.color=colors[button.dataset.definition]
+    button.onclick=()=>highlight(button.dataset.definition)
+  })
+  function highlight(choice){
+    active=choice
+    definitions.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.definition===active))
+    draw()
+  }
   const names={O:'Opposite',A:'Adjacent',H:'Hypotenuse'}
   const formulas=[['sin','SOH'],['cos','CAH'],['tan','TOA']]
   const value=n=>String(+n.toFixed(3))
   const degrees=n=>Number(n.toFixed(1))
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
-  const unit=218
+  const size=$('#triangle-scale')
+  const exactSize=$('#scale-value')
+  function syncSize(){
+    if(length>+size.max)size.max=Math.ceil(length*1.25)
+    size.value=length
+    exactSize.value=value(length)
+  }
+  size.oninput=()=>{
+    length=+Number(size.value).toFixed(2)
+    exactSize.value=length
+    rotate()
+  }
+  size.onchange=()=>{if(length>=+size.max)size.max=length*2}
+  exactSize.onchange=()=>{
+    const next=exactSize.valueAsNumber
+    if(Number.isFinite(next)&&next>=.01){
+      length=next
+      size.max=Math.max(2,Math.ceil(length*1.25))
+      rotate()
+    }
+    syncSize()
+  }
+  exactSize.onkeydown=e=>{if(e.key==='Enter')exactSize.blur()}
   let ref,active,x0,y0,x,y,theta,length,pointer
   const fromBase=a=>ref==='A'?a:90-a
   const fraction=(top,bottom)=>`<span class="ratio-fraction"><span>${top}</span><span>${bottom}</span></span>`
@@ -227,7 +275,7 @@ function specialTriangles(panel){
     button.innerHTML=`<span class="ratio-line"><strong>${key[0]}${color(n,n)}${color(d,d)}</strong>
       ${fn}(θ) = ${fraction(color(n,names[n]),color(d,names[d]))}</span>
       <span class="ratio-line working"></span>`
-    button.onclick=()=>{active=i;draw()}
+    button.onclick=()=>highlight(i)
     $('#special-values').append(button)
     return button
   })
@@ -254,13 +302,16 @@ function specialTriangles(panel){
       `<g transform="translate(${x} ${y}) rotate(90) scale(1 -1)">${arc(0,0,Math.min(35,(y0-y)*.65),b)}</g>`
     $('#tilt-value').textContent=(ref==='A'?shownA:b)+'°'
     function side(key,start,end,caption){
-      const lit=active!==null&&formulas[active][1].slice(1).includes(key)
+      const lit=typeof active==='number'?formulas[active][1].slice(1).includes(key):active===key
       return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.65}">
         ${line(...start,...end,colors[key],lit?9:4)}${caption}</g>`
     }
     const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} = ${value(lengths[key])}`,colors[key],key===height?17:19)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
-    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
+    const hypLabel='Hypotenuse = '+value(length)
+    const diagonal=length*scale<155
+      ?text(465,26,hypLabel,colors.H,18)
+      :`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,hypLabel,colors.H,19)}</g>`
     section.classList.toggle('ratio-active',active!==null)
     const edge=(name,u,v,w,z)=>`<line data-point="${name}" x1="${u}" y1="${v}" x2="${w}" y2="${z}" stroke="transparent" stroke-width="28"/>`
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
@@ -291,11 +342,12 @@ function specialTriangles(panel){
     })
   }
   // Keep the hypotenuse length when changing angles. Fit long triangles into the view.
-  let scale=unit
+  let scale
   function rotate(){
     theta=+tilt.value
     const a=rad(fromBase(theta))
-    scale=Math.min(unit,230/length)
+    // Keep the drawing scale fixed from 0.5× to 2×. Fit extreme sizes without changing their measurements.
+    scale=clamp(115,58/length,230/length)
     const w=Math.cos(a)*length*scale,h=Math.sin(a)*length*scale
     x0=clamp(x0,124,358-w)
     y0=clamp(y0,58+h,312)
@@ -355,6 +407,7 @@ function specialTriangles(panel){
       y=y0-height
       theta=fromBase(Math.atan2(h,w)*180/Math.PI)
       length=Math.hypot(w,h)/p.scale
+      syncSize()
       tilt.value=theta
     }
     draw()
@@ -367,7 +420,7 @@ function specialTriangles(panel){
   graph.onlostpointercapture=()=>{pointer=null}
   speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
   function reset(){
-    x0=148;y0=302;length=1;ref='A';active=null
+    x0=148;y0=302;length=1;ref='A';active=null;syncSize()
     speed.value=1;speed.oninput();set(60)
   }
   addSimulationScreen($('.uc-split'),$('.uc-screen'))
