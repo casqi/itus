@@ -63,3 +63,9 @@
 .pyth #rule-formula{white-space:pre-line;background:#788bff1a;border-radius:12px;padding:14px;line-height:1.7;font-weight:800}
 .pyth #rules-lab .uc-info{gap:12px}
 .pyth #rules-lab .uc-info button{font-size:15px;padding:9px 12px}
+
+.pyth [data-corner]{cursor:grab;touch-action:none}
+.pyth [data-corner]:hover circle:first-child{fill:#4031c7}
+.pyth .moving,.pyth .moving [data-corner]{cursor:grabbing!important}
+.pyth figure svg{user-select:none}
+.pyth .drag-hint{text-align:center;color:#fff;padding:6px 0 10px;letter-spacing:.02em}
