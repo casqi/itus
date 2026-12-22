@@ -175,4 +175,5 @@ function triangleTypes(panel,heading){
   $('#type-reset').onclick=reset
   addSimulationScreen($('.uc-split'),$('figure'))
   reset()
+  specialTriangles(panel)
 }

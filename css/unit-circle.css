@@ -118,3 +118,11 @@
 .pyth-live strong{font-size:1.16em;font-weight:900;color:#ffa66a}
 .pyth-live #pyth-method{color:#b9c3ff}
 @media(max-width:600px){.pyth figure .pyth-live{min-height:150px}}
+
+.special-triangles{margin-top:28px}
+.special-presets{display:flex;gap:8px;justify-content:center;padding:4px 42px}
+.special-presets button{min-width:48px}
+#special-values{text-align:center;color:#ffa66a;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}
+.uc #triangle .uc-row{margin:0 auto}
+.uc #triangle .sim-stage{justify-content:center}
+@media(max-width:500px){#special-values{font-size:14px}}
