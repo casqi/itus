@@ -170,3 +170,16 @@
     50%{--ratio-pulse:.48}
   }
 }
+
+.special-reference #switch-angle{color:#060311;background:#ff9148}
+.special-reference #switch-angle span{font-size:1.25em;line-height:1}
+@media(max-width:560px){
+ .special-reference{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px auto;width:min(100%,350px)}
+ .special-reference button{font-size:14px;padding:9px 3px}
+}
+
+.special-proof{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;text-align:center;padding:8px;font-size:16px;font-weight:700}
+.special-proof strong{color:#ffa66a}
+.special-proof b{color:#4be1bb}
+.special-proof span{font-variant-numeric:tabular-nums}
+@media(max-width:570px){.special-proof{font-size:14px}.special-proof span{width:100%}}

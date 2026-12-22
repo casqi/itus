@@ -154,9 +154,10 @@ function specialTriangles(panel){
         <button data-special="30">30°</button><button data-special="45">45°</button><button data-special="60">60°</button>
       </div>
       <div class="special-reference" role="group" aria-label="Reference angle">
-        <button data-ref="A"></button><button data-ref="B"></button><button id="reset-special">Reset</button>
+        <button data-ref="A"></button><button data-ref="B"></button><button id="switch-angle" aria-controls="demo special-values"><span aria-hidden="true">&#8644;</span> Switch angle</button><button id="reset-special">Reset</button>
       </div>
       <svg id="demo" viewBox="0 0 580 384" aria-label="Draggable right triangle"></svg>
+      <div class="special-proof"><strong>Pythagorean theorem</strong><b>c² = a² + b²</b><span id="special-equation"></span></div>
       <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
       <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Reference angle" type="range" min="0" max="90" step="any"><output id="tilt-value"></output></div>
       <div class="uc-row"><label for="lesson-speed">Speed</label><input id="lesson-speed" type="range" min="0.25" max="3" step="0.25" value="1"><output id="lesson-rate" for="lesson-speed">1×</output></div>
@@ -217,17 +218,22 @@ function specialTriangles(panel){
       return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.65}">
         ${line(...start,...end,colors[key],lit?9:4)}${caption}</g>`
     }
-    const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} = ${value(lengths[key])}`,colors[key],19)
+    const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} (${key===base?'b':'a'}) = ${value(lengths[key])}`,colors[key],19)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
-    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
+    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse (c) = '+value(length),colors.H,19)}</g>`
     section.classList.toggle('ratio-active',active!==null)
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
       (right?activeArc:'')+
       side(base,[x0,y0],[x,y0],leg(base,(x0+x)/2,y0+35))+
       side(height,[x,y0],[x,y],leg(height,x+112,(y0+y)/2-12))+
       side('H',[x0,y0],[x,y],diagonal)+rightMark+
+      text(x+106,y0+35,'C = 90°','white',20)+
       badge('A',x0-67,y0,a)+badge('B',x,y-32,b)+
       handle('C',x,y0)+handle('A',x0,y0)+handle('B',x,y)
+    const legA=(y0-y)/scale,legB=(x-x0)/scale
+    const square=n=>value(n)+'²'
+    const sign=[length,legA,legB].every(n=>Math.abs(n-Number(value(n)))<1e-10)?'=':'≈'
+    $('#special-equation').textContent=`${square(length)} ${sign} ${square(legA)} + ${square(legB)}`
     cards.forEach((btn,i)=>{
       const [fn,key]=formulas[i],n=lengths[key[1]],d=lengths[key[2]]
       const answer=theta===90&&i===2?'Undefined':value(n/d)
@@ -306,6 +312,7 @@ function specialTriangles(panel){
     x0=148;y0=302;length=1;ref='A';active=null
     speed.value=1;speed.oninput();set(60)
   }
+  $('#switch-angle').onclick=()=>select(ref==='A'?'B':'A')
   $('#reset-special').onclick=reset
   addSimulationScreen($('.uc-split'),$('.uc-screen'))
   reset()
