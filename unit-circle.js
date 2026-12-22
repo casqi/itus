@@ -106,7 +106,7 @@ function unitCircle(panel,heading){
           <p><b>Triangle</b> · The legs have lengths |cos θ| and |sin θ|. The radius is always 1. Turn on Squares to compare their areas.</p>
           <p><b>Trig</b> · The tangent through P is perpendicular to OP. It meets the axes at X = (sec θ, 0) and Y = (0, csc θ). PX has length |tan θ| and PY has length |cot θ|. Values below use signs.</p>
           <p>1 + tan² θ = sec² θ<br><span class="orbit-math" id="tan-proof"></span><br>1 + cot² θ = csc² θ<br><span class="orbit-math" id="cot-proof"></span></p>
-          <p>Tap any function to show or hide it. Drag the toolbar buttons and panel headings to move them.</p>
+          <p>Tap a function card to pulse its matching line. Use the Trig menu to show or hide lines. Drag the toolbar buttons and panel headings to move them.</p>
         </aside>
         <aside data-pane="wave" hidden><header>Trig waves</header><svg id="waves" viewBox="0 0 420 148"></svg></aside>
       </div>
@@ -197,13 +197,13 @@ function unitCircle(panel,heading){
   }
   function changeGroup(keys,on){
     keys.forEach(k=>put(k,on))
-    if(group!=='wave')focus=on&&keys.length===1?keys[0]:null
+    if(group!=='wave'&&on&&keys.length===1)focus=keys[0]
     sync()
     if(group==='wave'&&on)raisePane('wave')
   }
-  function selectFunction(k,visible){
-    put(k,visible)
-    focus=visible?k:null
+  function selectFunction(k){
+    put(k,true)
+    focus=k
     sync()
   }
   function showMenu(open){
@@ -304,7 +304,12 @@ function unitCircle(panel,heading){
       const k=button.dataset.tool
       if(k!=='reset')button.setAttribute('aria-pressed',groups[k]?groups[k].some(has):k==='light'?(has('sin')||has('cos')):k==='reverse'?direction<0:has(k))
     }
-    for(const b of trig)b.setAttribute('aria-pressed',has(b.dataset.fn))
+    if(!has(focus))focus=null
+    stage.classList.toggle('pulsing',!!focus)
+    for(const b of trig){
+      b.setAttribute('aria-pressed',b.dataset.fn===focus)
+      b.classList.toggle('visible-line',has(b.dataset.fn))
+    }
     for(const pane of all('[data-pane]'))pane.hidden=!has(pane.dataset.pane)
     $('.orbit-proof').hidden=!has('squares')
     $('.orbit-rad').hidden=!has('arc')
@@ -402,7 +407,7 @@ function unitCircle(panel,heading){
     r=Math.max(1,Math.min(w-30,h-reserve-(compact?78:30))/(2*reach))*zoom
     const X=v=>cx+v*r,Y=v=>cy-v*r
     const ink=k=>'var(--'+k+')'
-    const line=(x1,y1,x2,y2,k,width=2,dash='')=>`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="${ink(k)}" stroke-width="${width}" ${focus===k?'data-highlight="true"':''} stroke-dasharray="${dash}" stroke-linecap="round"/>`
+    const line=(x1,y1,x2,y2,k,width=2,dash='',highlight=false)=>`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="${ink(k)}" stroke-width="${width}" ${highlight?'data-highlight="true"':''} stroke-dasharray="${dash}" stroke-linecap="round"/>`
     const dot=(p,q,k,size)=>`<circle cx="${X(p)}" cy="${Y(q)}" r="${size}" fill="${ink(k)}"/>`
     const text=(p,q,label,k='fg',size=13)=>`<text x="${X(p)}" y="${Y(q)}" fill="${ink(k)}" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${label}</text>`
     const polygon=(pts,k)=>`<polygon points="${pts.map(([p,q])=>X(p)+','+Y(q)).join(' ')}" stroke="${ink(k)}" fill="${ink(k)}" fill-opacity=".18" stroke-width="1.6"/>`
@@ -441,6 +446,8 @@ function unitCircle(panel,heading){
     }
     if(has('cos'))svg+=line(x,y,x,0,'cos',2,'5 5')
     if(has('sin'))svg+=line(x,y,0,y,'sin',2,'5 5')
+    // Draw the selected segment above overlapping projections and reciprocal lines.
+    let highlighted=''
     if(ext){
       // Tangent through P has equation xX + yY = 1. Limit drawing coordinates only.
       const far=(w+h+Math.abs(dx)+Math.abs(dy))/r+2
@@ -453,7 +460,9 @@ function unitCircle(panel,heading){
         const intercept=vals[horizontal?3:5],v=Math.max(-far,Math.min(far,intercept))
         const j=horizontal?v:0,l=horizontal?0:v
         const m=origin?0:x,n=origin?0:y
-        svg+=line(m,n,j,l,k,origin?8:5)+dot(j,l,k,4)
+        if(k===focus)highlighted=line(m,n,j,l,k,origin?8:5,'',true)
+        else svg+=line(m,n,j,l,k,origin?8:5)
+        svg+=dot(j,l,k,4)
         const dist=Math.hypot(j-m,l-n)
         if(dist*r>62&&r>65){
           const z=Math.min(.52,1.1/dist)
@@ -478,12 +487,16 @@ function unitCircle(panel,heading){
     }
     // Paint the projections last so the reciprocal segments cannot hide them.
     if(has('cos')){
-      svg+=line(0,0,x,0,'cos',4)+dot(x,0,'cos',5)
+      if(focus==='cos')highlighted=line(0,0,x,0,'cos',4,'',true)
+      else svg+=line(0,0,x,0,'cos',4)
+      svg+=dot(x,0,'cos',5)
       if(Math.abs(x)*r>38)svg+=text(x*.6,-16/r,'cos','cos',12)
       svg+=beam(true)
     }
     if(has('sin')){
-      svg+=line(0,0,0,y,'sin',4)+dot(0,y,'sin',5)
+      if(focus==='sin')highlighted=line(0,0,0,y,'sin',4,'',true)
+      else svg+=line(0,0,0,y,'sin',4)
+      svg+=dot(0,y,'sin',5)
       if(Math.abs(y)*r>55)svg+=text(-20/r,y*.56,'sin','sin',12)
       svg+=beam(false)
     }
@@ -499,7 +512,7 @@ function unitCircle(panel,heading){
       }else svg+=sweep(signed||(!a?0:Math.sign(a)*(2*Math.PI-.00001)),r,'tan')
       $('.orbit-rad span').textContent='s = rθ = '+fixed(rad(a))+(Math.abs(rad(a)-1)<1e-8?' unit':' units')
     }
-    svg+=dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
+    svg+=highlighted+dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
     graph.innerHTML=svg+markLabels+targets
     flash.style.left=X(x)+'px'
     flash.style.top=Y(y)+'px'
@@ -707,7 +720,6 @@ function unitCircle(panel,heading){
       }else if(k==='light'){
         const on=!has('cos')&&!has('sin')
         put('cos',on);put('sin',on)
-        focus=null
       }else{
         put(k,!has(k))
       }
@@ -720,7 +732,7 @@ function unitCircle(panel,heading){
     panes.forEach(p=>p.style.zIndex=p===pane?5:4)
     if(moved.has(pane))position(pane,pane.offsetLeft,pane.offsetTop)
   }
-  trig.forEach(b=>b.onclick=()=>selectFunction(b.dataset.fn,!has(b.dataset.fn)))
+  trig.forEach(b=>b.onclick=()=>selectFunction(b.dataset.fn))
   function magnify(factor){zoom=Math.max(.2,Math.min(15,zoom*factor));draw()}
   all('[data-zoom]').forEach(b=>b.onclick=()=>magnify(+b.dataset.zoom))
   $('#orbit-fit').onclick=()=>{zoom=1;dx=dy=0;draw()}

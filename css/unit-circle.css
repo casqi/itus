@@ -442,7 +442,7 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-values button{display:grid;grid-template-columns:1fr 1fr;gap:2px;height:auto;min-width:0;padding:8px;color:var(--tone);font-size:15px}
 .orbit-values button strong{color:var(--fg);font-variant-numeric:tabular-nums}
 .orbit-values button small{grid-column:1/-1;color:var(--muted);font-size:11px;text-transform:none}
-.orbit-values button[aria-pressed=true]{border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,var(--stage));box-shadow:inset 0 -3px var(--tone)}
+.orbit-values button.visible-line{border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,var(--stage));box-shadow:inset 0 -3px var(--tone)}
 .orbit-controls{padding:8px 12px 12px;border-top:1px solid var(--rule);font-weight:800}
 .orbit-controls label{display:flex;align-items:center;gap:5px;font-size:14px}
 .orbit-controls #angle{flex:1;min-width:40px}
@@ -509,8 +509,14 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 
 .orbit #free.sim-overlay{position:fixed}
 .orbit-field .orbit-math{color:var(--cot);font-weight:800}
-.orbit-field [data-highlight]{opacity:var(--ratio-pulse,1)}
-@media(prefers-reduced-motion:no-preference){.orbit-field{animation:ratio-pulse 1.6s ease-in-out infinite}}
+/* Share the animation clock across the cards and the redrawn circle. */
+.orbit-field [data-highlight]{
+  stroke-width:calc(3px + 7px * var(--ratio-pulse));
+  stroke-opacity:var(--ratio-pulse);
+}
+@media(prefers-reduced-motion:no-preference){
+  .orbit-stage.pulsing{animation:ratio-pulse 1.6s ease-in-out infinite}
+}
 
 .orbit-menu{position:absolute;grid-area:auto;z-index:14;width:min(252px,95%);max-height:calc(100% - 64px);overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--rule);border-radius:14px;padding:10px;box-shadow:0 12px 28px #06031166}
 .orbit-menu>div:first-child,.orbit-menu label{display:flex;align-items:center;gap:8px;padding:4px}
@@ -554,4 +560,9 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit #resume-time{color:var(--tan);font-weight:900}
 .orbit-values button strong,.orbit-values button[aria-pressed=true] strong{color:var(--tone)}
 .orbit-values button{border-bottom:3px solid var(--tone)}
-.orbit-values button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--tone)}
+.orbit-values button[aria-pressed=true]{
+  transition:none;
+  background:color-mix(in srgb,var(--tone) calc(23% * var(--ratio-pulse)),var(--stage));
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tone) calc(100% * var(--ratio-pulse)),transparent),
+    0 0 calc(14px * var(--ratio-pulse)) color-mix(in srgb,var(--tone) calc(80% * var(--ratio-pulse)),transparent);
+}
