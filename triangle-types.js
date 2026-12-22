@@ -70,22 +70,13 @@ function triangleTypes(panel,heading){
   const badges=[...root.querySelectorAll('.type-result strong')]
   let current,alternate=null
   const cards=[...root.querySelectorAll('[data-type]')]
-  const lastPulse=[-Infinity,-Infinity]
   function highlight(group,index){
     const badge=badges[group]
     if(badge.dataset.selected===String(index))return
-    const initial=badge.dataset.selected===undefined
     badge.dataset.selected=index
     badge.textContent=(group?'By angles · ':'By sides · ')+examples[index][0]
     $(group?'#angle-explain':'#side-explain').textContent=examples[index][4]
     for(let i=group*3;i<group*3+3;i++)cards[i].setAttribute('aria-pressed',i===index)
-    // Avoid repeated flashes when the pointer moves around a classification boundary.
-    const now=performance.now()
-    if(initial||now-lastPulse[group]<650||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-    lastPulse[group]=now
-    for(const el of [badge,cards[index]]){
-      el.animate([{backgroundColor:'#c92036',boxShadow:'0 0 15px #ff405b99'},{}],{duration:550,easing:'ease-out'})
-    }
   }
   // Distribute rounding tenths so the vertex labels always add to 180 degrees.
   function displayAngles(angles){

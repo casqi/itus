@@ -100,3 +100,12 @@
  .type-solver input{padding:6px}
  .types .type-key{padding:8px 0}
 }
+@media (prefers-reduced-motion:no-preference){
+  .types .type-result strong,
+  .types .type-samples button[aria-pressed=true]{
+    animation:triangle-highlight 1.8s ease-in-out infinite;
+  }
+  @keyframes triangle-highlight{
+    50%{background-color:#af1935;box-shadow:inset 0 0 0 2px #ff8292,0 0 14px #ff405b77}
+  }
+}
