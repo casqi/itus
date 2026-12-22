@@ -35,8 +35,6 @@ function triangleTypes(panel,heading){
   panel.innerHTML=heading+`<div class="uc pyth types">
     <div class="uc-box uc-split">
       <figure class="uc-screen">
-        <h3 class="type-key"></h3>
-        <div class="type-result" aria-live="polite"><strong></strong><strong></strong></div>
         <svg id="type-graph" viewBox="0 0 480 370" role="img"></svg>
         <div class="angle-total">A + B + C = 180°<strong></strong></div>
         <small class="drag-hint">Drag any corner · Orange marks the longest side and largest angle</small>
@@ -67,14 +65,10 @@ function triangleTypes(panel,heading){
   const mode=$('select'),message=$('[role=status]')
   const fields=()=>[...root.querySelectorAll('input')]
   const stats=[...root.querySelectorAll('.type-stats strong')]
-  const badges=[...root.querySelectorAll('.type-result strong')]
   let current,alternate=null
   const cards=[...root.querySelectorAll('[data-type]')]
   function highlight(group,index){
-    const badge=badges[group]
-    if(badge.dataset.selected===String(index))return
-    badge.dataset.selected=index
-    badge.textContent=(group?'By angles · ':'By sides · ')+examples[index][0]
+    if(cards[index].getAttribute('aria-pressed')==='true')return
     $(group?'#angle-explain':'#side-explain').textContent=examples[index][4]
     for(let i=group*3;i<group*3+3;i++)cards[i].setAttribute('aria-pressed',i===index)
   }
@@ -111,7 +105,7 @@ function triangleTypes(panel,heading){
     const same=sides.filter(s=>equal(s,max)).length
     const bySide=same===3?0:equal(a,b)||equal(b,c)||equal(a,c)?1:2
     const byAngle=equal(largest,90)?4:largest>90?5:3
-    $('.type-key').textContent=examples[byAngle][0]+' '+examples[bySide][0].toLowerCase()+' triangle'
+    $('#type-graph').ariaLabel=examples[byAngle][0]+' '+examples[bySide][0].toLowerCase()+' triangle'
     const rounded=displayAngles(angles)
     draw(a,b,C,false,{A:rounded[0],B:rounded[1],C:rounded[2]})
     $('.angle-total strong').textContent=rounded.join('° + ')+'° = 180°'
