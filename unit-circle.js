@@ -88,6 +88,7 @@ function unitCircle(panel,heading){
       </div>
       <div class="orbit-field">
         <svg id="circle" role="img" aria-label="Unit circle"></svg>
+        <div class="orbit-flash" aria-hidden="true"></div>
         <div class="orbit-point" aria-hidden="true" hidden></div>
         <div class="orbit-read"><b id="reading"></b><span id="position"></span><span id="where"></span></div>
         <div class="orbit-zoom">${tool('pan','Pan')}<button aria-label="Zoom in" data-zoom="1.2">+</button><button aria-label="Zoom out" data-zoom="0.8333333333">−</button><button id="orbit-fit">Fit</button></div>
@@ -240,17 +241,36 @@ function unitCircle(panel,heading){
       ctx.resume().catch(()=>{if(audio===ctx){soundOff();sync()}})
     }catch{soundButton.disabled=true;soundButton.title='Audio unavailable'}
   }
+  const flash=$('.orbit-flash')
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+  let pulse
+  function flashPoint(){
+    if(reducedMotion.matches)return
+    // Merge closely spaced crossings during fast playback into a single glow.
+    if(pulse?.playState==='running'){
+      pulse.currentTime=Math.min(pulse.currentTime,100)
+      return
+    }
+    pulse=flash.animate([
+      {opacity:1,transform:'scale(0.9)'},
+      {opacity:1,transform:'scale(1)',offset:.35},
+      {opacity:0,transform:'scale(1.35)'}
+    ],{duration:420,easing:'ease-out'})
+  }
   // Detect crossings between frames, including clockwise motion and the 360° seam.
-  function chime(from,to,continuous){
-    if(!audio||from===to||document.hidden)return
+  function signalAngle(from,to,continuous){
+    if(document.hidden)return
     const sign=to>from?1:-1
     const distance=Math.abs(to-from)
     const hit=presets.slice(0,-1).find(v=>{
       const gap=mod(sign*(v-from))
       return mod(to)===v||(continuous&&gap>0&&gap<=distance+1e-8)
     })
+    if(hit===undefined)return
+    flashPoint()
+    if(!audio||from===to)return
     const now=audio.currentTime,wall=performance.now()
-    if(hit===undefined||wall-lastTone<65)return
+    if(wall-lastTone<65)return
     lastTone=wall
     const tone=audio.createOscillator(),volume=audio.createGain()
     tone.frequency.value=hit%90===0?880:659.25
@@ -470,6 +490,9 @@ function unitCircle(panel,heading){
     }
     svg+=dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
     graph.innerHTML=svg+markLabels+targets
+    flash.style.left=X(x)+'px'
+    flash.style.top=Y(y)+'px'
+    flash.classList.toggle('at-special',!!exact)
     const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
     const reading=exact?fixed(a)+'° = '+pi(a)+' rad':label
     $('#reading').textContent='θ = '+reading
@@ -501,7 +524,7 @@ function unitCircle(panel,heading){
   }
   function update(next,keepTurn=false,continuous=false){
     if(!Number.isFinite(next))return
-    chime(a,next,continuous)
+    signalAngle(a,next,continuous)
     a=next
     if(!keepTurn)turn=360*Math.floor(a/360)
     $('.uc-practice [role=status]').textContent=''
@@ -604,6 +627,7 @@ function unitCircle(panel,heading){
   }
   panes.forEach(p=>movable(p,p.querySelector('header')))
   function reset(){
+    pulse?.cancel()
     stop();soundOff();showMenu(false);state.clear();put('exact',true);focus=null;a=30;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
     $('#marks').checked=true;$('#coords').checked=true
     speed.value=1;speed.oninput()

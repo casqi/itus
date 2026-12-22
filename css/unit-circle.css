@@ -547,3 +547,6 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-point b,.orbit-read #position b{display:inline-flex;align-items:center;vertical-align:middle;color:var(--cos);font-size:inherit}
 .orbit-point b+b,.orbit-read #position b+b{color:var(--sin)}
 @media(max-width:560px),(max-height:480px){.orbit-point{font-size:13px;padding:3px 6px}}
+
+.orbit-flash{position:absolute;pointer-events:none;width:32px;height:32px;box-sizing:border-box;margin:-16px 0 0 -16px;border:5px solid #ff344b;border-radius:50%;box-shadow:0 0 12px #ff344bcc,inset 0 0 6px #ff344b;opacity:0}
+@media(prefers-reduced-motion:reduce){.orbit-flash.at-special{opacity:1}}
