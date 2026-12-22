@@ -55,3 +55,11 @@
 .pyth-notes section{padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--sheet)}
 .pyth-notes p{margin-bottom:0}
 @media(max-width:850px){.pyth-notes{grid-template-columns:1fr}}
+
+.pyth #squares{align-self:center;margin:4px 0 10px}
+.pyth .rules-heading{margin-top:32px}
+.pyth #rule-triangle{max-height:58dvh;touch-action:auto;cursor:auto}
+.pyth #rules-lab p{margin:0;line-height:1.45}
+.pyth #rule-formula{white-space:pre-line;background:#788bff1a;border-radius:12px;padding:14px;line-height:1.7;font-weight:800}
+.pyth #rules-lab .uc-info{gap:12px}
+.pyth #rules-lab .uc-info button{font-size:15px;padding:9px 12px}
