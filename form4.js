@@ -9,7 +9,10 @@ function mathMenu(panel,labs,unit,lesson) {
     ['Integration',258,[11]]
   ]
   const root='#grade-12/math'
-  const header=(url,back,title)=>`<a class="back-grades" href="${url}">← ${back}</a><h1 tabindex="-1">${title}</h1>`
+  const header=(url,back,title)=>{
+    setLabBack(url,back)
+    return `<h1 tabindex="-1">${title}</h1>`
+  }
   const chapterArt=['trigonometry','complex-plane','dice-probability','normal-distribution','limits','tangent','integral']
   const activityArt=['angle-difference','sine-sum','double-angle','half-angle','sine','cosine',
     'unit-circle','trig-graphs','angle-sum','waveforms','tangent','area']
@@ -29,7 +32,7 @@ function mathMenu(panel,labs,unit,lesson) {
   const code=n=>n<=items.length?`Lesson ${unit}.${n}`:`Tool ${n-items.length}`
   if(lesson && lesson<=all.length){
     const index=all[lesson-1]
-    return {index,heading:header(base,'Back to lessons',labs[index][0])+
+    return {index,heading:header(base,'lessons',labs[index][0])+
       `<p class="math-context">${name} · ${code(lesson)}</p>`}
   }
   const cards=(list,offset)=>list.map((index,i)=>{
@@ -127,8 +130,8 @@ function openLab(subject,unit,lesson) {
   const labs=math ? [...trigonometry({line,label,dot,orange,blue}),...experiments.math] : experiments[subject]
   const selection=math && mathMenu(panel,labs,unit,lesson)
   if(math && !selection) return true
-  const header=math ? selection.heading : `<a href="#grade-12" class="back-grades">← Grade 12</a>
-    <h1 tabindex="-1">${subject[0].toUpperCase()+subject.slice(1)} Lab</h1>
+  if(!math) setLabBack('#grade-12','Grade 12')
+  const header=math ? selection.heading : `<h1 tabindex="-1">${subject[0].toUpperCase()+subject.slice(1)} Lab</h1>
     <div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>`
   panel.innerHTML=header+`
     <div class="lab-bench"><figure><svg viewBox="0 0 400 250" aria-hidden="true"></svg><figcaption aria-live="polite"></figcaption></figure>
