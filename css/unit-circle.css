@@ -133,27 +133,34 @@
 #demo [data-side]{pointer-events:none}
 #demo [data-point]:active{cursor:grabbing}
 #special-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,1000px);margin:8px auto;text-align:center;font-variant-numeric:tabular-nums}
-#special-values button{display:grid;align-content:center;gap:3px;background:#18143b;border:2px solid #788bff55;color:white;font-size:15px;padding:10px 4px}
+#special-values button{display:grid;align-content:center;gap:10px;background:#18143b;border:2px solid #788bff55;color:white;font-size:16px;padding:12px 5px}
 #special-values button[aria-pressed=true]{background:#302569;border-color:#ff9148}
 #special-values strong{font-size:18px}
+#special-values .ratio-line{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}
+#special-values .ratio-fraction{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.28}
+#special-values .ratio-fraction>span{padding:2px 4px}
+#special-values .ratio-fraction>span+span{border-top:1.5px solid currentColor}
 #special-values .answer{color:#4be1bb}
+#special-values .working{font-size:14px}
 #triangle #tilt-value{width:64px;text-align:right}
 @media(max-width:780px){
- #special-values{grid-template-columns:1fr;gap:5px}
- #special-values button{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);font-size:13px;gap:3px;padding:6px 2px;align-items:center}
- #special-values strong{font-size:15px}
- #special-values .working{grid-column:2;grid-row:2}
+ #special-values{grid-template-columns:1fr;gap:8px;max-width:500px}
+ #special-values button{gap:5px;padding:6px 3px}
  .special-reference button{min-width:0}
 }
-
-/* Keep one pulse on the SVG so redrawing its sides never restarts it. */
+ /* One shared pulse stays in sync during dragging and playback. */
 @property --ratio-pulse{
   syntax:"<number>";
   inherits:true;
   initial-value:1;
 }
 @media(prefers-reduced-motion:no-preference){
-  #demo.ratio-active{animation:ratio-pulse 1.8s ease-in-out infinite}
+  .special-triangles.ratio-active{animation:ratio-pulse 1.8s ease-in-out infinite}
+  #special-values button[aria-pressed=true]{
+    background:color-mix(in srgb,#48267a calc(var(--ratio-pulse,1) * 100%),#09061b);
+    box-shadow:0 0 calc(16px * var(--ratio-pulse,1)) rgb(255 145 72 / var(--ratio-pulse,1));
+    border-color:rgb(255 145 72 / var(--ratio-pulse,1));
+  }
   #demo [data-lit=true] > path{
     stroke-opacity:var(--ratio-pulse,1);
     stroke-width:calc(4px + 7px * var(--ratio-pulse,1));

@@ -177,13 +177,15 @@ function specialTriangles(panel){
   const unit=218
   let ref,active,x0,y0,x,y,theta,length,pointer
   const fromBase=a=>ref==='A'?a:90-a
+  const fraction=(top,bottom)=>`<span class="ratio-fraction"><span>${top}</span><span>${bottom}</span></span>`
   const cards=formulas.map(([fn,key],i)=>{
     const button=document.createElement('button')
     button.dataset.ratio=fn
     const [,n,d]=key
     const color=(side,word)=>`<b style="color:${colors[side]}">${word}</b>`
-    button.innerHTML=`<strong>${key[0]}${color(n,n)}${color(d,d)} · ${fn} θ</strong>
-      <span>${color(n,names[n])} / ${color(d,names[d])}</span><span class="working"></span><span class="answer"></span>`
+    button.innerHTML=`<span class="ratio-line"><strong>${key[0]}${color(n,n)}${color(d,d)}</strong>
+      ${fn}(θ) = ${fraction(color(n,names[n]),color(d,names[d]))}</span>
+      <span class="ratio-line working"></span>`
     button.onclick=()=>{active=i;draw()}
     $('#special-values').append(button)
     return button
@@ -212,14 +214,13 @@ function specialTriangles(panel){
     })
     function side(key,start,end,caption){
       const lit=active!==null&&formulas[active][1].slice(1).includes(key)
-      return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.43}">
+      return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.65}">
         ${line(...start,...end,colors[key],lit?9:4)}${caption}</g>`
     }
-    const leg=(key,cx,cy)=>text(cx,cy,names[key],colors[key],20)+
-      text(cx,cy+24,`${key==='O'?'sin':'cos'} θ × ${value(length)} ≈ ${value(lengths[key])}`,colors[key],16)
+    const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} = ${value(lengths[key])}`,colors[key],19)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
-    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
-    graph.classList.toggle('ratio-active',active!==null)
+    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
+    section.classList.toggle('ratio-active',active!==null)
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
       (right?activeArc:'')+
       side(base,[x0,y0],[x,y0],leg(base,(x0+x)/2,y0+35))+
@@ -231,8 +232,14 @@ function specialTriangles(panel){
       const [fn,key]=formulas[i],n=lengths[key[1]],d=lengths[key[2]]
       const answer=theta===90&&i===2?'Undefined':value(n/d)
       btn.setAttribute('aria-pressed',active===i)
-      btn.querySelector('.working').textContent=`${value(n)} / ${value(d)} ${answer==='Undefined'?'→':'≈'} ${answer}`
-      btn.querySelector('.answer').textContent=`${fn} ${degrees(theta)}° ${exact[theta]?'= '+exact[theta][i]:'≈ '+answer}`
+      const result=exact[theta]?.[i]
+      const parts=result?.split('/')
+      const simplified=parts?.length===2?fraction(...parts):result
+      const substitution=fraction(value(n),value(d))
+      const working=answer==='Undefined'?`${substitution} → Undefined`:
+        `${simplified?'= '+simplified+' ':''}≈ ${substitution} ≈ ${answer}`
+      btn.querySelector('.working').innerHTML=`${fn}(${degrees(theta)}°) <span class="answer">${working}</span>`
+      btn.setAttribute('aria-label',`${key}, ${fn} of ${degrees(theta)} degrees, ${names[key[1]]} divided by ${names[key[2]]}, ${answer}`)
     })
   }
   // Keep the hypotenuse length when changing angles. Fit long triangles into the view.
