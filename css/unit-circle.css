@@ -4,8 +4,6 @@
 .uc button:hover,.uc a:hover,.uc .uc-highlight{outline:2px solid #ff6600;outline-offset:1px}
 .uc button.primary,.uc button[aria-pressed=true]{background:#ff6600;color:#060311}
 .uc-actions,.uc-row,.uc-box>header,.uc-options,.uc-key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.uc-actions{margin:12px 0 18px}
-.uc-actions span{color:var(--accent);font-weight:800;margin-right:auto}
 .uc-box{background:var(--sheet);border:1px solid var(--border);border-radius:18px;overflow:hidden}
 .uc-box>header{justify-content:space-between;padding:20px 25px;border-bottom:1px solid var(--border)}
 .uc small{font-weight:900;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
@@ -45,16 +43,63 @@
 .uc-practice,.uc #tip{padding:18px;margin:18px 0}
 .uc #tip{border-left:4px solid #ff6600;background:var(--sheet)}
 .uc #tip p{margin-top:0}
-.uc:fullscreen,.uc.uc-wide{background:var(--ink,#fff);padding:24px;overflow:auto}
 .uc.uc-wide{position:fixed;inset:0;z-index:9999}
-.uc:is(:fullscreen,.uc-wide) .uc-actions{position:sticky;top:0;background:var(--ink,#fff);padding:8px;z-index:2}
 @media(max-width:850px){
  .uc-split{grid-template-columns:minmax(0,1fr)}
- .uc-actions span{width:100%}
  .uc :is(button,a){font-size:14px;padding:9px}
  .uc-box>header{padding:15px}
  .uc-screen{padding:6px}
  .uc #values div{font-size:12px}
- .uc:fullscreen,.uc.uc-wide{padding:10px}
  .uc #tip:not([hidden]){position:sticky;top:100px;z-index:1}
+}
+.sim-root{background:var(--ink,#fff);color:var(--white,#18143b)}
+.sim-root [hidden]{display:none!important}
+.sim-bar,.sim-rate{display:flex;align-items:center;gap:8px}
+.sim-bar{flex-wrap:wrap;position:sticky;top:100px;background:inherit;z-index:3;padding:8px 0}
+.sim-root .sim-bar button{padding:9px 14px;border:1px solid #788bff80;border-radius:12px;font-weight:800;cursor:pointer}
+.sim-root .sim-bar button:hover{border-color:#ff6600}
+.sim-root .sim-bar :is(.sim-play,#expand){background:#ff6600;color:#060311}
+.sim-bar .sim-play{min-width:80px}
+.sim-rate output{min-width:54px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums}
+.sim-rate button:disabled{opacity:.45}
+.sim-bar #expand{margin-left:auto}
+.sim-root.sim-wide{position:fixed;inset:0;z-index:9999}
+.sim-root:is(:fullscreen,.sim-wide){overflow:auto;padding:0 14px 14px}
+.sim-root:is(:fullscreen,.sim-wide) .sim-bar{top:0}
+.sim-root.uc #free{padding-top:4px;scroll-margin-top:165px}
+.sim-root.uc .uc-info{gap:10px;padding:18px}
+.sim-root.uc .uc-screen{padding:6px}
+.sim-root.uc #circle{height:clamp(285px,42vh,480px)}
+.sim-root.uc #waves{height:clamp(118px,16vh,200px)}
+.sim-root.uc .uc-screen #demo{max-height:55vh}
+.sim-root .lab-bench{grid-template-columns:minmax(0,2fr) minmax(275px,1fr);align-items:center}
+.sim-root .lab-bench svg{max-height:65vh}
+.sim-root .lab-note{margin:10px 0}
+.sim-root .sim-help{margin-top:14px}
+#experiment:has(.sim-root){padding-top:6px}
+#experiment:has(.sim-root) h1{margin:6px 0;font-size:clamp(22px,2.3vw,30px)}
+#experiment:has(.sim-root) .math-context{margin:0}
+@media(min-width:851px){
+ .sim-root.uc .uc-split{grid-template-columns:minmax(0,1fr) minmax(325px,32%)}
+ .sim-root:is(:fullscreen,.sim-wide) :is(.lab-bench,#free>.uc-split){min-height:calc(100dvh - 86px)}
+ .sim-root:is(:fullscreen,.sim-wide) #circle{height:60dvh;max-height:none}
+ .sim-root:is(:fullscreen,.sim-wide) #waves{height:21dvh;max-height:none}
+ .sim-root:is(:fullscreen,.sim-wide) .lab-bench svg{height:calc(100dvh - 220px);max-height:none}
+}
+@media(max-width:850px){
+ .sim-root .lab-bench{grid-template-columns:1fr}
+ .sim-bar{gap:5px}
+ .sim-root .sim-bar button{padding:8px 10px;font-size:14px}
+ .sim-bar .sim-play{min-width:60px}
+ .sim-rate{gap:3px}
+ .sim-rate output{min-width:45px}
+ .sim-root.uc #circle{height:min(70vw,44vh)}
+ .sim-root.uc #waves{height:min(34vw,18vh)}
+ .sim-root:is(:fullscreen,.sim-wide){padding:0 8px 8px}
+}
+@media(max-width:570px){
+ .sim-bar #expand{margin-left:0}
+ .sim-bar{justify-content:space-between}
+ .sim-bar :is(#expand,#explain){flex:1 1 42%}
+ .sim-root.uc #free{scroll-margin-top:200px}
 }
