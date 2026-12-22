@@ -22,23 +22,26 @@ function unitCircle(panel,heading){
   const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
   const text=(x,y,s,c='white',size=15)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${size}" font-weight="700">${s}</text>`
   const arc=(x,y,r,a)=>`<path d="M${x+r} ${y} A${r} ${r} 0 ${a>180?1:0} 0 ${x+r*Math.cos(rad(Math.min(a,359.99)))} ${y-r*Math.sin(rad(Math.min(a,359.99)))}" fill="none" stroke="${mint}" stroke-width="3"/>`
-  panel.innerHTML=heading+`<div class="uc sim-root">
+  panel.innerHTML=heading+`<div class="uc">
+    <div class="uc-actions"><span>Beginner</span><button id="explain">Watch explanation</button><button id="tour">Take the tour · 6 steps</button><button id="expand">Full screen</button></div>
     <section class="uc-box" id="guide">
-      <header><div><small>Learn in 7 steps</small><h2>How does a circle give us sine and cosine?</h2></div><button id="skip">Explore freely ↓</button><button id="tour">Take the tour</button></header>
+      <header><div><small>Learn in 7 steps</small><h2>How does a circle give us sine and cosine?</h2></div><button id="skip">Explore freely ↓</button></header>
       <div class="uc-split"><div class="uc-screen"><svg id="demo" viewBox="0 0 500 315" aria-label="Rotating unit radius"></svg>
         <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Lesson angle" type="range" min="0" max="90"><output id="tilt-value"></output></div></div>
         <div class="uc-info"><div id="segments"></div><small id="step"></small><div aria-live="polite"><h3 id="title"></h3><p id="story"></p></div>
         <div class="uc-row"><button id="prev">Back</button><button class="primary" id="next">Next →</button></div></div>
       </div>
     </section>
-    <section id="free" tabindex="-1">      <div id="tip" hidden><p></p><button id="advance"></button><button id="dismiss">Close</button></div>
+    <section id="free" tabindex="-1"><h2>Explore freely</h2><p>Drag the point or move along the waves to change the angle.</p>
+      <div id="tip" hidden><p></p><button id="advance"></button><button id="dismiss">Close</button></div>
       <div class="uc-box uc-split">
         <div class="uc-screen"><svg id="circle" viewBox="0 0 420 370" aria-label="Unit circle"></svg>
           <div class="uc-key"><span>cos θ</span><span>sin θ</span><span>Radius 1</span></div>
           <svg id="waves" viewBox="0 0 420 148" aria-label="Sine and cosine graphs"></svg></div>
         <div class="uc-info">
           <label>Angle θ <output id="reading"></output><input id="angle" type="range" min="0" max="360" value="30"></label>
-          <button id="units">Use radians</button>
+          <div class="uc-row"><button id="units">Use radians</button><button id="play" class="primary">Play</button><button id="reset">Reset</button></div>
+          <label>Animation speed <output id="speed-value">1×</output><input id="speed" type="range" min=".25" max="3" step=".25" value="1"></label>
           <h3>Special angles</h3><div id="presets"></div>
           <div class="uc-options"><label><input type="checkbox" id="marks" checked> Angles</label><label><input type="checkbox" id="coords" checked> Coordinates</label><label><input type="checkbox" id="six"> All six</label></div>
           <div id="values"></div><p id="summary"></p>
@@ -50,8 +53,7 @@ function unitCircle(panel,heading){
     </section></div>`
   const $=s=>panel.querySelector(s)
   const on=(id,f)=>$('#'+id).onclick=f
-  const tilt=$('#tilt'),angle=$('#angle')
-  const ui=playback($('.uc'),$('#guide'))
+  const tilt=$('#tilt'),angle=$('#angle'),speed=$('#speed')
   let step=0,radians=false,frame=0,direction=1
   function stop(){
     cancelAnimationFrame(frame)
@@ -66,7 +68,7 @@ function unitCircle(panel,heading){
     let last=performance.now(),v=+input.value
     function tick(now){
       if(!input.isConnected||panel.hidden)return
-      v+=Math.min(100,now-last)*.045*ui.speed*(input===tilt?direction:1)
+      v+=Math.min(100,now-last)*.045*(input===tilt?direction:+speed.value)
       last=now
       if(input===tilt&&step<3){
         if(v>=90||v<0){direction*=-1;v=Math.max(0,Math.min(90,v))}
@@ -146,21 +148,21 @@ function unitCircle(panel,heading){
     $('#presets').innerHTML=presets.map(a=>`<button data-angle="${a}">${radians?pi(a):a+'°'}</button>`).join('')
     draw()
   }
-  function explore(){stop();ui.reveal(false);$('#free').focus({preventScroll:true});$('#free').scrollIntoView()}
+  function explore(){stop();$('#free').focus({preventScroll:true});$('#free').scrollIntoView()}
   tilt.oninput=()=>set(tilt,tilt.value)
   angle.oninput=()=>set(angle,angle.value)
-
+  speed.oninput=()=>$('#speed-value').textContent=speed.value+'×'
   for(const id of ['marks','coords','six'])$('#'+id).onchange=draw
   on('presets',e=>{if(e.target.dataset.angle)set(angle,e.target.dataset.angle)})
   on('units',()=>{radians=!radians;units()})
   on('animate',()=>animate(tilt,$('#animate')))
-  on('play',()=>{ui.reveal(false);animate(angle,$('#play'))})
+  on('play',()=>animate(angle,$('#play')))
   on('skip',explore)
   on('next',()=>step===6?explore():show(step+1))
   on('prev',()=>show(step-1))
-  ui.onReveal=()=>{stop();tip(-1);$('.uc').scrollTop=0}
+  on('explain',()=>{show(0);$('#guide').scrollIntoView();animate(tilt,$('#animate'))})
   on('reset',()=>{
-    stop();show(0);radians=false;angle.value=30;ui.normal()
+    stop();radians=false;angle.value=30;speed.value=1;speed.oninput()
     $('#coords').checked=$('#marks').checked=true;$('#six').checked=false;units()
   })
   on('check',()=>{stop();$('[role=status]').textContent=+angle.value===150?'Correct! The coordinates are (−√3/2, 1/2).':'Try again. Look above the horizontal axis and left of the centre.'})
@@ -178,6 +180,16 @@ function unitCircle(panel,heading){
     explore()
   }
   on('tour',()=>tip(0));on('advance',()=>tip(current+1));on('dismiss',()=>tip(-1))
+  on('expand',async()=>{
+    const root=$('.uc')
+    if(document.fullscreenElement){await document.exitFullscreen();return}
+    if(!root.classList.contains('uc-wide')&&root.requestFullscreen){
+      try{await root.requestFullscreen();return}catch{}
+    }
+    root.classList.toggle('uc-wide')
+    $('#expand').textContent=root.classList.contains('uc-wide')?'Exit full screen':'Full screen'
+  })
+  $('.uc').onfullscreenchange=()=>$('#expand').textContent=document.fullscreenElement?'Exit full screen':'Full screen'
   function completion(done){
     $('#done').setAttribute('aria-pressed',done)
     $('#done').textContent=done?'✓ Completed':'Mark complete'
@@ -190,4 +202,5 @@ function unitCircle(panel,heading){
     try{localStorage.setItem(key,String(done))}catch{}
   })
   show(0);units()
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)animate(tilt,$('#animate'))
 }

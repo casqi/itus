@@ -138,16 +138,13 @@ function openLab(subject,unit,lesson) {
   const header=math ? selection.heading : `<h1 tabindex="-1">${subject[0].toUpperCase()+subject.slice(1)} Lab</h1>
     <div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>`
   panel.innerHTML=header+`
-    <section class="sim-root"><div class="lab-bench"><figure><svg viewBox="0 0 400 250" aria-hidden="true"></svg><figcaption aria-live="polite"></figcaption></figure>
-    <div class="lab-controls"><div class="lab-fields"></div><div class="sim-help"><h2>Try it yourself</h2><p></p><p class="lab-note"></p>
-    <button class="lab-check">Check result</button>
-    <div role="status"></div></div></div></div></section>`
+    <div class="lab-bench"><figure><svg viewBox="0 0 400 250" aria-hidden="true"></svg><figcaption aria-live="polite"></figcaption></figure>
+    <div class="lab-controls"><h2>Try it yourself</h2><p></p><div class="lab-fields"></div>
+    <button class="lab-check">Check result</button> <button class="lab-reset">Reset</button>
+    <div role="status"></div></div></div><p class="lab-note"></p>`
   const get=s=>panel.querySelector(s)
   const buttons=[...panel.querySelectorAll('.lab-switch button')]
-  const ui=playback(get('.sim-root'),get('.sim-help'))
-  let stop
   function start(index){
-    stop?.()
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
     const [,task,controls,model,setup]=labs[index]
     get('p').textContent=task
@@ -168,11 +165,10 @@ function openLab(subject,unit,lesson) {
       get('.lab-note').textContent=explanation
       const status=get('[role=status]')
       status.textContent=''
-      get('.lab-check').onclick=()=>{stop();status.textContent=pass?'Correct! Try another experiment.':'Try again. Compare your reading with the target.'}
+      get('.lab-check').onclick=()=>status.textContent=pass?'Correct! Try another experiment.':'Try again. Compare your reading with the target.'
     }
-    stop=sweepControls(get('.sim-root'),ui,fields,update)
-    fields.oninput=()=>{stop();update()}
-    ui.reset.onclick=()=>{ui.normal();start(index)}
+    fields.oninput=update
+    get('.lab-reset').onclick=()=>start(index)
     update()
   }
   buttons.forEach((b,i)=>b.onclick=()=>start(i))
