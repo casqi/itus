@@ -36,12 +36,13 @@ function triangleTypes(panel,heading){
     <div class="uc-box uc-split">
       <figure class="uc-screen">
         <h3 class="type-key"></h3>
+        <div class="type-result" aria-live="polite"><strong></strong><strong></strong></div>
         <svg id="type-graph" viewBox="0 0 480 370" role="img"></svg>
+        <div class="angle-total">A + B + C = 180°<strong></strong></div>
         <small class="drag-hint">Drag any corner · Orange marks the longest side and largest angle</small>
-        <div class="type-stats"><div>Longest side<strong></strong></div><div>Largest angle<strong></strong></div><div>Area<strong></strong></div></div>
+        <div class="type-stats"><div>Longest side<strong></strong></div><div>Largest angle<strong></strong></div><div>Area<strong></strong></div><div>Perimeter<strong></strong></div></div>
       </figure>
       <div class="uc-info">
-        <div class="type-result" aria-live="polite"><strong></strong><strong></strong></div>
         <h3>By sides</h3><div class="type-samples">${examples.map(example).slice(0,3).join('')}</div>
         <p id="side-explain"></p>
         <h3>By angles</h3><div class="type-samples">${examples.map(example).slice(3).join('')}</div>
@@ -68,6 +69,33 @@ function triangleTypes(panel,heading){
   const stats=[...root.querySelectorAll('.type-stats strong')]
   const badges=[...root.querySelectorAll('.type-result strong')]
   let current,alternate=null
+  const cards=[...root.querySelectorAll('[data-type]')]
+  const lastPulse=[-Infinity,-Infinity]
+  function highlight(group,index){
+    const badge=badges[group]
+    if(badge.dataset.selected===String(index))return
+    const initial=badge.dataset.selected===undefined
+    badge.dataset.selected=index
+    badge.textContent=(group?'By angles · ':'By sides · ')+examples[index][0]
+    $(group?'#angle-explain':'#side-explain').textContent=examples[index][4]
+    for(let i=group*3;i<group*3+3;i++)cards[i].setAttribute('aria-pressed',i===index)
+    // Avoid repeated flashes when the pointer moves around a classification boundary.
+    const now=performance.now()
+    if(initial||now-lastPulse[group]<650||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    lastPulse[group]=now
+    for(const el of [badge,cards[index]]){
+      el.animate([{backgroundColor:'#c92036',boxShadow:'0 0 15px #ff405b99'},{}],{duration:550,easing:'ease-out'})
+    }
+  }
+  // Distribute rounding tenths so the vertex labels always add to 180 degrees.
+  function displayAngles(angles){
+    const raw=angles.map(n=>n*10)
+    const ticks=raw.map(Math.floor)
+    const remaining=1800-ticks.reduce((a,b)=>a+b,0)
+    const order=[0,1,2].sort((i,j)=>(raw[j]-ticks[j])-(raw[i]-ticks[i]))
+    for(const i of order.slice(0,remaining))ticks[i]++
+    return ticks.map(n=>n/10)
+  }
   const draw=triangleEditor($('#type-graph'),[],v=>{
     if(Math.min(v.A,v.B,v.C)<1)return false
     display(v.a,v.b,v.C)
@@ -93,16 +121,16 @@ function triangleTypes(panel,heading){
     const bySide=same===3?0:equal(a,b)||equal(b,c)||equal(a,c)?1:2
     const byAngle=equal(largest,90)?4:largest>90?5:3
     $('.type-key').textContent=examples[byAngle][0]+' '+examples[bySide][0].toLowerCase()+' triangle'
-    draw(a,b,C)
-    ;[bySide,byAngle].forEach((index,j)=>{
-      badges[j].textContent=examples[index][0]
-      $(j?'#angle-explain':'#side-explain').textContent=examples[index][4]
-    })
-    root.querySelectorAll('[data-type]').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===bySide||i===byAngle))
+    const rounded=displayAngles(angles)
+    draw(a,b,C,false,{A:rounded[0],B:rounded[1],C:rounded[2]})
+    $('.angle-total strong').textContent=rounded.join('° + ')+'° = 180°'
+    highlight(0,bySide)
+    highlight(1,byAngle)
     const tied=keys=>[...keys].filter((key,i)=>equal(sides[i],max)).join('=')
     stats[0].textContent=tied('abc')+'='+fmt(max)
-    stats[1].textContent=tied('ABC')+'='+Number(largest.toFixed(1))+'°'
+    stats[1].textContent=tied('ABC')+'='+Math.max(...rounded)+'°'
     stats[2].textContent=fmt(a*b*sin(C)/2)+' units²'
+    stats[3].textContent=fmt(a+b+c)+' units'
     if(!keepInputs){
       fill()
       message.textContent=''

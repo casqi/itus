@@ -16,7 +16,7 @@ function triangleToolkit(){
         return [[x,y],[u,v],[u+dx,v+dy],[x+dx,y+dy]]
       })
     }
-    let points,scale,drag,signature
+    let points,scale,drag,signature,angleLabels
     for(const input of controls)input.step='any'
     const position=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse())
     function snapVertex(candidate,i){
@@ -131,7 +131,7 @@ function triangleToolkit(){
         const arc=Math.abs(angle-90)<.0001?`l${dx} ${dy} l${ex} ${ey} l${-dx} ${-dy}`:
           `m${dx} ${dy} A${radius} ${radius} 0 0 0 ${x+ex} ${y+ey}`
         html+=`<path d="M${x} ${y}L${q[0]} ${q[1]}" stroke="${ink[i]}" stroke-width="4"/><path d="M${x} ${y}${arc}" stroke="${angleColor}" fill="none" stroke-width="1.7"/>`
-        tag(x,y,(start+end)/2+Math.PI,`${names[i]}=${+angle.toFixed(1)}°`,angleColor,46)
+        tag(x,y,(start+end)/2+Math.PI,`${names[i]}=${angleLabels?.[names[i]] ?? +angle.toFixed(1)}°`,angleColor,46)
         handles+=`<g data-corner="${i}"><circle cx="${x}" cy="${y}" r="9" fill="${classify?angleColor:'#ff6600'}" stroke="white" stroke-width="3"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/></g>`
       })
       points.forEach(([x,y],i)=>{
@@ -141,7 +141,8 @@ function triangleToolkit(){
       canvas.innerHTML=html+`<g pointer-events="none">${tags}</g>`+handles
       canvas.setAttribute('aria-label',Array.from(canvas.querySelectorAll('.measure')).map(el=>el.textContent).join(', '))
     }
-    return (a,b,theta,squares=false)=>{
+    return (a,b,theta,squares=false,labels)=>{
+      angleLabels=labels
       const key=[a,b,theta].join('/')
       if(!drag){
         if(key!==signature){
