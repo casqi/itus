@@ -497,7 +497,7 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
  .orbit-controls [data-tool=reset]{grid-row:2;grid-column:5}
  .orbit-controls .rate-entry{grid-row:3}
  .orbit-tools{gap:3px}
- .orbit-tools button[data-tool]{width:clamp(26px,calc((100vw - 110px)/9),34px);height:34px;padding:0}
+ .orbit-tools button[data-tool]{width:clamp(24px,calc((100vw - 110px)/10),34px);height:34px;padding:0}
  .orbit-tools button[data-tool] svg{width:17px;height:17px}
  .orbit-values button{font-size:clamp(10px,3vw,12px)}
 }
@@ -520,5 +520,17 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-menu input{width:17px;height:17px;accent-color:currentColor;color:inherit}
 .orbit-stage .orbit-menu button{font-size:13px;height:30px;padding:4px 8px;background:var(--stage)}
 .orbit-tools [aria-expanded=true]{outline:2px solid var(--tan)}
-.orbit-tools [data-tool=six]::after{content:'▾';font-size:11px;display:none}
-@media(max-width:1130px){.orbit-tools [data-tool=six]::after{display:inline}.orbit-tools [data-tool=six]{gap:0}}
+.orbit-tools [aria-expanded]::after{content:'▾';font-size:11px;display:none}
+@media(max-width:1130px){.orbit-tools [aria-expanded]::after{display:inline}.orbit-tools [aria-expanded]{gap:0}}
+
+.orbit-controls #units{font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--rule);border-radius:8px;height:34px;padding:0 4px}
+@media(max-width:1260px){.orbit-tools [data-tool] span{display:none}.orbit-tools [aria-expanded]::after{display:inline}}
+@media(max-width:480px){.orbit-tools [aria-expanded]::after{font-size:8px}.orbit-controls #units{padding:0}}
+
+@media(max-width:560px){
+ .orbit-field aside[data-pane=wave]{width:min(300px,90%);padding:0 6px 4px;bottom:48px}
+ .orbit-field aside[data-pane=wave] header{font-size:13px;padding:3px}
+ .orbit-field #waves{max-height:clamp(75px,12vh,104px)}
+}
+@media(max-width:345px){.orbit-tools{gap:2px;padding-left:3px}.orbit-tools button[data-tool]{width:23px}}
+@media(min-width:561px) and (max-width:1000px){.orbit-field aside[data-pane=wave]{width:32%}}

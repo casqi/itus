@@ -56,6 +56,7 @@ function unitCircle(panel,heading){
   const formulas=['x','y','sin / cos','1 / cos','cos / sin','1 / sin']
   const icons={
     arc:'M4 20V4a16 16 0 0 1 16 16H4M4 14a6 6 0 0 1 6 6',
+    shadows:'M4 3v17h17M4 9h3m3 0h2m4 4v2m0 3v2M14 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 20 14 10',
     light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
     sound:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
     tri:'M3 20h18V4ZM16 20v-5h5',
@@ -69,7 +70,7 @@ function unitCircle(panel,heading){
     pan:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3'
   }
   const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
-  const tools={arc:'Radians',light:'Light',sound:'Sound',tri:'Triangle',squares:'Squares',six:'Trig',wave:'Waves',angles:'Angles',guide:'Guide'}
+  const tools={arc:'Radians',light:'Light',shadows:'Shadows',sound:'Sound',tri:'Triangle',squares:'Squares',six:'Trig',wave:'Waves',angles:'Angles',guide:'Guide'}
   const tool=(k,name)=>`<button type="button" data-tool="${k}" title="${name}" aria-label="${name}">${icon(k)}<span>${name}</span></button>`
   panel.innerHTML=heading+`<div class="uc orbit">
     <section id="free" class="uc-box"><div class="orbit-stage">
@@ -89,22 +90,22 @@ function unitCircle(panel,heading){
           <label><input type="checkbox" id="marks"> Angle marks</label>
           <label><input type="checkbox" id="coords" checked> Coordinates</label></aside>
         <aside data-pane="guide" hidden><header>Explore the circle</header>
-          <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn.</p>
+          <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose deg or rad beside the slider and enter a value such as 45 or π/4.</p>
           <p><b>Radians</b> · Wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
-          <p><b>Shadows</b> · Turn on Light for both shadows. Select cos or sin in Trig for just one. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
+          <p><b>Shadows</b> · Turn on Light for both shadows. Choose X or Y in Shadows for a single projection. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
           <p><b>Triangle</b> · The legs have lengths |cos θ| and |sin θ|. The radius is always 1. Turn on Squares to compare their areas.</p>
           <p><b>Trig</b> · The tangent through P is perpendicular to OP. It meets the axes at X = (sec θ, 0) and Y = (0, csc θ). PX has length |tan θ| and PY has length |cot θ|. Values below use signs.</p>
           <p>1 + tan² θ = sec² θ<br><span class="orbit-math" id="tan-proof"></span><br>1 + cot² θ = csc² θ<br><span class="orbit-math" id="cot-proof"></span></p>
           <p>Tap any function to show or hide it. Drag the toolbar buttons and panel headings to move them.</p>
         </aside>
-        <aside data-pane="wave" hidden><header>Trace the shadows</header><svg id="waves" viewBox="0 0 420 148"></svg></aside>
+        <aside data-pane="wave" hidden><header>Trig waves</header><svg id="waves" viewBox="0 0 420 148"></svg></aside>
       </div>
       <div class="orbit-values">${functions.map((k,i)=>`<button data-fn="${k}" style="--tone:var(--${k})"><span>${k} θ</span><strong></strong><small>${formulas[i]}</small></button>`).join('')}</div>
       <div class="orbit-controls">
         <button id="play" class="primary">Play</button>${tool('reverse','Reverse')}
-        <label class="angle-entry">θ <input id="degrees" type="number" step="any" aria-label="Angle in degrees">°</label>
+        <label class="angle-entry">θ <input id="degrees" type="text" aria-label="Angle in degrees" autocomplete="off" spellcheck="false"></label>
         <input id="angle" type="range" aria-label="Angle within turn" min="0" max="360" step="0.1">
-        <button id="units">rad</button>
+        <select id="units" aria-label="Angle units"><option value="deg">deg</option><option value="rad">rad</option></select>
         <label class="rate-entry">Speed <input id="speed" type="range" min=".25" max="3" step=".25" value="1"><output id="speed-value">1×</output></label>
         ${tool('reset','Reset')}
       </div>
@@ -130,26 +131,55 @@ function unitCircle(panel,heading){
   let w,h,cx,cy,r,focus=null
   const has=k=>state.has(k)
   const put=(k,on)=>on?state.add(k):state.delete(k)
-  const menu=$('#trig-menu'),trigger=$('[data-tool="six"]')
+  const menu=$('#trig-menu')
+  const waveKeys=['wave-sin','wave-cos','wave-tan']
+  const groups={six:functions,shadows:['cos','sin'],wave:waveKeys}
   const fullNames=['Cosine','Sine','Tangent','Secant','Cotangent','Cosecant']
-  const picks=functions.map((k,i)=>{
-    const label=document.createElement('label')
-    label.style.color='var(--'+k+')'
-    label.innerHTML='<input type="checkbox" value="'+k+'"><span>'+(i+1)+'. '+fullNames[i]+'</span><b>'+k+' θ</b>'
-    menu.querySelector('.function-list').append(label)
-    const box=label.querySelector('input')
-    box.onchange=()=>selectFunction(k,box.checked)
-    return box
-  })
+  let trigger,group,picks=[]
+  for(const b of actions.filter(b=>groups[b.dataset.tool])){
+    b.setAttribute('aria-controls',menu.id)
+    b.setAttribute('aria-expanded','false')
+  }
+  function openGroup(b){
+    const close=trigger===b&&!menu.hidden
+    showMenu(false)
+    if(close)return
+    trigger=b
+    group=b.dataset.tool
+    const title=group==='six'?'Functions':tools[group]
+    menu.querySelector('b').textContent=title
+    menu.setAttribute('aria-label',title)
+    const list=menu.querySelector('.function-list')
+    list.replaceChildren()
+    picks=groups[group].map((key,i)=>{
+      const k=key.replace('wave-','')
+      const name=group==='shadows'?(i?'Y shadow':'X shadow'):fullNames[functions.indexOf(k)]
+      const label=document.createElement('label')
+      label.style.color='var(--'+k+')'
+      label.innerHTML='<input type="checkbox"><span>'+(i+1)+'. '+name+'</span><b>'+k+' θ</b>'
+      list.append(label)
+      const box=label.querySelector('input')
+      box.value=key
+      box.checked=has(key)
+      box.onchange=()=>changeGroup([key],box.checked)
+      return box
+    })
+    showMenu(true)
+  }
+  function changeGroup(keys,on){
+    keys.forEach(k=>put(k,on))
+    if(group!=='wave')focus=on&&keys.length===1?keys[0]:null
+    sync()
+    if(group==='wave'&&on)raisePane('wave')
+  }
   function selectFunction(k,visible){
     put(k,visible)
     focus=visible?k:null
     sync()
   }
-  trigger.setAttribute('aria-controls',menu.id)
   function showMenu(open){
     menu.hidden=!open
-    trigger.setAttribute('aria-expanded',open)
+    trigger?.setAttribute('aria-expanded',open)
     if(!open)return
     const box=trigger.getBoundingClientRect(),area=stage.getBoundingClientRect()
     const top=box.bottom-area.top+5
@@ -157,9 +187,7 @@ function unitCircle(panel,heading){
   }
   showMenu(false)
   for(const b of all('[data-pick]'))b.onclick=()=>{
-    functions.forEach(k=>put(k,b.dataset.pick==='all'))
-    focus=null
-    sync()
+    changeGroup(groups[group],b.dataset.pick==='all')
   }
   stage.addEventListener('pointerdown',e=>{
     if(!menu.hidden&&!menu.contains(e.target)&&!trigger.contains(e.target))showMenu(false)
@@ -208,27 +236,51 @@ function unitCircle(panel,heading){
     tone.start(now);tone.stop(now+.25)
   }
   function sync(){
-    picks.forEach((box,i)=>box.checked=has(functions[i]))
-    const count=functions.filter(has).length
-    trigger.querySelector('span').textContent='Trig · '+count+' ▾'
-    trigger.title='Trig functions · '+count+' selected'
+    put('wave',waveKeys.some(has))
+    picks.forEach(box=>box.checked=has(box.value))
+    for(const [key,items] of Object.entries(groups)){
+      const b=$('[data-tool="'+key+'"]'),count=items.filter(has).length
+      b.querySelector('span').textContent=tools[key]+' · '+count+' ▾'
+      b.title=tools[key]+' · '+count+' selected'
+    }
     soundButton.title=has('sound')?'Mute special angle chimes':'Play special angle chimes'
 
     for(const button of actions){
       const k=button.dataset.tool
-      if(k!=='reset')button.setAttribute('aria-pressed',k==='six'?count>0:k==='light'?(has('sin')||has('cos')):k==='reverse'?direction<0:has(k))
+      if(k!=='reset')button.setAttribute('aria-pressed',groups[k]?groups[k].some(has):k==='light'?(has('sin')||has('cos')):k==='reverse'?direction<0:has(k))
     }
     for(const b of trig)b.setAttribute('aria-pressed',has(b.dataset.fn))
     for(const pane of all('[data-pane]'))pane.hidden=!has(pane.dataset.pane)
     $('.orbit-proof').hidden=!has('squares')
     $('.orbit-rad').hidden=!has('arc')
-    $('#units').textContent=radians?'deg':'rad'
-    $('#units').title=radians?'Use degrees':'Use radians'
+    $('#units').value=radians?'rad':'deg'
+    degrees.setAttribute('aria-label',radians?'Angle in radians, for example pi/4':'Angle in degrees')
+    degrees.title=radians?'Radians, e.g. pi/4 or 1.57':'Degrees, e.g. 45'
     $('#presets').innerHTML=presets.map(t=>`<button data-angle="${t}">${radians?pi(t):t+'°'}</button>`).join('')
+    if(has('wave'))plotWaves()
     graph.style.cursor=has('pan')?'move':'crosshair'
     draw()
   }
-  const paths=[Math.sin,Math.cos].map((fn,i)=>`<polyline fill="none" stroke="var(--${i?'cos':'sin'})" stroke-width="3" points="${Array.from({length:361},(_,t)=>(30+t)+','+(66-47*fn(rad(t)))).join(' ')}"/>`).join('')
+  const curves=waveKeys.map(key=>{
+    const k=key.slice(5)
+    let path='',pen=false
+    for(let i=0;i<=1440;i++){
+      const t=i/4,y=66-29*Math[k](rad(t))
+      if(y<7||y>125){pen=false;continue}
+      path+=(pen?'L':'M')+(30+t)+' '+y.toFixed(2)
+      pen=true
+    }
+    return {key,k,path,index:functions.indexOf(k)}
+  })
+  function plotWaves(){
+    const shown=curves.filter(c=>has(c.key))
+    $('#waves').innerHTML='<path d="M30 66H390M30 7V125" stroke="var(--muted)"/>'+
+      (has('wave-tan')?'<path d="M120 7V125M300 7V125" stroke="var(--tan)" stroke-dasharray="4 5" opacity=".7"/>':'')+
+      [0,90,180,270,360].map(v=>'<text x="'+(30+v)+'" y="139" text-anchor="middle" fill="var(--fg)" font-size="13">'+(radians?pi(v):v+'°')+'</text>').join('')+
+      shown.map(({k,path})=>'<path data-curve="'+k+'" stroke="var(--'+k+')" fill="none" stroke-width="3" d="'+path+'"/>').join('')+
+      '<path id="wave-cursor" stroke="var(--muted)"/><g id="wave-points"></g>'
+    $('[data-pane="wave"] header').innerHTML='Waves '+shown.map(({k})=>'<span style="color:var(--'+k+')">'+k+'</span>').join(' · ')
+  }
   function draw(){
     w=graph.clientWidth;h=graph.clientHeight
     if(!w||!h)return
@@ -243,8 +295,10 @@ function unitCircle(panel,heading){
     const ext=functions.slice(2).some(has)
     const reach=Math.max(has('squares')?2.2:1.28,ext?Math.min(3,Math.max(1.55,...vals.slice(2).map((n,i)=>has(functions[i+2])&&Number.isFinite(n)?Math.abs(n)+.25:0))):0)
     const compact=w<560
-    cx=w/2+dx;cy=h/2+dy+(compact?8:0)
-    r=Math.max(1,Math.min(w-30,h-(compact?78:30))/(2*reach))*zoom
+    const wavePanel=$('[data-pane="wave"]')
+    const reserve=has('wave')&&compact&&!wavePanel.classList.contains('orbit-loose')?Math.min(h*.47,wavePanel.offsetHeight+62):0
+    cx=w/2+dx;cy=(h-reserve)/2+dy+(compact?8:0)
+    r=Math.max(1,Math.min(w-30,h-reserve-(compact?78:30))/(2*reach))*zoom
     const X=v=>cx+v*r,Y=v=>cy-v*r
     const ink=k=>'var(--'+k+')'
     const line=(x1,y1,x2,y2,k,width=2,dash='')=>`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="${ink(k)}" stroke-width="${width}" ${focus===k?'data-highlight="true"':''} stroke-dasharray="${dash}" stroke-linecap="round"/>`
@@ -255,11 +309,14 @@ function unitCircle(panel,heading){
     let svg=line(-w/r-10,0,w/r+10,0,'axis',1.4)+line(0,-h/r-10,0,h/r+10,'axis',1.4)
     svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="var(--ring)" stroke-width="2.4" fill="var(--cos)" fill-opacity=".045"/>`
     const marks=$('#marks').checked
+    let targets=''
     for(const m of presets.slice(0,-1)){
       const c=Math.cos(rad(m)),s=Math.sin(rad(m))
       if(!marks&&m%90)continue
       const f=1+(marks?20:16)/r
-      svg+=dot(c,s,'ring',3)+text(c*f,s*f,marks?(radians?pi(m):m+'°'):['1','1','−1','−1'][m/90],'muted',compact?10:12)
+      const selected=marks&&Math.abs(t-m)<1e-7
+      if(marks)targets+='<line data-mark="'+m+'" x1="'+X(c)+'" y1="'+Y(s)+'" x2="'+X(c*f)+'" y2="'+Y(s*f)+'" stroke="transparent" stroke-width="'+Math.min(28,r*.25)+'" stroke-linecap="round" style="cursor:pointer"/>'
+      svg+=dot(c,s,selected?'tan':'ring',marks?4:3)+text(c*f,s*f,marks?(radians?pi(m):m+'°'):['1','1','−1','−1'][m/90],selected?'tan':'muted',compact?10:12)
     }
     if(has('tri')||has('squares')){
       svg+=polygon([[0,0],[x,0],[x,y]],'cos')+line(0,0,x,0,'cos',4)+line(x,0,x,y,'sin',4)
@@ -338,7 +395,7 @@ function unitCircle(panel,heading){
       $('.orbit-rad span').textContent='s = rθ = '+fixed(rad(a))+(Math.abs(rad(a)-1)<1e-8?' unit':' units')
     }
     svg+=dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
-    graph.innerHTML=svg
+    graph.innerHTML=svg+targets
     const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
     $('#reading').textContent='θ = '+label
     $('#position').textContent=$('#coords').checked?'P ('+fixed(x)+', '+fixed(y)+')':''
@@ -349,12 +406,16 @@ function unitCircle(panel,heading){
     const note=$('.orbit-note')
     note.hidden=!bad.length
     note.textContent=bad.join(' and ')+' undefined · tangent parallel to the '+(x?'y':'x')+'-axis'
-    if(document.activeElement!==degrees)degrees.value=+a.toFixed(3)
+    if(document.activeElement!==degrees)degrees.value=radians?pi(a):+a.toFixed(3)
+    angle.setAttribute('aria-valuetext',label)
     angle.value=a-turn
     if(has('wave')){
-      $('#waves').innerHTML=paths+`<path d="M30 66H390M${30+t} 9V121" stroke="var(--muted)"/>`+
-        [0,90,180,270,360].map(v=>`<text x="${30+v}" y="139" text-anchor="middle" fill="var(--fg)" font-size="13">${radians?pi(v):v+'°'}</text>`).join('')+
-        [y,x].map((v,i)=>`<circle cx="${30+t}" cy="${66-47*v}" r="5" fill="var(--${i?'cos':'sin'})"/>`).join('')
+      const at=30+(a-turn===360?360:t)
+      $('#wave-cursor').setAttribute('d','M'+at+' 7V125')
+      $('#wave-points').innerHTML=curves.map(({key,k,index})=>{
+        const py=66-29*vals[index]
+        return has(key)&&py>=7&&py<=125?'<circle cx="'+at+'" cy="'+py+'" r="5" fill="var(--'+k+')"/>':''
+      }).join('')
     }
   }
   function update(next,keepTurn=false,continuous=false){
@@ -393,9 +454,27 @@ function unitCircle(panel,heading){
   speed.oninput=()=>$('#speed-value').textContent=speed.value+'×'
   angle.oninput=()=>{stop();update(turn+Number(angle.value),true,true)}
   degrees.onfocus=stop
-  degrees.onchange=()=>{stop();update(degrees.valueAsNumber)}
-  degrees.onkeydown=e=>{if(e.key==='Enter')degrees.blur()}
-  $('#units').onclick=()=>{radians=!radians;sync()}
+  degrees.oninput=()=>degrees.setCustomValidity('')
+  function readAngle(){
+    const str=degrees.value.toLowerCase().replace(/\s/g,'').replace('−','-').replace('pi','π').replace(',','.')
+    const parts=str.match(/^([+-]?)(\d+(?:\.\d*)?|\.\d+)?(π)?(?:\/(\d+(?:\.\d*)?))?$/)
+    if(!parts||(!parts[2]&&!parts[3])||(!radians&&parts[3])||Number(parts[4])===0)return false
+    const value=(parts[1]==='-'?-1:1)*Number(parts[2]||1)*(parts[3]?180:radians?180/Math.PI:1)/Number(parts[4]||1)
+    if(!Number.isFinite(value))return false
+    return value
+  }
+  degrees.onchange=()=>{
+    const value=readAngle()
+    if(value!==false){stop();update(value)}
+  }
+  degrees.onkeydown=e=>{
+    if(e.key==='Enter'){
+      if(readAngle()!==false)degrees.blur()
+      else{degrees.setCustomValidity(degrees.title);degrees.reportValidity()}
+    }
+  }
+  degrees.onblur=()=>{degrees.setCustomValidity('');draw()}
+  $('#units').onchange=e=>{radians=e.target.value==='rad';sync()}
   $('#presets').onclick=e=>{
     if(e.target.dataset.angle){stop();update(turn+Number(e.target.dataset.angle),true)}
   }
@@ -425,6 +504,7 @@ function unitCircle(panel,heading){
       el.classList.add('orbit-loose')
       const b=el.offsetParent.getBoundingClientRect()
       position(el,start[2]+x-b.left,start[3]+y-b.top)
+      if(el.dataset.pane==='wave')draw()
     }
     handle.onlostpointercapture=()=>{start=null}
     handle.addEventListener('click',e=>{
@@ -434,7 +514,7 @@ function unitCircle(panel,heading){
   panes.forEach(p=>movable(p,p.querySelector('header')))
   function reset(){
     stop();soundOff();showMenu(false);state.clear();focus=null;a=30;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
-    $('#marks').checked=false;$('#coords').checked=true
+    $('#marks').checked=true;$('#coords').checked=true
     speed.value=1;speed.oninput()
     for(const el of moved){el.classList.remove('orbit-loose');el.style.left=el.style.top=''}
     moved.clear()
@@ -447,7 +527,7 @@ function unitCircle(panel,heading){
     b.onclick=()=>{
       if(k==='reset')return reset()
       if(k==='reverse')direction*=-1
-      else if(k==='six')return showMenu(menu.hidden)
+      else if(groups[k])return openGroup(b)
       else if(k==='sound'){
         if(audio)soundOff()
         else enableSound()
@@ -460,12 +540,13 @@ function unitCircle(panel,heading){
         if(k==='arc'){radians=has(k);if(bend!==null)stop()}
       }
       sync()
-      if(has(k)&&['guide','wave','angles'].includes(k)){
-        const pane=$('[data-pane="'+k+'"]')
-        panes.forEach(p=>p.style.zIndex=p===pane?5:4)
-        if(moved.has(pane))position(pane,pane.offsetLeft,pane.offsetTop)
-      }
+      if(has(k)&&['guide','angles'].includes(k))raisePane(k)
     }
+  }
+  function raisePane(k){
+    const pane=$('[data-pane="'+k+'"]')
+    panes.forEach(p=>p.style.zIndex=p===pane?5:4)
+    if(moved.has(pane))position(pane,pane.offsetLeft,pane.offsetTop)
   }
   trig.forEach(b=>b.onclick=()=>selectFunction(b.dataset.fn,!has(b.dataset.fn)))
   function magnify(factor){zoom=Math.max(.2,Math.min(15,zoom*factor));draw()}
@@ -474,6 +555,10 @@ function unitCircle(panel,heading){
   let pointer=null
   function move(e){
     if(!pointer||pointer.id!==e.pointerId)return
+    if(pointer.mark){
+      if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<6)return
+      pointer.mark=false
+    }
     if(pointer.pan){
       dx=pointer.dx+e.clientX-pointer.x;dy=pointer.dy+e.clientY-pointer.y;draw()
     }else{
@@ -488,7 +573,10 @@ function unitCircle(panel,heading){
     stop()
     graph.setPointerCapture(e.pointerId)
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy,pan:has('pan')||e.shiftKey}
-    move(e)
+    if(!pointer.pan&&e.target.hasAttribute('data-mark')){
+      pointer.mark=true
+      update(turn+Number(e.target.dataset.mark),true)
+    }else move(e)
   }
   graph.onpointermove=move
   graph.onlostpointercapture=()=>pointer=null
