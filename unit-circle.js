@@ -55,8 +55,8 @@ function unitCircle(panel,heading){
   const functions=['cos','sin','tan','sec','cot','csc']
   const formulas=['x','y','sin / cos','1 / cos','cos / sin','1 / sin']
   const icons={
-    arc:'M4 20V4a16 16 0 0 1 16 16H4M4 14a6 6 0 0 1 6 6',
     shadows:'M4 3v17h17M4 9h3m3 0h2m4 4v2m0 3v2M14 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 20 14 10',
+    exact:'M2 9h3l3 9L13 4h9M14 12h7m-7 5h7',
     light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
     sound:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
     tri:'M3 20h18V4ZM16 20v-5h5',
@@ -70,7 +70,7 @@ function unitCircle(panel,heading){
     pan:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3'
   }
   const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
-  const tools={arc:'Radians',light:'Light',shadows:'Shadows',sound:'Sound',tri:'Triangle',squares:'Squares',six:'Trig',wave:'Waves',angles:'Angles',guide:'Guide'}
+  const tools={angles:'Angles',exact:'Exact',light:'Light',shadows:'Shadows',sound:'Sound',tri:'Triangle',squares:'Squares',six:'Trig',wave:'Waves',guide:'Guide'}
   const tool=(k,name)=>`<button type="button" data-tool="${k}" title="${name}" aria-label="${name}">${icon(k)}<span>${name}</span></button>`
   panel.innerHTML=heading+`<div class="uc orbit">
     <section id="free" class="uc-box"><div class="orbit-stage">
@@ -78,6 +78,13 @@ function unitCircle(panel,heading){
       <div class="orbit-menu" id="trig-menu" role="group" aria-label="Visible functions" hidden>
         <div><b>Functions</b><button data-pick="all">All</button><button data-pick="none">None</button></div>
         <div class="function-list"></div>
+        <div id="angle-options" hidden>
+          <div class="unit-options"><button data-unit="deg">By degree</button><button data-unit="rad">By radian</button></div>
+          <div id="presets"></div>
+          <label><input type="checkbox" id="marks"> Angle marks</label>
+          <label><input type="checkbox" id="coords" checked> Coordinates</label>
+          <label><input type="checkbox" id="arc-length"> Show radian arc</label>
+        </div>
       </div>
       <div class="orbit-field">
         <svg id="circle" role="img" aria-label="Unit circle"></svg>
@@ -86,12 +93,10 @@ function unitCircle(panel,heading){
         <div class="orbit-proof" hidden><b>sin² θ + cos² θ = 1</b><span></span><div><i></i></div></div>
         <div class="orbit-rad" hidden><button id="bend">Wrap 1 radian</button><span></span></div>
         <div class="orbit-note" role="status" hidden></div>
-        <aside data-pane="angles" hidden><header>Special angles</header><div id="presets"></div>
-          <label><input type="checkbox" id="marks"> Angle marks</label>
-          <label><input type="checkbox" id="coords" checked> Coordinates</label></aside>
         <aside data-pane="guide" hidden><header>Explore the circle</header>
-          <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose deg or rad beside the slider and enter a value such as 45 or π/4.</p>
-          <p><b>Radians</b> · Wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
+          <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose degrees or radians in Angles and enter a value such as 45 or π/4.</p>
+          <p><b>Exact values</b> · Tap a special angle for fractions and square roots. Use the √ icon to switch to decimals.</p>
+          <p><b>Radians</b> · Select Show radian arc in Angles to wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
           <p><b>Shadows</b> · Turn on Light for both shadows. Choose X or Y in Shadows for a single projection. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
           <p><b>Triangle</b> · The legs have lengths |cos θ| and |sin θ|. The radius is always 1. Turn on Squares to compare their areas.</p>
           <p><b>Trig</b> · The tangent through P is perpendicular to OP. It meets the axes at X = (sec θ, 0) and Y = (0, csc θ). PX has length |tan θ| and PY has length |cot θ|. Values below use signs.</p>
@@ -105,7 +110,7 @@ function unitCircle(panel,heading){
         <button id="play" class="primary">Play</button>${tool('reverse','Reverse')}
         <label class="angle-entry">θ <input id="degrees" type="text" aria-label="Angle in degrees" autocomplete="off" spellcheck="false"></label>
         <input id="angle" type="range" aria-label="Angle within turn" min="0" max="360" step="0.1">
-        <select id="units" aria-label="Angle units"><option value="deg">deg</option><option value="rad">rad</option></select>
+        <span id="units"></span>
         <label class="rate-entry">Speed <input id="speed" type="range" min=".25" max="3" step=".25" value="1"><output id="speed-value">1×</output></label>
         ${tool('reset','Reset')}
       </div>
@@ -124,6 +129,21 @@ function unitCircle(panel,heading){
     const gcd=(x,y)=>y?gcd(y,x%y):x,d=gcd(Math.abs(a),180)
     return (a<0?'−':'')+(Math.abs(a)===d?'':Math.abs(a)/d)+'π'+(d===180?'':'/'+180/d)
   }
+  // Magnitudes in the first quadrant, ordered like the six function cards.
+  const exactValues={
+    0:['1','0','0','1',null,null],
+    30:['√3/2','1/2','√3/3','2√3/3','√3','2'],
+    45:['√2/2','√2/2','1','√2','1','√2'],
+    60:['1/2','√3/2','√3','2','√3/3','2√3/3'],
+    90:['0','1',null,null,'0','1']
+  }
+  function displayValue(value,exact){
+    if(!exact)return fixed(value)
+    const sign=value<0?'−':''
+    const [top,bottom]=exact.split('/')
+    if(!bottom)return sign+top
+    return sign+'<span class="orbit-fraction"><span>'+top+'</span><span class="bar">/</span><span>'+bottom+'</span></span>'
+  }
   const state=new Set()
   const angle=$('#angle'),degrees=$('#degrees'),speed=$('#speed')
   const trig=all('[data-fn]'),actions=all('[data-tool]')
@@ -136,7 +156,7 @@ function unitCircle(panel,heading){
   const groups={six:functions,shadows:['cos','sin'],wave:waveKeys}
   const fullNames=['Cosine','Sine','Tangent','Secant','Cotangent','Cosecant']
   let trigger,group,picks=[]
-  for(const b of actions.filter(b=>groups[b.dataset.tool])){
+  for(const b of actions.filter(b=>groups[b.dataset.tool]||b.dataset.tool==='angles')){
     b.setAttribute('aria-controls',menu.id)
     b.setAttribute('aria-expanded','false')
   }
@@ -151,7 +171,11 @@ function unitCircle(panel,heading){
     menu.setAttribute('aria-label',title)
     const list=menu.querySelector('.function-list')
     list.replaceChildren()
-    picks=groups[group].map((key,i)=>{
+    const choosing=group==='angles'
+    $('#angle-options').hidden=!choosing
+    list.hidden=choosing
+    all('[data-pick]').forEach(el=>el.hidden=choosing)
+    picks=(groups[group]||[]).map((key,i)=>{
       const k=key.replace('wave-','')
       const name=group==='shadows'?(i?'Y shadow':'X shadow'):fullNames[functions.indexOf(k)]
       const label=document.createElement('label')
@@ -253,7 +277,17 @@ function unitCircle(panel,heading){
     for(const pane of all('[data-pane]'))pane.hidden=!has(pane.dataset.pane)
     $('.orbit-proof').hidden=!has('squares')
     $('.orbit-rad').hidden=!has('arc')
-    $('#units').value=radians?'rad':'deg'
+    $('#units').textContent=radians?'rad':'°'
+    $('#arc-length').checked=has('arc')
+    const unit=radians?'rad':'deg'
+    for(const b of all('[data-unit]'))b.setAttribute('aria-pressed',b.dataset.unit===unit)
+    const angleTool=$('[data-tool="angles"]')
+    angleTool.querySelector('span').textContent='Angles · '+unit+' ▾'
+    angleTool.removeAttribute('aria-pressed')
+    const format=$('[data-tool="exact"]')
+    format.querySelector('span').textContent=has('exact')?'Exact':'Decimal'
+    format.title=has('exact')?'Show decimal values':'Show exact values at special angles'
+    format.setAttribute('aria-label',format.title)
     degrees.setAttribute('aria-label',radians?'Angle in radians, for example pi/4':'Angle in degrees')
     degrees.title=radians?'Radians, e.g. pi/4 or 1.57':'Degrees, e.g. 45'
     $('#presets').innerHTML=presets.map(t=>`<button data-angle="${t}">${radians?pi(t):t+'°'}</button>`).join('')
@@ -309,14 +343,15 @@ function unitCircle(panel,heading){
     let svg=line(-w/r-10,0,w/r+10,0,'axis',1.4)+line(0,-h/r-10,0,h/r+10,'axis',1.4)
     svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="var(--ring)" stroke-width="2.4" fill="var(--cos)" fill-opacity=".045"/>`
     const marks=$('#marks').checked
-    let targets=''
+    let targets='',markLabels=''
     for(const m of presets.slice(0,-1)){
       const c=Math.cos(rad(m)),s=Math.sin(rad(m))
       if(!marks&&m%90)continue
       const f=1+(marks?20:16)/r
       const selected=marks&&Math.abs(t-m)<1e-7
       if(marks)targets+='<line data-mark="'+m+'" x1="'+X(c)+'" y1="'+Y(s)+'" x2="'+X(c*f)+'" y2="'+Y(s*f)+'" stroke="transparent" stroke-width="'+Math.min(28,r*.25)+'" stroke-linecap="round" style="cursor:pointer"/>'
-      svg+=dot(c,s,selected?'tan':'ring',marks?4:3)+text(c*f,s*f,marks?(radians?pi(m):m+'°'):['1','1','−1','−1'][m/90],selected?'tan':'muted',compact?10:12)
+      svg+=dot(c,s,selected?'tan':'ring',marks?4:3)
+      markLabels+=text(c*f,s*f,marks?(radians?pi(m):m+'°'):['1','1','−1','−1'][m/90],selected?'tan':'muted',compact?10:12)
     }
     if(has('tri')||has('squares')){
       svg+=polygon([[0,0],[x,0],[x,y]],'cos')+line(0,0,x,0,'cos',4)+line(x,0,x,y,'sin',4)
@@ -395,13 +430,19 @@ function unitCircle(panel,heading){
       $('.orbit-rad span').textContent='s = rθ = '+fixed(rad(a))+(Math.abs(rad(a)-1)<1e-8?' unit':' units')
     }
     svg+=dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
-    graph.innerHTML=svg+targets
+    graph.innerHTML=svg+markLabels+targets
     const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
-    $('#reading').textContent='θ = '+label
+    const exact=exactValues[Math.min(t%180,180-t%180)]
+    const reading=exact?fixed(a)+'° = '+pi(a)+' rad':label
+    $('#reading').textContent='θ = '+reading
     $('#position').textContent=$('#coords').checked?'P ('+fixed(x)+', '+fixed(y)+')':''
     $('#where').textContent=(t%90?'Quadrant '+['I','II','III','IV'][Math.floor(t/90)]:t%180?'Vertical axis':'Horizontal axis')+' · '+fixed(a/360)+' turns'
-    graph.setAttribute('aria-label','Unit circle, '+label+', x '+fixed(x)+', y '+fixed(y))
-    trig.forEach((button,i)=>button.querySelector('strong').textContent=fixed(vals[i]))
+    graph.setAttribute('aria-label','Unit circle, '+reading+', x '+fixed(x)+', y '+fixed(y))
+    trig.forEach((button,i)=>{
+      const value=button.querySelector('strong')
+      const html=displayValue(vals[i],has('exact')&&exact?.[i])
+      if(value.innerHTML!==html)value.innerHTML=html
+    })
     const bad=functions.filter((k,i)=>has(k)&&!Number.isFinite(vals[i]))
     const note=$('.orbit-note')
     note.hidden=!bad.length
@@ -474,9 +515,19 @@ function unitCircle(panel,heading){
     }
   }
   degrees.onblur=()=>{degrees.setCustomValidity('');draw()}
-  $('#units').onchange=e=>{radians=e.target.value==='rad';sync()}
+  for(const b of all('[data-unit]'))b.onclick=()=>{
+    radians=b.dataset.unit==='rad'
+    sync()
+    showMenu(true)
+  }
+  $('#arc-length').onchange=e=>{
+    put('arc',e.target.checked)
+    if(bend!==null)stop()
+    sync()
+    showMenu(false)
+  }
   $('#presets').onclick=e=>{
-    if(e.target.dataset.angle){stop();update(turn+Number(e.target.dataset.angle),true)}
+    if(e.target.dataset.angle){stop();update(turn+Number(e.target.dataset.angle),true);showMenu(false)}
   }
   $('#coords').onchange=$('#marks').onchange=draw
   const panes=all('[data-pane]')
@@ -513,7 +564,7 @@ function unitCircle(panel,heading){
   }
   panes.forEach(p=>movable(p,p.querySelector('header')))
   function reset(){
-    stop();soundOff();showMenu(false);state.clear();focus=null;a=30;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
+    stop();soundOff();showMenu(false);state.clear();put('exact',true);focus=null;a=30;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
     $('#marks').checked=true;$('#coords').checked=true
     speed.value=1;speed.oninput()
     for(const el of moved){el.classList.remove('orbit-loose');el.style.left=el.style.top=''}
@@ -527,7 +578,7 @@ function unitCircle(panel,heading){
     b.onclick=()=>{
       if(k==='reset')return reset()
       if(k==='reverse')direction*=-1
-      else if(groups[k])return openGroup(b)
+      else if(groups[k]||k==='angles')return openGroup(b)
       else if(k==='sound'){
         if(audio)soundOff()
         else enableSound()
@@ -537,10 +588,9 @@ function unitCircle(panel,heading){
         focus=null
       }else{
         put(k,!has(k))
-        if(k==='arc'){radians=has(k);if(bend!==null)stop()}
       }
       sync()
-      if(has(k)&&['guide','angles'].includes(k))raisePane(k)
+      if(has(k)&&k==='guide')raisePane(k)
     }
   }
   function raisePane(k){

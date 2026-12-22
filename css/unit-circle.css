@@ -523,9 +523,17 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-tools [aria-expanded]::after{content:'▾';font-size:11px;display:none}
 @media(max-width:1130px){.orbit-tools [aria-expanded]::after{display:inline}.orbit-tools [aria-expanded]{gap:0}}
 
-.orbit-controls #units{font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--rule);border-radius:8px;height:34px;padding:0 4px}
-@media(max-width:1260px){.orbit-tools [data-tool] span{display:none}.orbit-tools [aria-expanded]::after{display:inline}}
-@media(max-width:480px){.orbit-tools [aria-expanded]::after{font-size:8px}.orbit-controls #units{padding:0}}
+.orbit-controls #units{font-size:14px;color:var(--tan)}
+.orbit-menu .unit-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.orbit-menu .unit-options button[aria-pressed=true]{background:#ff6600;color:#060311}
+.orbit-menu #presets button{font-size:13px;padding:2px}
+.orbit-menu [hidden]{display:none!important}
+.orbit-values strong{display:inline-flex;align-items:center;justify-content:center}
+.orbit-fraction{display:inline-grid;text-align:center;font-size:.92em;line-height:1.1}
+.orbit-fraction>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em .09em}
+.orbit-fraction>span:last-child{padding-top:.08em}
+.orbit-fraction .bar{position:absolute;clip-path:inset(100%)}
+@media(max-width:480px){.orbit-tools [aria-expanded]::after{font-size:8px}}
 
 @media(max-width:560px){
  .orbit-field aside[data-pane=wave]{width:min(300px,90%);padding:0 6px 4px;bottom:48px}
