@@ -122,7 +122,20 @@
 .special-triangles{margin-top:28px}
 .special-presets{display:flex;gap:8px;justify-content:center;padding:4px 42px}
 .special-presets button{min-width:48px}
-#special-values{text-align:center;color:#ffa66a;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}
 .uc #triangle .uc-row{margin:0 auto}
 .uc #triangle .sim-stage{justify-content:center}
-@media(max-width:500px){#special-values{font-size:14px}}
+.special-reference{display:flex;justify-content:center;gap:10px;margin:6px 0}
+.special-reference button{min-width:98px}
+.special-reference button[aria-pressed=true]{background:#4be1bb;color:#060311}
+#demo [data-angle-ref]{cursor:pointer}
+#demo [data-tip]{cursor:grab}
+#special-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,1000px);margin:6px auto;text-align:center;font-variant-numeric:tabular-nums}
+#special-values div{display:grid;gap:4px;background:#18143b;border-radius:12px;padding:10px 5px;color:#fff;font-size:15px}
+#special-values strong{color:#af95ff}
+#special-values div:nth-child(2) strong{color:#ff9148}
+#special-values div:nth-child(3) strong{color:#4be1bb}
+@media(max-width:780px){
+ #special-values{grid-template-columns:1fr;gap:4px}
+ #special-values div{grid-template-columns:1fr 1fr;font-size:13px;gap:2px;padding:6px 4px}
+ #special-values strong{grid-column:1/-1}
+}
