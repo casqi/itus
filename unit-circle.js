@@ -150,7 +150,7 @@ function specialTriangles(panel){
   section.className='uc special-triangles'
   section.innerHTML=`<div id="triangle">
     <h2>The Right Angle Triangles</h2>
-    <p>Drag a side or corner to resize. Drag the background to pan. Use Fit to see the entire triangle at any scale. Tap a side name or formula to highlight its sides. Change the scale to see why the ratios stay the same at a fixed angle.</p>
+    <p>Drag a side or corner to resize. Drag the background to pan. Drag icons to reposition them. Use Fit to see the entire triangle at any scale. Tap a side name or formula to highlight its sides. Change the scale to see why the ratios stay the same at a fixed angle.</p>
     <div class="uc-split"><div class="uc-screen">
       <aside class="special-info" id="triangle-guide" aria-label="Definitions and ratios">
         <div class="guide-tools" role="group" aria-label="Show or hide guide sections"></div>
@@ -247,12 +247,13 @@ function specialTriangles(panel){
   const stage=$('.uc-screen')
   // Leave a marker for each section so returning it preserves the original order.
   const floating=new Map()
+  const movedIcons=new Map()
   function place(node,left,top){
     node.style.left=Math.max(0,Math.min(left,stage.clientWidth-node.offsetWidth))+'px'
     node.style.top=Math.max(0,Math.min(top,stage.clientHeight-node.offsetHeight))+'px'
   }
   function confine(){
-    for(const node of floating.keys()){
+    for(const node of [...floating.keys(),...movedIcons.keys()]){
       if(node.offsetWidth)place(node,parseFloat(node.style.left),parseFloat(node.style.top))
     }
   }
@@ -354,7 +355,9 @@ function specialTriangles(panel){
       button.title=(show?'Hide ':'Show ')+name
     }
     button.onclick=()=>{
-      displaySection(target.hidden)
+      const reveal=guide.inert&&!floating.has(target)
+      if(reveal)showGuide(true)
+      displaySection(reveal||target.hidden)
       if(!target.hidden&&floating.has(target))confine()
       else if(!target.hidden){
         guide.scrollTop+=target.getBoundingClientRect().top-guideTools.getBoundingClientRect().bottom
@@ -827,4 +830,76 @@ function specialTriangles(panel){
   addSimulationScreen($('.uc-split'),$('.uc-screen'))
   reset()
   new ResizeObserver(measure).observe(graph)
+  const restore=document.createElement('button')
+  restore.type='button'
+  restore.className='restore-icons'
+  restore.textContent='Restore icons'
+  restore.hidden=true
+  stage.append(restore)
+  function returnIcon(icon){
+    const marker=movedIcons.get(icon)
+    if(!marker)return
+    marker.replaceWith(icon)
+    movedIcons.delete(icon)
+    icon.classList.remove('loose-icon')
+    icon.style.removeProperty('left')
+    icon.style.removeProperty('top')
+    restore.hidden=!movedIcons.size
+  }
+  restore.onclick=()=>{
+    for(const icon of movedIcons.keys())returnIcon(icon)
+  }
+  // Move the original element so its listeners, pressed state and live icon stay intact.
+  function detachIcon(icon){
+    if(!movedIcons.has(icon)){
+      const marker=document.createComment('Original icon position')
+      icon.before(marker)
+      movedIcons.set(icon,marker)
+      stage.append(icon)
+      icon.classList.add('loose-icon')
+      restore.hidden=false
+    }
+  }
+  const controls=stage.querySelectorAll('.angle-actions button,.guide-tools button,.sim-expand,#animate,.play-row label,#factor-up,#factor-down')
+  for(const icon of controls){
+    icon.classList.add('movable-icon')
+    if(icon.closest('.guide-tools'))icon.classList.add('guide-icon')
+    if(icon.closest('.pair-factor'))icon.classList.add('factor-icon')
+    let start=null,dragging=false
+    icon.onpointerdown=e=>{
+      if(e.button!==0||!e.isPrimary)return
+      const box=icon.getBoundingClientRect()
+      dragging=false
+      start={id:e.pointerId,x:e.clientX,y:e.clientY,dx:e.clientX-box.left,dy:e.clientY-box.top}
+      icon.setPointerCapture(e.pointerId)
+    }
+    icon.onpointermove=e=>{
+      if(!start||start.id!==e.pointerId)return
+      if(!dragging){
+        if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<7)return
+        dragging=true
+        detachIcon(icon)
+        icon.setPointerCapture(e.pointerId)
+      }
+      const area=stage.getBoundingClientRect()
+      place(icon,e.clientX-area.left-start.dx,e.clientY-area.top-start.dy)
+    }
+    icon.onpointerup=icon.onpointercancel=()=>{start=null}
+    icon.addEventListener('click',e=>{
+      if(dragging&&e.detail){
+        dragging=false
+        e.preventDefault()
+        e.stopImmediatePropagation()
+      }
+    },true)
+    icon.onkeydown=e=>{
+      if(!e.altKey||!e.key.startsWith('Arrow'))return
+      e.preventDefault()
+      const box=icon.getBoundingClientRect(),area=stage.getBoundingClientRect()
+      detachIcon(icon)
+      place(icon,box.left-area.left+12*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),
+        box.top-area.top+12*((e.key==='ArrowDown')-(e.key==='ArrowUp')))
+      icon.focus({preventScroll:true})
+    }
+  }
 }
