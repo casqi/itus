@@ -120,13 +120,8 @@
 @media(max-width:600px){.pyth figure .pyth-live{min-height:150px}}
 
 .special-triangles{margin-top:28px}
-.special-presets{display:flex;gap:8px;justify-content:center;padding:4px 42px}
-.special-presets button{min-width:48px}
 .uc #triangle .uc-row{margin:0 auto}
 .uc #triangle .sim-stage{justify-content:center}
-.special-reference{display:flex;justify-content:center;gap:10px;margin:6px 0}
-.special-reference button{min-width:98px}
-.special-reference button[aria-pressed=true]{background:#4be1bb;color:#060311}
 #demo [data-angle-ref]{cursor:pointer}
 #demo [data-point]{cursor:grab;touch-action:none}
 #demo [data-point="move"]{cursor:move}
@@ -146,7 +141,6 @@
 @media(max-width:780px){
  #special-values{grid-template-columns:1fr;gap:8px;max-width:500px}
  #special-values button{gap:5px;padding:6px 3px}
- .special-reference button{min-width:0}
 }
  /* One shared pulse stays in sync during dragging and playback. */
 @property --ratio-pulse{
@@ -171,12 +165,7 @@
   }
 }
 
-.special-reference #switch-angle{color:#060311;background:#ff9148}
-.special-reference #switch-angle span{font-size:1.25em;line-height:1}
-@media(max-width:560px){
- .special-reference{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px auto;width:min(100%,350px)}
- .special-reference button{font-size:14px;padding:9px 3px}
-}
+
 
 .special-proof{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;text-align:center;padding:8px;font-size:16px;font-weight:700}
 .special-proof strong{color:#ffa66a}
@@ -192,3 +181,33 @@
 #demo [data-point="base"]{cursor:ns-resize}
 #demo [data-point="height"]{cursor:ew-resize}
 #demo [data-point="hypotenuse"]{cursor:nwse-resize}
+
+.special-info{display:contents}
+.side-guide{order:-2;margin:0 auto 8px;width:min(100%,850px);padding:12px 50px 12px 16px;background:#18143b;border-radius:12px;font-size:16px;line-height:1.5}
+.side-guide ul{margin:6px 0 0;padding-left:20px}
+.side-guide b{margin-right:6px}
+.uc #angle-view{order:-1;display:flex;align-items:center;gap:6px;align-self:center;padding:6px 12px;font-size:15px}
+#angle-view svg{width:20px;height:20px;cursor:pointer}
+#demo [data-observer]{cursor:pointer}
+#demo [data-angle-ref]:focus-visible rect{stroke:white;stroke-width:3}
+.special-playback{width:100%}
+.uc #triangle .sim-view:is(:fullscreen,.sim-overlay){border-radius:0;grid-template-rows:minmax(0,1fr)}
+.uc #triangle .sim-view:is(:fullscreen,.sim-overlay) .sim-stage{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,36%);grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-areas:"viewer info" "diagram info" "controls info";height:100dvh;box-sizing:border-box;gap:4px 12px;padding:8px;
+}
+#triangle :is(:fullscreen,.sim-overlay) #angle-view{grid-area:viewer;justify-self:center}
+.uc #triangle :is(:fullscreen,.sim-overlay) #demo{grid-area:diagram;height:100%;max-height:none;min-height:0}
+#triangle :is(:fullscreen,.sim-overlay) .special-playback{grid-area:controls}
+#triangle :is(:fullscreen,.sim-overlay) .special-info{grid-area:info;display:block;overflow:auto;margin-top:46px}
+#triangle :is(:fullscreen,.sim-overlay) #special-values{grid-template-columns:1fr}
+#triangle :is(:fullscreen,.sim-overlay) .side-guide{padding:10px;font-size:15px}
+#triangle :is(:fullscreen,.sim-overlay) .uc-row{padding:4px;box-sizing:border-box}
+@media(max-width:720px),(orientation:portrait){
+ .uc #triangle .sim-view:is(:fullscreen,.sim-overlay) .sim-stage{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,min(63vw,42dvh)) auto minmax(0,1fr);
+  grid-template-areas:"viewer" "diagram" "controls" "info";
+ }
+ #triangle :is(:fullscreen,.sim-overlay) .special-info{margin:0}
+ .side-guide{padding:12px;font-size:14px}
+}
