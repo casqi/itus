@@ -108,7 +108,7 @@ function unitCircle(panel,heading){
           <p><b>All angle values</b> · Read degrees near the rim, radians in blue and (cos θ, sin θ) outside. Turn off extra lines to see the full chart.</p>
           <p><b>Radicals</b> · Drag the dot to snap to special angles. At 45°, cos θ = sin θ = √2/2. Switch to Decimals for free movement. During playback, values between special angles are shown as decimals.</p>
           <p><b>Radians</b> · Select Show radian arc in Labels to wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
-          <p><b>Light</b> · Choose X shadow, Y shadow or both. Select None to hide both lights. In Waves, choose sine, cosine or tangent. The left edge shows the current angle. Each new wave starts at the current angle and grows as the dot moves. Reverse the motion to retrace it. Tap a label or point on a wave to select its angle. Drag horizontally to change the angle. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
+          <p><b>Light</b> · Choose X shadow, Y shadow or both. Select None to hide both lights. In Waves, choose sine, cosine or tangent. Read from 0° on the left to 360° on the right. The marker follows the circle. Playback stops at the end of the turn. Tap Play again to start over. Tap a label or point on a wave to select its angle. Drag horizontally to change the angle. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
           <p><b>Triangle</b> · The legs have lengths |cos θ| and |sin θ|. The radius is always 1. Turn on Squares to compare their areas.</p>
           <p><b>Trig</b> · The tangent through P is perpendicular to OP. It meets the axes at X = (sec θ, 0) and Y = (0, csc θ). PX has length |tan θ| and PY has length |cot θ|. Values below use signs.</p>
           <p>1 + tan² θ = sec² θ<br><span class="orbit-math" id="tan-proof"></span><br>1 + cot² θ = csc² θ<br><span class="orbit-math" id="cot-proof"></span></p>
@@ -215,10 +215,7 @@ function unitCircle(panel,heading){
     showMenu(true)
   }
   function changeGroup(keys,on){
-    for(const k of keys){
-      if(group==='wave'&&on&&!has(k))waveStarts.set(k.slice(5),a)
-      put(k,on)
-    }
+    keys.forEach(k=>put(k,on))
     if(group!=='wave'&&on&&keys.length===1)focus=keys[0]
     sync()
   }
@@ -358,20 +355,18 @@ function unitCircle(panel,heading){
     const button=e.target.closest('[data-wave-angle]')
     if(button){stop();update(turn+Number(button.dataset.waveAngle),true)}
   }
-  const waveStarts=new Map()
-  let waveScale=1,waveLeft=0,traceSign=1,traceLength=0
-  function plotWaves(t,vals,stacked,reserve){
+  let waveScale=1,waveLeft=0
+  function waveAngle(clientX){
+    return Math.max(0,Math.min(360,(clientX-graph.getBoundingClientRect().left-waveLeft)/waveScale))
+  }
+  function plotWaves(vals,stacked,reserve){
     const keys=waveKeys.filter(has).map(key=>key.slice(5))
-    const left=stacked?24:Math.round(w*.44),right=w-17
-    const span=stacked?360:540
-    // The left edge is the live point. Only draw angles swept since each wave was enabled.
-    const travel=keys.map(k=>a-waveStarts.get(k))
-    const longest=travel.reduce((p,q)=>Math.abs(p)>=Math.abs(q)?p:q)
-    traceSign=Math.sign(longest)||direction
-    const lengths=travel.map(d=>Math.min(span,Math.max(0,d*traceSign)))
-    traceLength=Math.max(...lengths)
+    const left=stacked?24:Math.round(w*.44),right=w-22
     waveLeft=left
-    waveScale=(right-left)/span
+    waveScale=(right-left)/360
+    // Preserve the right endpoint: 360° and 0° share a circle point, but not an x position.
+    const progress=a-turn
+    const cursor=left+progress*waveScale
     const labelsOn=$('#marks').checked
     const middle=stacked?h-reserve+(reserve-(labelsOn?52:27))/2:cy
     const half=stacked?(reserve-(labelsOn?100:92))/2:Math.max(24,Math.min(cy-40,h-cy-(labelsOn?77:46)))
@@ -390,33 +385,29 @@ function unitCircle(panel,heading){
     const marks=$('#marks').checked
     const spacing=waveScale*15
     const callouts=[]
-    const special=presets.includes(t)
     let dots='',ticks=''
     if(marks){
-      for(const m of presets.slice(0,-1)){
-        for(let offset=mod(traceSign*(t-m));offset<=traceLength;offset+=360){
-          const at=left+offset*waveScale
-          const current=offset===0
-          const tick=current||((!special||at-left>=33)&&(spacing>=35||m%90===0||(spacing>=19&&m%30===0)))
-          if(tick){
-            out+=path('M'+at+' '+(middle-half)+'v'+2*half,'rule',1,'3 6')
-            if(at<right-8){
-              const size=stacked?10:11
-              const first=labelUnit==='rad'?pi(m):m+'°'
-              const base=middle+half+11
-              ticks+='<g class="'+(current?'pulse-angle':'')+'" data-wave-tick="'+m+'" style="cursor:pointer">'+
-                '<rect x="'+(at-16)+'" y="'+(base-11)+'" width="32" height="26" fill="transparent"/>'+
-                label(at,base,first,'fg',size)+(labelUnit==='both'?label(at,base+12,pi(m),'cos',size):'')+'</g>'
-            }
-          }
-          for(const [i,k] of keys.entries()){
-            if(offset===0||offset>lengths[i])continue
-            const y=unit*Math[k](rad(m))
-            if(Math.abs(y)<=half) dots+='<circle cx="'+at+'" cy="'+(middle-y)+'" r="'+(stacked?2.5:3.5)+'" fill="var(--'+k+')" stroke="var(--stage)" stroke-width="1"/>'
-          }
+      for(const m of presets){
+        const at=left+m*waveScale
+        const current=m===progress
+        // Thin labels by available width only. Playback never moves or replaces ticks.
+        if(spacing>=37||m%90===0||(spacing>=19&&m%30===0)||(spacing>=16&&spacing<19&&m%45===0)){
+          out+=path('M'+at+' '+(middle-half)+'v'+2*half,'rule',1,'3 6')
+          const size=stacked?10:11
+          const first=labelUnit==='rad'?pi(m):m+'°'
+          const base=middle+half+11
+          ticks+='<g class="'+(current?'pulse-angle':'')+'" data-wave-tick="'+m+'" style="cursor:pointer">'+
+            '<rect x="'+(at-16)+'" y="'+(base-11)+'" width="32" height="26" fill="transparent"/>'+
+            label(at,base,first,'fg',size)+(labelUnit==='both'?label(at,base+12,pi(m),'cos',size):'')+'</g>'
+        }
+        if(m>=progress)continue
+        for(const k of keys){
+          const y=unit*Math[k](rad(m))
+          if(Math.abs(y)<=half) dots+='<circle cx="'+at+'" cy="'+(middle-y)+'" r="'+(stacked?2.5:3.5)+'" fill="var(--'+k+')" stroke="var(--stage)" stroke-width="1"/>'
         }
       }
     }
+    out+=path('M'+cursor+' '+(middle-half)+'v'+2*half,'muted',1,'3 5')
     keys.forEach((k,i)=>{
       const val=vals[functions.indexOf(k)],py=middle-val*unit
       const defined=Number.isFinite(val)
@@ -424,15 +415,15 @@ function unitCircle(panel,heading){
       out+=label(left+(right-left)*(i+.5)/keys.length,stacked?h-reserve+17:29,legend,k,font)
       // Break at tangent asymptotes and include the fractional endpoint.
       let d='',pen=false
-      for(let sample=0;sample<=Math.ceil(lengths[i]);sample++){
-        const j=Math.min(sample,lengths[i])
-        const scaled=unit*Math[k](rad(t-traceSign*j))
+      for(let sample=0;sample<=Math.ceil(progress);sample++){
+        const j=Math.min(sample,progress)
+        const scaled=unit*Math[k](rad(j))
         if(!Number.isFinite(scaled)||Math.abs(scaled)>half){pen=false;continue}
         d+=(pen?'L':'M')+(left+j*waveScale).toFixed(1)+' '+(middle-scaled).toFixed(2)
         pen=true
       }
       if(k==='tan'){
-        for(let offset=mod(traceSign*(t-90))%180;offset<=lengths[i];offset+=180)
+        for(const offset of [90,270])
           out+=path('M'+(left+offset*waveScale)+' '+(middle-half)+'v'+2*half,'tan',1,'3 7')
       }
       out+='<path data-curve="'+k+'" d="'+d+'" stroke="var(--'+k+')" stroke-width="'+(stacked?2.4:3)+'" fill="none" stroke-linejoin="round"/>'
@@ -441,24 +432,24 @@ function unitCircle(panel,heading){
       callouts.push({k,value,y:Math.min(middle+half,Math.max(middle-half,py))})
       if(Math.abs(py-middle)>half){
         const edge=middle-Math.sign(val)*half
-        dots+='<g class="wave-limit">'+path('M'+(left-5)+' '+(edge+Math.sign(val)*7)+'L'+left+' '+edge+'l5 '+Math.sign(val)*7,k,2)+'</g>'
+        dots+='<g class="wave-limit">'+path('M'+(cursor-5)+' '+(edge+Math.sign(val)*7)+'L'+cursor+' '+edge+'l5 '+Math.sign(val)*7,k,2)+'</g>'
         return
       }
       if(!stacked){
         const px=cx+r*vals[0],sy=cy-r*vals[1]
         if(k==='sin'){
           out+=path('M'+cx+' '+cy+'V'+py,k,4)
-          out+=path('M'+Math.min(px,cx)+' '+py+'H'+left,k,1.6,'6 5')
+          out+=path('M'+Math.min(px,cx)+' '+py+'H'+cursor,k,1.6,'6 5')
         }else if(k==='cos'){
           out+=path('M'+cx+' '+cy+'H'+px,k,4)
-          out+=path('M'+px+' '+sy+'V'+cy+'H'+(left-33)+'V'+py+'H'+left,k,1.6,'6 5')
+          out+=path('M'+px+' '+sy+'V'+cy+'H'+(left-33)+'V'+py+'H'+cursor,k,1.6,'6 5')
         }else{
           const tx=cx+r
           out+=path('M'+tx+' '+cy+'V'+py,k,3)
-          out+=path('M'+px+' '+sy+'L'+tx+' '+py+'H'+left,k,1.6,'6 5')
+          out+=path('M'+px+' '+sy+'L'+tx+' '+py+'H'+cursor,k,1.6,'6 5')
         }
       }
-      dots+='<circle data-wave-point="'+k+'" cx="'+left+'" cy="'+py+'" r="5" fill="var(--'+k+')"/>'
+      dots+='<circle data-wave-point="'+k+'" cx="'+cursor+'" cy="'+py+'" r="5" fill="var(--'+k+')"/>'
     })
     // Separate coincident values without shifting their mathematical points.
     const step=stacked?17:22
@@ -471,9 +462,9 @@ function unitCircle(panel,heading){
       const body=k+' = '+value
       const size=stacked?10:12
       const width=body.length*size*.58+12
-      const start=!stacked&&left-cx-r>width+50?left-width-22:left+17
+      const start=cursor+width+20>right?cursor-width-15:cursor+15
       dots+='<g data-wave-value="'+k+'" pointer-events="none">'+
-        path('M'+left+' '+y+'L'+(start<left?start+width:start)+' '+row,k,1.4)+
+        path('M'+cursor+' '+y+'L'+(start<cursor?start+width:start)+' '+row,k,1.4)+
         '<rect x="'+start+'" y="'+(row-step/2+1)+'" rx="4" width="'+width+'" height="'+(step-2)+'" fill="var(--stage)" stroke="var(--'+k+')" stroke-opacity=".7"/>'+
         label(start+width/2,row+size*.33,body,k,size)+'</g>'
     }
@@ -578,7 +569,7 @@ function unitCircle(panel,heading){
     let svg=line(-w/r-10,0,w/r+10,0,'axis',1.4)+line(0,-h/r-10,0,h/r+10,'axis',1.4)
     svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="var(--ring)" stroke-width="2.4" fill="var(--cos)" fill-opacity=".045"/>`
     const marks=$('#marks').checked
-    svg+=wave?plotWaves(t,vals,stacked,reserve):''
+    svg+=wave?plotWaves(vals,stacked,reserve):''
     const markPositions=[]
     let targets='',markLabels=''
     if(reference){
@@ -795,7 +786,10 @@ function unitCircle(panel,heading){
     if(next!==a)field.classList.remove('angle-pulse')
     signalAngle(a,next,continuous)
     a=next
-    if(!keepTurn)turn=360*Math.floor(a/360)
+    if(!keepTurn){
+      turn=360*Math.floor(a/360)
+      if(a>0&&a===turn)turn-=360
+    }
     $('.uc-practice [role=status]').textContent=''
     draw()
   }
@@ -841,6 +835,9 @@ function unitCircle(panel,heading){
     $('#play').textContent='Pause'
     pulse?.cancel()
     if(wrap){bend=0;update(0)}
+    else if(has('wave')&&((direction>0&&a-turn===360)||(direction<0&&a===turn))){
+      update(turn+(direction>0?0:360),true)
+    }
     function tick(now){
       if(!graph.isConnected||panel.hidden){soundOff();return stop()}
       const dt=Math.max(0,Math.min(100,now-last))*speed.value
@@ -851,6 +848,11 @@ function unitCircle(panel,heading){
         if(bend===1){stop();draw();return}
       }else{
         const next=Math.round((a+direction*dt*.04)*1e6)/1e6
+        if(has('wave')&&(direction>0?next>=turn+360:next<=turn)){
+          stop()
+          update(turn+(direction>0?360:0),true,true)
+          return
+        }
         if(has('autoPause')){
           const target=nextSpecialAngle()
           if(direction*(next-target)>=0){
@@ -957,7 +959,6 @@ function unitCircle(panel,heading){
   panes.forEach(p=>movable(p,p.querySelector('header')))
   function reset(){
     pulse?.cancel()
-    waveStarts.clear()
     waitForPlay.checked=false;labelUnit='both'
     stop();soundOff();showMenu(false);state.clear();put('exact',true);focus=null;a=0;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
     $('#reference').checked=true;$('#marks').checked=true;$('#coords').checked=true
@@ -1002,7 +1003,7 @@ function unitCircle(panel,heading){
     if(pointer.wave){
       if(!pointer.dragged&&Math.abs(e.clientX-pointer.x)<5)return
       pointer.dragged=true
-      dragAngle(pointer.angle+(e.clientX-pointer.x)/waveScale)
+      dragAngle(turn+waveAngle(e.clientX),true)
       return
     }
     if(pointer.mark){
@@ -1030,7 +1031,7 @@ function unitCircle(panel,heading){
       return
     }
     if(!pointer.pan&&e.target.hasAttribute('data-wave-drag')){
-      pointer.wave=true;pointer.angle=a
+      pointer.wave=true
       return
     }
     const mark=e.target.closest('[data-mark]')
@@ -1041,8 +1042,7 @@ function unitCircle(panel,heading){
   }
   graph.onpointerup=e=>{
     if(pointer?.wave&&!pointer.dragged&&pointer.id===e.pointerId){
-      const offset=(pointer.x-graph.getBoundingClientRect().left-waveLeft)/waveScale
-      const raw=mod(pointer.angle+(offset>traceLength+1?direction:-traceSign)*offset)
+      const raw=waveAngle(e.clientX)
       const closest=nearestMark(raw)
       const target=has('exact')||Math.abs(raw-closest)*waveScale<=6?closest:Math.round(raw*10)/10
       update(turn+target,true)
