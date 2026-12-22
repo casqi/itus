@@ -110,3 +110,26 @@
 }
 .math-grid>*{min-width:0}
 @media(max-width:600px){.math-grid .math-art{height:155px;margin-bottom:10px}}
+
+.sim-stage{position:relative}
+.sim-stage button.sim-expand{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:11px;background:#18143beb;color:#fff;border:1px solid #788bff88;cursor:pointer}
+.sim-stage button.sim-expand:is(:hover,:focus-visible){background:#ff6600;color:#060311}
+.sim-stage button.sim-expand svg{width:21px;height:21px;cursor:pointer}
+.sim-overlay{position:fixed;inset:0;z-index:9999}
+.sim-view:is(:fullscreen,.sim-overlay){width:100%;height:100dvh;overflow:auto;background:var(--violet,#f6f6ff);color:var(--white,#18143b);border:none;border-radius:0;margin:0}
+.sim-view:is(:fullscreen,.sim-overlay) .sim-stage{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.sim-view:is(:fullscreen,.sim-overlay) .sim-stage>svg{max-height:78dvh}
+.sim-view:is(:fullscreen,.sim-overlay) #circle{height:61dvh;max-height:none}
+.sim-view:is(:fullscreen,.sim-overlay) #waves{height:22dvh;max-height:none}
+.sim-view:is(:fullscreen,.sim-overlay) .uc-info{justify-content:center}
+@media(min-width:851px){
+ .sim-view:is(:fullscreen,.sim-overlay){grid-template-columns:minmax(0,1fr) minmax(345px,32%)}
+ .sim-view:is(:fullscreen,.sim-overlay) .sim-stage>svg{height:78dvh}
+}
+@media(max-width:850px){
+ .sim-view:is(:fullscreen,.sim-overlay){grid-template-columns:1fr;align-content:start}
+ .sim-view:is(:fullscreen,.sim-overlay) #circle{height:min(80vw,50dvh)}
+ .sim-view:is(:fullscreen,.sim-overlay) #waves{height:min(38vw,23dvh)}
+ .sim-stage{padding-top:38px}
+ .uc .uc-screen.sim-stage{padding-top:38px}
+}

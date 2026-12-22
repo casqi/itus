@@ -1,3 +1,36 @@
+function addSimulationScreen(root,stage){
+  const button=document.createElement('button')
+  button.type='button'
+  button.className='sim-expand'
+  root.classList.add('sim-view')
+  stage.classList.add('sim-stage')
+  stage.append(button)
+  function sync(){
+    const active=document.fullscreenElement===root||root.classList.contains('sim-overlay')
+    button.title=active?'Exit full screen':'Full screen'
+    button.setAttribute('aria-label',button.title)
+    const path=active?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'
+    button.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+    if(active)root.scrollTop=0
+  }
+  button.onclick=async()=>{
+    if(document.fullscreenElement===root){await document.exitFullscreen();return}
+    if(!root.classList.contains('sim-overlay')&&root.requestFullscreen){
+      try{await root.requestFullscreen();return}catch{}
+    }
+    root.classList.toggle('sim-overlay')
+    sync()
+  }
+  root.addEventListener('fullscreenchange',sync)
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&root.classList.contains('sim-overlay')){
+      root.classList.remove('sim-overlay')
+      sync()
+    }
+  })
+  sync()
+}
+
 function mathMenu(panel,labs,unit,lesson) {
   const chapters=[
     ['Analytic Trigonometry',11,[0,1,2,3,4,5],[6,7,8,9]],
@@ -143,6 +176,7 @@ function openLab(subject,unit,lesson) {
     <button class="lab-check">Check result</button> <button class="lab-reset">Reset</button>
     <div role="status"></div></div></div><p class="lab-note"></p>`
   const get=s=>panel.querySelector(s)
+  addSimulationScreen(get('.lab-bench'),get('figure'))
   const buttons=[...panel.querySelectorAll('.lab-switch button')]
   function start(index){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))

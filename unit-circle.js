@@ -27,7 +27,8 @@ function unitCircle(panel,heading){
     <section class="uc-box" id="guide">
       <header><div><small>Learn in 7 steps</small><h2>How does a circle give us sine and cosine?</h2></div><button id="skip">Explore freely ↓</button></header>
       <div class="uc-split"><div class="uc-screen"><svg id="demo" viewBox="0 0 500 315" aria-label="Rotating unit radius"></svg>
-        <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Lesson angle" type="range" min="0" max="90"><output id="tilt-value"></output></div></div>
+        <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Lesson angle" type="range" min="0" max="90"><output id="tilt-value"></output></div>
+        <div class="uc-row"><label for="lesson-speed">Speed</label><input id="lesson-speed" type="range" min="0.25" max="3" step="0.25" value="1"><output id="lesson-rate" for="lesson-speed">1×</output></div></div>
         <div class="uc-info"><div id="segments"></div><small id="step"></small><div aria-live="polite"><h3 id="title"></h3><p id="story"></p></div>
         <div class="uc-row"><button id="prev">Back</button><button class="primary" id="next">Next →</button></div></div>
       </div>
@@ -54,6 +55,8 @@ function unitCircle(panel,heading){
   const $=s=>panel.querySelector(s)
   const on=(id,f)=>$('#'+id).onclick=f
   const tilt=$('#tilt'),angle=$('#angle'),speed=$('#speed')
+  const lessonSpeed=$('#lesson-speed')
+  lessonSpeed.oninput=()=>$('#lesson-rate').textContent=lessonSpeed.value+'×'
   let step=0,radians=false,frame=0,direction=1
   function stop(){
     cancelAnimationFrame(frame)
@@ -68,7 +71,7 @@ function unitCircle(panel,heading){
     let last=performance.now(),v=+input.value
     function tick(now){
       if(!input.isConnected||panel.hidden)return
-      v+=Math.min(100,now-last)*.045*(input===tilt?direction:+speed.value)
+      v+=Math.min(100,now-last)*.045*(input===tilt?direction*lessonSpeed.value:+speed.value)
       last=now
       if(input===tilt&&step<3){
         if(v>=90||v<0){direction*=-1;v=Math.max(0,Math.min(90,v))}
@@ -81,13 +84,25 @@ function unitCircle(panel,heading){
   function demo(){
     const a=+tilt.value,c=Math.cos(rad(a)),s=Math.sin(rad(a))
     $('#tilt-value').textContent=a+'°'
-    if(step>=3){$('#demo').setAttribute('viewBox','0 0 420 370');$('#demo').innerHTML=diagram(a,false,true);return}
+    if(step>=3){$('#demo').setAttribute('viewBox','0 0 420 370');$('#demo').innerHTML=diagram(a,true,true);return}
     $('#demo').setAttribute('viewBox','0 0 500 315')
     const x=80+212*c,y=250-212*s
-    $('#demo').innerHTML=line(25,250,470,250,'#707080')+arc(80,250,43,a)+
+    const triangle=a>0&&a<90
+    const corner=Math.min(13,(x-80)/2,(250-y)/2)
+    const rightAngle=triangle?line(x-corner,250,x-corner,250-corner,'white')+
+      line(x-corner,250-corner,x,250-corner,'white'):''
+    const tipArc=triangle?arc(0,0,Math.min(30,(250-y)*.6),90-a):''
+    $('#demo').innerHTML=line(25,250,470,250,'#707080')+
+      arc(80,250,Math.min(43,Math.max(0,x-80)*.7),a)+rightAngle+
+      `<g transform="translate(${x} ${y}) rotate(90) scale(1 -1)">${tipArc}</g>`+
       line(80,250,x,250,orange,5)+line(x,250,x,y,purple,5)+line(80,250,x,y,red,5)+
-      dot(80,250,5,'white')+dot(x,y,7,red)+text(x+77,y+(250-y)/2-10,(step===2?'sin θ':'Height')+' '+s.toFixed(2),purple,17)+
-      text((80+x)/2,283,(step===1?'cos θ':'Across')+' '+c.toFixed(2),orange,17)+text(62+85*c,222-106*s,'1',red,20)+text(402,45,a+'°',mint,22)
+      dot(80,250,5,'white')+dot(x,y,7,red)+
+      text(54+92*c,230-106*s,'1',red,19)+
+      text(398,39,'Angle θ = '+a+'°',mint,19)+
+      text(398,68,'90° − θ = '+(90-a)+'°',mint,17)+
+      text(398,105,'Length = 1',red,17)+
+      text(398,165,'Height · sin θ',purple,17)+text(398,193,s.toFixed(2),purple,22)+
+      text(Math.max(101,(80+x)/2),286,'Across · cos θ = '+c.toFixed(2),orange,17)
   }
   function show(n){
     stop();step=n;direction=1
@@ -148,7 +163,10 @@ function unitCircle(panel,heading){
     $('#presets').innerHTML=presets.map(a=>`<button data-angle="${a}">${radians?pi(a):a+'°'}</button>`).join('')
     draw()
   }
-  function explore(){stop();$('#free').focus({preventScroll:true});$('#free').scrollIntoView()}
+  async function explore(){
+    const intro=$('#guide .uc-split')
+    if(document.fullscreenElement===intro||intro.classList.contains('sim-overlay'))await intro.querySelector('.sim-expand').onclick()
+    stop();$('#free').focus({preventScroll:true});$('#free').scrollIntoView()}
   tilt.oninput=()=>set(tilt,tilt.value)
   angle.oninput=()=>set(angle,angle.value)
   speed.oninput=()=>$('#speed-value').textContent=speed.value+'×'
@@ -201,6 +219,9 @@ function unitCircle(panel,heading){
     completion(done)
     try{localStorage.setItem(key,String(done))}catch{}
   })
+  for(const box of panel.querySelectorAll('.uc-split')){
+    addSimulationScreen(box,box.querySelector('.uc-screen'))
+  }
   show(0);units()
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)animate(tilt,$('#animate'))
 }
