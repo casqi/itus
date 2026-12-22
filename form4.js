@@ -33,7 +33,7 @@ function addSimulationScreen(root,stage){
 
 function mathMenu(panel,labs,unit,lesson) {
   const chapters=[
-    ['Analytic Trigonometry',11,[0,1,2,3,4,5],[12,6,7,8,9]],
+    ['Analytic Trigonometry',11,[0,1,2,3,4,5],[13,12,6,7,8,9]],
     ['Complex Numbers',55,[]],
     ['Probability',96,[]],
     ['Statistics',150,[]],
@@ -48,7 +48,7 @@ function mathMenu(panel,labs,unit,lesson) {
   }
   const chapterArt=['trigonometry','complex-plane','dice-probability','normal-distribution','limits','tangent','integral']
   const activityArt=['angle-difference','sine-sum','double-angle','half-angle','sine','cosine',
-    'unit-circle','trig-graphs','angle-sum','waveforms','tangent','area','pythagorean']
+    'unit-circle','trig-graphs','angle-sum','waveforms','tangent','area','pythagorean','triangle-types']
   function card(code,title,detail,url,image){
     const body=`<img src="images/math-${image}.png" alt="" class="math-art"><small>${code}</small><strong>${title}</strong><span>${detail}</span>`
     return url ? `<a href="${url}">${body}<b aria-hidden="true">→</b></a>` : `<div>${body}<em>Coming Soon</em></div>`
@@ -68,7 +68,7 @@ function mathMenu(panel,labs,unit,lesson) {
   if(lesson && lesson<=all.length){
     const index=all[lesson-1]
     return {index,heading:header(base,'lessons',labs[index][0])+
-      `<p class="math-context">${name} · ${code(items.includes(index)?lesson:displayNumber(index))}${index===12?" · Beginner":""}</p>`}
+      `<p class="math-context">${name} · ${code(items.includes(index)?lesson:displayNumber(index))}${index>=12?" · Beginner":""}</p>`}
   }
   const cards=(list,offset)=>list.map((index,i)=>{
     const n=offset+i+1
@@ -76,8 +76,9 @@ function mathMenu(panel,labs,unit,lesson) {
   }).join('')
   panel.innerHTML=header(root,'Math chapters',`Chapter ${unit} · ${name}`)+
     `<p class="math-context">${unit===1?'Pages 11–54':'Page '+page} · ${items.length===1?'1 activity':items.length+' lessons'}</p>
-    <div class="math-grid">${cards(items,0)}</div>`+
-    (tools.length?`<h2 class="math-extra">Extra tools</h2><div class="math-grid math-tools">${cards(tools,items.length)}</div>`:'')
+    `+
+    (tools.length?`<h2 class="math-extra">Tools</h2><div class="math-grid math-tools">${cards(tools,items.length)}</div><h2 class="math-extra">Lessons</h2>`:'')+
+    `<div class="math-grid">${cards(items,0)}</div>`
 }
 
 function openLab(subject,unit,lesson) {
@@ -162,9 +163,13 @@ function openLab(subject,unit,lesson) {
   }
   if (!Object.hasOwn(experiments,subject)) return false
   const math=subject==='math'
-  const labs=math ? [...trigonometry({line,label,dot,orange,blue}),...experiments.math,['Pythagorean Theorem']] : experiments[subject]
+  const labs=math ? [...trigonometry({line,label,dot,orange,blue}),...experiments.math,['Pythagorean Theorem'],['Types of Triangles']] : experiments[subject]
   const selection=math && mathMenu(panel,labs,unit,lesson)
   if(math && !selection) return true
+  if(math && selection.index===13){
+    triangleTypes(panel,selection.heading)
+    return true
+  }
   if(math && selection.index===12){
     pythagorean(panel,selection.heading)
     return true

@@ -43,3 +43,5 @@ Unmodified PNG previews from Wikimedia Commons. Each diagram retains its own lic
 - [math-waveforms.png](https://commons.wikimedia.org/wiki/File:Waveforms.svg) · Omegatron · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [math-area.png](https://commons.wikimedia.org/wiki/File:Area-under-curve-for-x-squared.svg) · Snubcube · Public domain
 - [math-pythagorean.png](https://commons.wikimedia.org/wiki/File:Pythagorean.svg) · Wapcaplet · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
+The Types of Triangles card uses the classification diagram supplied by the project owner.

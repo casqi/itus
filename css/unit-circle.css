@@ -69,3 +69,30 @@
 .pyth .moving,.pyth .moving [data-corner]{cursor:grabbing!important}
 .pyth figure svg{user-select:none}
 .pyth .drag-hint{text-align:center;color:#fff;padding:6px 0 10px;letter-spacing:.02em}
+
+@media(min-width:931px){.math-grid.math-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.types .uc-info{gap:10px}
+.types .uc-info p{margin:0 0 4px;font-size:15px}
+.types .type-key{color:#ff9148;font-weight:800;padding:0 40px 6px 8px;text-align:center}
+.types #type-graph{max-height:53vh;cursor:default;touch-action:auto}
+.type-result,.type-samples,.type-stats,.type-inputs{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.type-result{grid-template-columns:1fr 1fr}
+.type-result strong{padding:7px;text-align:center;font-size:17px;border-radius:22px;background:#788bff26;color:var(--peach,#4031c7)}
+.types .type-samples button{padding:8px 2px;font-size:clamp(12px,1vw,15px);background:#120f2c;color:white}
+.types .type-samples button[aria-pressed=true]{background:#302569;color:white;border-color:#ff6600;box-shadow:inset 0 0 0 1px #ff6600}
+.type-samples svg{width:100%;height:66px;margin-bottom:4px}
+.type-stats{padding:14px 2px 4px;text-align:center;border-top:1px solid #788bff55;font-size:14px}
+.type-stats strong{display:block;color:#ffa66a;overflow-wrap:anywhere}
+.type-solver{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:18px;border-top:1px solid #788bff55}
+.type-solver label{font-weight:800;font-size:14px;display:block}
+.type-inputs{flex:1 1 290px}
+.type-solver select,.type-solver input{display:block;border:1px solid #788bff88;background:var(--ink,#fff);color:inherit;border-radius:9px;padding:10px;width:100%;font-size:16px;min-height:46px}
+.type-solver [role=status]{flex-basis:100%;font-weight:700}
+.type-solver [role=status]:empty{display:none}
+@media(max-width:600px){
+ .types .uc-info,.type-solver{padding:12px}
+ .types .type-stats{font-size:12px}
+ .types .type-samples button{font-size:12px}
+ .type-solver input{padding:6px}
+ .types .type-key{padding:8px 0}
+}
