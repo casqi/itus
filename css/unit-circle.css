@@ -183,13 +183,29 @@
 #demo [data-point="hypotenuse"]{cursor:nwse-resize}
 
 .special-info{display:contents}
-.side-guide{order:-2;margin:0 auto 8px 0;box-sizing:border-box;text-align:left;width:min(100%,850px);padding:12px 50px 12px 16px;background:#18143b;border-radius:12px;font-size:16px;line-height:1.5}
+.side-guide{order:0;margin:0 auto 8px 0;box-sizing:border-box;text-align:left;width:min(100%,850px);padding:12px 50px 12px 16px;background:#18143b;border-radius:12px;font-size:16px;line-height:1.5}
 .side-guide ul{margin:6px 0 0;padding-left:20px}
 .side-guide summary{cursor:pointer;font-weight:800;color:#ffa66a}
 .side-guide[open] summary{margin-bottom:6px}
 .uc .side-guide [data-definition]{padding:3px 6px;margin:2px 4px 2px 0;border:1px solid currentColor;border-radius:7px;background:#09061b;font-size:inherit}
 .uc .side-guide [aria-pressed=true]{box-shadow:0 0 8px currentColor;background:#302569}
-.angle-actions{order:-1;display:flex;justify-content:center;gap:8px}
+.angle-actions{order:-3;display:flex;gap:8px;padding-right:48px}
+#reset-special{margin-left:auto}
+.uc #triangle .angle-actions button{width:40px;height:40px;padding:0;justify-content:center;background:#18143b;border-color:#788bff88;color:white}
+.uc #triangle #angle-view[aria-pressed=true]{background:#ff6600;color:#060311}
+.uc #triangle .sim-stage{padding:8px}
+#triangle #demo{order:-2}
+#triangle .special-playback{order:-1;padding-bottom:8px}
+.fixed-ratios{grid-column:1/-1;text-align:center;background:#18143b;border:1px solid #788bff55;padding:5px;border-radius:10px}
+.fixed-ratios>div{display:flex;justify-content:space-evenly;gap:4px;font-variant-numeric:tabular-nums}
+.fixed-ratios b{color:#4be1bb}
+#ratio-note{font-size:13px;color:#d1d2ec}
+.fixed-ratios.is-scaled{border-color:#4be1bb;background:#4be1bb1f}
+.is-scaled #ratio-note{color:#4be1bb}
+@media(max-height:500px) and (orientation:landscape){
+ .fixed-ratios{padding:1px;font-size:12px}
+ #ratio-note{font-size:11px}
+}
 .uc #switch-angle{background:#18143b;color:white;border-color:#788bff}
 .uc .angle-actions button{display:flex;align-items:center;gap:6px;align-self:center;padding:6px 12px;font-size:15px}
 .angle-actions svg{width:20px;height:20px;cursor:pointer}

@@ -170,17 +170,22 @@ function specialTriangles(panel){
       <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
       </div>
       <div class="angle-actions">
-      <button id="angle-view" type="button" aria-pressed="true" aria-controls="demo">
+      <button id="angle-view" title="Angle view" aria-label="Angle view" type="button" aria-pressed="true" aria-controls="demo">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="4" r="3"/><path d="M6 15V9Q12 6 18 9V15H16V11H15V22H13L12 16L11 22H9V11H8V15Z"/></svg>
-        Angle view
       </button>
-      <button id="switch-angle" type="button" aria-controls="demo special-values">
+      <button id="switch-angle" title="Switch angle" aria-label="Switch angle" type="button" aria-controls="demo special-values">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>
-        Switch angle
+      </button>
+      <button id="reset-special" type="button" title="Reset triangle" aria-label="Reset triangle">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
       </button>
       </div>
-      <svg id="demo" viewBox="0 0 580 384" aria-label="Draggable right triangle"></svg>
+      <svg id="demo" viewBox="0 0 660 384" aria-label="Draggable right triangle"></svg>
       <div class="special-playback">
+        <div class="fixed-ratios">
+          <span id="ratio-note">At a fixed angle, scaling keeps the ratios unchanged.</span>
+          <div><span>sin θ <b></b></span><span>cos θ <b></b></span><span>tan θ <b></b></span></div>
+        </div>
         <div class="triangle-slider">
           <label for="tilt">Angle θ</label><output id="tilt-value" for="tilt"></output>
           <input id="tilt" type="range" min="0" max="90" step="any">
@@ -243,23 +248,30 @@ function specialTriangles(panel){
   const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
   const size=$('#triangle-scale')
   const exactSize=$('#scale-value')
+  const ratioPanel=$('.fixed-ratios')
+  const readings=ratioPanel.querySelectorAll('b')
+  let scaledAt=null
+  function resizeTo(next){
+    stop()
+    scaledAt=theta
+    length=next
+    rotate()
+  }
   function syncSize(){
     if(length>+size.max)size.max=Math.ceil(length*1.25)
     size.value=length
     exactSize.value=value(length)
   }
   size.oninput=()=>{
-    length=+Number(size.value).toFixed(2)
+    resizeTo(+Number(size.value).toFixed(2))
     exactSize.value=length
-    rotate()
   }
   size.onchange=()=>{if(length>=+size.max)size.max=length*2}
   exactSize.onchange=()=>{
     const next=exactSize.valueAsNumber
     if(Number.isFinite(next)&&next>=.01){
-      length=next
+      resizeTo(next)
       size.max=Math.max(2,Math.ceil(length*1.25))
-      rotate()
     }
     syncSize()
   }
@@ -306,18 +318,22 @@ function specialTriangles(panel){
       return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.65}">
         ${line(...start,...end,colors[key],lit?9:4)}${caption}</g>`
     }
-    const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} = ${value(lengths[key])}`,colors[key],key===height?17:19)
+    const mx=(x0+x)/2,my=(y0+y)/2
+    // Each leader starts on its side, even for short or nearly vertical triangles.
+    function caption(key,u,v,tx,ty,endX,endY){
+      const label=names[key]+' = '+value(lengths[key])
+      const font=Math.min(18,285/label.length)
+      return '<g opacity=".85">'+line(u,v,endX,endY,colors[key],1.5)+'</g>'+text(tx,ty,label,colors[key],font)
+    }
+    const hx=Math.max(105,mx-155),hy=Math.max(20,my-38)
+    const diagonal=caption('H',mx,my,hx,hy,hx+34,hy+7)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
-    const hypLabel='Hypotenuse = '+value(length)
-    const diagonal=length*scale<155
-      ?text(465,26,hypLabel,colors.H,18)
-      :`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,hypLabel,colors.H,19)}</g>`
     section.classList.toggle('ratio-active',active!==null)
     const edge=(name,u,v,w,z)=>`<line data-point="${name}" x1="${u}" y1="${v}" x2="${w}" y2="${z}" stroke="transparent" stroke-width="28"/>`
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
       (right?activeArc:'')+
-      side(base,[x0,y0],[x,y0],leg(base,(x0+x)/2,y0+66))+
-      side(height,[x,y0],[x,y],leg(height,x+128,(y0+y)/2+4))+
+      side(base,[x0,y0],[x,y0],caption(base,mx,y0,mx,y0+66,mx,y0+45))+
+      side(height,[x,y0],[x,y],caption(height,x,my,x+126,my+5,x+40,my))+
       side('H',[x0,y0],[x,y],diagonal)+rightMark+
       text(x+106,y0+36,'C = 90°','white',20)+
       edge('base',x0,y0,x,y0)+edge('height',x,y0,x,y)+edge('hypotenuse',x0,y0,x,y)+
@@ -327,9 +343,14 @@ function specialTriangles(panel){
     const square=n=>value(n)+'²'
     const sign=[length,legA,legB].every(n=>Math.abs(n-Number(value(n)))<1e-10)?'=':'≈'
     $('#special-equation').textContent=`${square(length)} ${sign} ${square(legA)} + ${square(legB)}`
+    if(theta!==scaledAt)scaledAt=null
+    ratioPanel.classList.toggle('is-scaled',scaledAt!==null)
+    const note=scaledAt===null?'At a fixed angle, scaling keeps the ratios unchanged.':'Same angle · All three ratios unchanged'
+    if($('#ratio-note').textContent!==note)$('#ratio-note').textContent=note
     cards.forEach((btn,i)=>{
       const [fn,key]=formulas[i],n=lengths[key[1]],d=lengths[key[2]]
       const answer=theta===90&&i===2?'Undefined':value(n/d)
+      readings[i].textContent=answer
       btn.setAttribute('aria-pressed',active===i)
       const result=exact[theta]?.[i]
       const parts=result?.split('/')
@@ -342,15 +363,15 @@ function specialTriangles(panel){
     })
   }
   // Keep the hypotenuse length when changing angles. Fit long triangles into the view.
-  let scale
+  let scale,centerX,centerY
   function rotate(){
     theta=+tilt.value
     const a=rad(fromBase(theta))
     // Keep the drawing scale fixed from 0.5× to 2×. Fit extreme sizes without changing their measurements.
     scale=clamp(115,58/length,230/length)
     const w=Math.cos(a)*length*scale,h=Math.sin(a)*length*scale
-    x0=clamp(x0,124,358-w)
-    y0=clamp(y0,58+h,312)
+    x0=clamp(centerX-w/2,210,444-w)
+    y0=clamp(centerY+h/2,58+h,312)
     x=x0+w;y=y0-h
     draw()
   }
@@ -388,7 +409,7 @@ function specialTriangles(panel){
     if(!p.moved&&Math.hypot(dx,dy)<3)return
     p.moved=true
     if(p.key==='move'){
-      const u=clamp(dx,124-p.x0,358-p.x),v=clamp(dy,58-p.y,312-p.y0)
+      const u=clamp(dx,210-p.x0,444-p.x),v=clamp(dy,58-p.y,312-p.y0)
       x0=p.x0+u;x=p.x+u;y0=p.y0+v;y=p.y+v
     }else{
       // Measure from the original drag geometry, even when the drawing zooms out.
@@ -401,7 +422,7 @@ function specialTriangles(panel){
       const zoom=Math.min(1,234/w,254/h)
       scale=p.scale*zoom
       const width=w*zoom,height=h*zoom
-      x0=clamp(p.key==='A'||p.key==='hypotenuse'?p.x-width:p.x0,124,358-width)
+      x0=clamp(p.key==='A'||p.key==='hypotenuse'?p.x-width:p.x0,210,444-width)
       y0=clamp(['A','C','base'].includes(p.key)?p.y+height:p.y0,58+height,312)
       x=x0+width
       y=y0-height
@@ -410,6 +431,7 @@ function specialTriangles(panel){
       syncSize()
       tilt.value=theta
     }
+    centerX=(x0+x)/2;centerY=(y0+y)/2
     draw()
   }
   graph.onpointerup=e=>{
@@ -420,9 +442,14 @@ function specialTriangles(panel){
   graph.onlostpointercapture=()=>{pointer=null}
   speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
   function reset(){
-    x0=148;y0=302;length=1;ref='A';active=null;syncSize()
+    pointer=null
+    centerX=330;centerY=170;length=1;ref='A';active=null;scaledAt=null
+    definitions.forEach(btn=>btn.setAttribute('aria-pressed','false'))
+    size.max=2
+    syncSize()
     speed.value=1;speed.oninput();set(60)
   }
+  $('#reset-special').onclick=reset
   addSimulationScreen($('.uc-split'),$('.uc-screen'))
   reset()
 }
