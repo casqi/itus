@@ -19,3 +19,26 @@ The photos below are used in this website under the Pexels License. They are not
 ## Form 4 covers
 
 The four student book covers for Mathematics, Physics, Chemistry and Biology were supplied by the project owner. The covers identify Somalia’s Ministry of Education, Culture and Higher Education. The code license does not cover these images.
+
+## Math Lab diagrams
+
+Unmodified PNG previews from Wikimedia Commons. Each diagram retains its own license.
+
+- [math-trigonometry.png](https://commons.wikimedia.org/wiki/File:Trig_Functions.svg) · Chasetaylor1 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [math-complex-plane.png](https://commons.wikimedia.org/wiki/File:A_plus_bi.svg) · IkamusumeFan · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [math-dice-probability.png](https://commons.wikimedia.org/wiki/File:Dice_Distribution_%28bar%29.svg) · Tim Stellmach · Public domain
+- [math-normal-distribution.png](https://commons.wikimedia.org/wiki/File:Standard_Normal_Distribution-en.svg) · Д.Ильин : vectorization · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- [math-limits.png](https://commons.wikimedia.org/wiki/File:Epsilon-delta_limit.svg) · Sabate · Public domain
+- [math-tangent.png](https://commons.wikimedia.org/wiki/File:Tangent_to_a_curve.svg) · Jacj at English Wikipedia / Later versions were uploaded by Oleg Alexandrov at en.wikipedia . · Public domain
+- [math-integral.png](https://commons.wikimedia.org/wiki/File:Integral_example.svg) · KSmrq · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [math-angle-difference.png](https://commons.wikimedia.org/wiki/File:Diagram_showing_the_angle_difference_trigonometry_identities_for_sin%28a-b%29_and_cos%28a-b%29.svg) · RajRaizada · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [math-angle-sum.png](https://commons.wikimedia.org/wiki/File:Angle_sum.svg) · Freireib · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- [math-double-angle.png](https://commons.wikimedia.org/wiki/File:Visual_demonstration_of_the_double-angle_trigonometric_identity_for_sine.svg) · RajRaizada · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [math-half-angle.png](https://commons.wikimedia.org/wiki/File:Diagram_showing_how_to_derive_the_power_reduction_formula_for_cosine.svg) · RajRaizada · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [math-sine.png](https://commons.wikimedia.org/wiki/File:Sine_one_period.svg) · Geek3 · Public domain
+- [math-cosine.png](https://commons.wikimedia.org/wiki/File:Cosine_one_period.svg) · Geek3 · Public domain
+- [math-unit-circle.png](https://commons.wikimedia.org/wiki/File:Unit_circle.svg) · Gustavb · Public domain
+- [math-trig-graphs.png](https://commons.wikimedia.org/wiki/File:Sine_cosine_one_period.svg) · Geek3 · Public domain
+- [math-sine-sum.png](https://commons.wikimedia.org/wiki/File:TrigSumFormula.svg) · Original: Liftarn Vector: Edudobay using Eukleides . · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [math-waveforms.png](https://commons.wikimedia.org/wiki/File:Waveforms.svg) · Omegatron · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- [math-area.png](https://commons.wikimedia.org/wiki/File:Area-under-curve-for-x-squared.svg) · Snubcube · Public domain

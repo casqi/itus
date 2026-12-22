@@ -10,14 +10,17 @@ function mathMenu(panel,labs,unit,lesson) {
   ]
   const root='#grade-12/math'
   const header=(url,back,title)=>`<a class="back-grades" href="${url}">← ${back}</a><h1 tabindex="-1">${title}</h1>`
-  function card(code,title,detail,url){
-    const body=`<small>${code}</small><strong>${title}</strong><span>${detail}</span>`
+  const chapterArt=['trigonometry','complex-plane','dice-probability','normal-distribution','limits','tangent','integral']
+  const activityArt=['angle-difference','sine-sum','double-angle','half-angle','sine','cosine',
+    'unit-circle','trig-graphs','angle-sum','waveforms','tangent','area']
+  function card(code,title,detail,url,image){
+    const body=`<img src="images/math-${image}.png" alt="" class="math-art"><small>${code}</small><strong>${title}</strong><span>${detail}</span>`
     return url ? `<a href="${url}">${body}<b aria-hidden="true">→</b></a>` : `<div>${body}<em>Coming Soon</em></div>`
   }
   if(!unit){
     panel.innerHTML=header('#grade-12','Grade 12','Math Lab')+
       `<div class="math-grid">${chapters.map(([title,page,items],i)=>
-        card('Unit 0'+(i+1),title,'Page '+page,items.length?root+'/'+(i+1):null)).join('')}</div>`
+        card('Unit 0'+(i+1),title,'Page '+page,items.length?root+'/'+(i+1):null,chapterArt[i])).join('')}</div>`
     return
   }
   const [name,page,items,tools=[]]=chapters[unit-1]
@@ -31,7 +34,7 @@ function mathMenu(panel,labs,unit,lesson) {
   }
   const cards=(list,offset)=>list.map((index,i)=>{
     const n=offset+i+1
-    return card(code(n),labs[index][0],offset?'Open tool':'Open simulation',base+'/'+n)
+    return card(code(n),labs[index][0],offset?'Open tool':'Open simulation',base+'/'+n,activityArt[index])
   }).join('')
   panel.innerHTML=header(root,'Math chapters',`Chapter ${unit} · ${name}`)+
     `<p class="math-context">${unit===1?'Pages 11–54':'Page '+page} · ${items.length===1?'1 activity':items.length+' lessons'}</p>

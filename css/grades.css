@@ -103,3 +103,10 @@
  .math-grid b,.math-grid em{bottom:14px}
  #experiment h1{font-size:26px;line-height:1.2}
 }
+
+.math-grid .math-art{
+ display:block;width:100%;height:clamp(148px,14vw,190px);padding:12px;box-sizing:border-box;
+ object-fit:contain;object-position:center;background:#fff;border-radius:12px;margin-bottom:6px
+}
+.math-grid>*{min-width:0}
+@media(max-width:600px){.math-grid .math-art{height:155px;margin-bottom:10px}}
