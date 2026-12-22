@@ -4,13 +4,16 @@ const homeTitle = document.title
 let previousGrade
 
 function showGrade() {
-  const active = panels.find(panel => '#' + panel.id === location.hash)
+  const route = location.hash.match(/^#grade-12\/([a-z]+)$/)
+  const active = route && openLab(route[1])
+    ? document.getElementById('experiment')
+    : panels.find(panel => panel.id.startsWith('grade-') && '#' + panel.id === location.hash)
   grades.hidden = Boolean(active)
   for (const panel of panels) {
     panel.hidden = panel !== active
   }
   if (active) {
-    previousGrade = grades.querySelector('[href="#' + active.id + '"]')
+    previousGrade = grades.querySelector('[href="#' + (route ? 'grade-12' : active.id) + '"]')
     const heading = active.querySelector('h1')
     document.title = heading.textContent + ' | ITUS TAABSII Labs'
     window.scrollTo({top:0,behavior:'instant'})

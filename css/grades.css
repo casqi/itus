@@ -25,20 +25,44 @@
 .grade-panel{padding-top:32px}
 .back-grades{display:inline-block;font-weight:800;text-decoration:underline;text-underline-offset:4px}
 .grade-panel h1{font-size:36px;font-weight:900;margin:18px 0;outline:none}
-.grade-upcoming{font-size:18px;font-weight:800;margin:24px 0 12px}
-.grade-planned{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
-.grade-planned li{border:1px solid #788bff55;border-radius:20px;padding:7px 15px}
-.grade-subjects{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
-.grade-subjects a{display:flex;justify-content:space-between;align-items:center;border:1px solid #788bff80;border-radius:10px;font-weight:700;padding:18px;background:#788bff14}
-.grade-subjects a:hover{background:#ff6600;color:#060311}
-@media(max-width:760px){
- .grade-subjects{gap:8px}
- .grade-subjects a{font-size:14px;padding:13px 9px}
-}
-@media(max-width:360px){.grade-subjects{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){
  .grade-card,.grade-card img,.grade-card svg{transition:none;transform:none!important}
 }
 .grade-status{position:absolute;top:15px;left:16px;background:#18143b;color:#fff;border-radius:24px;padding:6px 13px;font-size:13px;font-weight:800}
 .grade-card[href="#grade-12"] .grade-status{background:#ff6600;color:#060311}
 .grade-card[href="#grade-12"]>span:first-of-type{font-size:clamp(18px,5vw,24px)}
+.grade-card[href="#grade-12"] .grade-topics{grid-template-columns:repeat(2,1fr)}
+.grade-card[href="#grade-12"] .grade-topics span:last-child{background:#ffffff1a;color:white}
+.grade-panel>div.col-span-full{margin-top:28px}
+.lab-books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.lab-books a{
+ display:flex;flex-direction:column;padding:20px;color:white;border:1px solid #788bff88;border-radius:20px;
+ background:repeating-radial-gradient(circle at 92% 8%,#788bff45 0 1px,transparent 2px 13px) right top/120px 120px no-repeat,linear-gradient(145deg,#4031c7,#18143b 72%);
+ transition:transform .2s,box-shadow .2s
+}
+.lab-books img{margin:0 auto 15px;width:min(76%,170px);height:auto;border-radius:6px;box-shadow:0 10px 22px #06031155}
+.lab-books strong{font-size:26px;font-weight:900}
+.lab-books small{font-size:14px;margin:4px 0 18px}
+.lab-books span,.lab-controls button,.lab-switch button{font-weight:800;border-radius:30px;padding:12px 18px;cursor:pointer}
+.lab-books span{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.lab-books span,.lab-check,.lab-switch [aria-pressed=true]{background:#ff6600;color:#060311}
+.grade-panel :focus-visible{outline:3px solid #788bff;outline-offset:4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .lab-books a:hover{transform:translateY(-6px);box-shadow:0 12px 28px #4031c755}
+}
+.lab-switch{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.lab-switch button,.lab-reset{border:1px solid #788bff99}
+.lab-bench{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding:clamp(12px,2vw,30px);border-radius:22px;background:var(--violet,#f5f5ff);border:1px solid #788bff55}
+.lab-bench figure{background:radial-gradient(ellipse at top,#27205c,#060311);border-radius:16px;align-self:center;overflow:hidden}
+.lab-bench svg{width:100%;display:block}
+.lab-bench figcaption{text-align:center;color:white;padding:14px;font-weight:800;background:#788bff22;border-top:1px solid #788bff66}
+.lab-controls h2{font-weight:900;font-size:22px;margin-bottom:6px}
+.lab-fields label{display:block;font-weight:800;margin:18px 0}
+.lab-fields select{border:1px solid #788bff;border-radius:8px;background:var(--ink,white);color:inherit;padding:7px 16px;margin-left:12px}
+.lab-fields output{float:right;color:var(--peach,#4031c7)}
+.lab-fields input{display:block;width:100%;height:30px;accent-color:#ff6600;cursor:pointer}
+.lab-controls [role=status]{margin-top:12px;font-weight:800;color:var(--peach,#4031c7)}
+.lab-note{padding:12px 18px;border-left:3px solid #ff6600;margin-top:20px;color:var(--copy,#18143b)}
+@media(max-width:960px){.lab-books{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.lab-bench{grid-template-columns:1fr;gap:16px}.lab-switch button,.lab-controls button{padding:10px 14px}}
+@media(max-width:500px){.lab-books{grid-template-columns:1fr}.lab-books a{padding:16px}.lab-books img{width:130px}}

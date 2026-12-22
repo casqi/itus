@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="css/grades.css">
 <link rel="stylesheet" id="violet" href="violet.css">
-<script defer src="site.js"></script><script defer src="grades.js"></script></head>
+<script defer src="site.js"></script><script defer src="form4.js"></script><script defer src="grades.js"></script></head>
 <body class="nunito_7b9930fd-module__ppUpJq__className antialiased min-h-screen flex flex-col">
 <header id="bar">
 <a class="brand" href="index.html"><img src="images/itus-itaabsii.png" alt=""><span>ITUS TAABSII Labs<small><span class="tagline">See It.<br>Touch It.<br>Understand It.</span></small></span></a>
@@ -60,7 +60,7 @@
        Choose Your Grade
       </h1>
       <p class="text-gray-800 mt-2 max-w-full text-lg leading-relaxed m-0">
-       We’re building Form 4 (Grade 12) labs first. Grades 7–11 are coming soon.
+       Explore eight experiments in Grade 12. Grades 7–11 are coming soon.
       </p>
      </div>
     </div>
@@ -79,18 +79,18 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
      <a class="grade-card" href="#grade-12">
       <img src="images/microscope-flask.jpg" alt=""/>
-      <b class="grade-status">In development</b>
+      <b class="grade-status">8 experiments</b>
       <span>Grade 12 · Form 4</span>
-      <small>Foundational science concepts</small>
+      <small>Explore four Form 4 subjects</small>
       <span class="grade-topics">
        <span>Math</span><span>Biology</span><span>Chemistry</span>
-       <span>Physics</span><span>Computer</span><span>+6 more</span>
+       <span>Physics</span>
       </span>
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
      </a>
      <a class="grade-card" href="#grade-11">
       <img src="images/violet-tubes.jpg" alt=""/>
-      <b class="grade-status">Coming soon</b>
+      <b class="grade-status">Coming Soon</b>
       <span>Grade 11</span>
       <small>Foundational science concepts</small>
       <span class="grade-topics">
@@ -101,7 +101,7 @@
      </a>
      <a class="grade-card" href="#grade-10">
       <img src="images/pipettes.jpg" alt=""/>
-      <b class="grade-status">Coming soon</b>
+      <b class="grade-status">Coming Soon</b>
       <span>Grade 10</span>
       <small>Foundational science concepts</small>
       <span class="grade-topics">
@@ -128,7 +128,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
      <a class="grade-card" href="#grade-9">
       <img src="images/botany.jpg" alt=""/>
-      <b class="grade-status">Coming soon</b>
+      <b class="grade-status">Coming Soon</b>
       <span>Grade 9</span>
       <small>Foundational science concepts</small>
       <span class="grade-topics">
@@ -139,7 +139,7 @@
      </a>
      <a class="grade-card" href="#grade-8">
       <img src="images/solutions.jpg" alt=""/>
-      <b class="grade-status">Coming soon</b>
+      <b class="grade-status">Coming Soon</b>
       <span>Grade 8</span>
       <small>Foundational science concepts</small>
       <span class="grade-topics">
@@ -150,7 +150,7 @@
      </a>
      <a class="grade-card" href="#grade-7">
       <img src="images/cylinder.jpg" alt=""/>
-      <b class="grade-status">Coming soon</b>
+      <b class="grade-status">Coming Soon</b>
       <span>Grade 7</span>
       <small>Foundational science concepts</small>
       <span class="grade-topics">
@@ -165,112 +165,146 @@
    <section class="grade-panel" id="grade-12" hidden>
     <a class="back-grades" href="#grades">&larr; All grades</a>
     <h1 tabindex="-1">Grade 12 · Form 4</h1>
-    <p>Form 4 labs are in development. You can practise for the national exam while we build them.</p>
-    <h2 class="grade-upcoming">Form 4 exam practice</h2>
-    <div class="grade-subjects">
-     <a href="resources.html?subject=Mathematics#practice">Mathematics<span aria-hidden="true">&rarr;</span></a>
-     <a href="resources.html?subject=Physics#practice">Physics<span aria-hidden="true">&rarr;</span></a>
-     <a href="resources.html?subject=Chemistry#practice">Chemistry<span aria-hidden="true">&rarr;</span></a>
-     <a href="resources.html?subject=Biology#practice">Biology<span aria-hidden="true">&rarr;</span></a>
+    <div class="lab-books">
+     <a href="#grade-12/math">
+      <img src="images/form4-mathematics.png" width="465" height="659" alt="">
+      <strong>Math</strong><small>Tangent slope · Area under a line</small>
+      <span>Open lab <b aria-hidden="true">→</b></span>
+     </a>
+     <a href="#grade-12/physics">
+      <img src="images/form4-physics.png" width="465" height="659" alt="">
+      <strong>Physics</strong><small>Wave speed · Mirror reflection</small>
+      <span>Open lab <b aria-hidden="true">→</b></span>
+     </a>
+     <a href="#grade-12/chemistry">
+      <img src="images/form4-chemistry.png" width="465" height="659" alt="">
+      <strong>Chemistry</strong><small>Alkane chains · Reaction rate</small>
+      <span>Open lab <b aria-hidden="true">→</b></span>
+     </a>
+     <a href="#grade-12/biology">
+      <img src="images/form4-biology.png" width="465" height="659" alt="">
+      <strong>Biology</strong><small>Inheritance · DNA to RNA</small>
+      <span>Open lab <b aria-hidden="true">→</b></span>
+     </a>
     </div>
-    <h2 class="grade-upcoming">Coming soon</h2>
-    <ul class="grade-planned">
-     <li>Arabic</li>
-     <li>Business</li>
-     <li>English</li>
-     <li>Geography</li>
-     <li>History</li>
-     <li>Religion</li>
-     <li>Somali</li>
-     <li>Technology</li>
-    </ul>
+    <a class="back-grades" href="resources.html#practice">Form 4 exam practice →</a>
+    <div class="flex flex-col items-center justify-center py-14 px-6 w-full col-span-full" style="border:1px dashed #e4e4dc;background:#fff">
+      <div class="w-10 h-10 flex items-center justify-center mb-4" style="background:#ff660010;color:#ff6600">
+       <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0">
+        </path>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+        </path>
+       </svg>
+      </div>
+      <div class="text-[13.5px] font-semibold mb-1 text-center" style="color:#0c1810">
+       Coming Soon
+      </div>
+      <div class="text-[12.5px] text-center max-w-[320px]" style="color:#6b7a6e">
+       More Form 4 labs are on the way.
+      </div>
+     </div>
    </section>
+   <section class="grade-panel" id="experiment" hidden></section>
    <section class="grade-panel" id="grade-11" hidden>
     <a class="back-grades" href="#grades">&larr; All grades</a>
     <h1 tabindex="-1">Grade 11</h1>
-    <h2 class="grade-upcoming">Coming soon</h2>
-    <ul class="grade-planned">
-     <li>Arabic</li>
-     <li>Biology</li>
-     <li>Business</li>
-     <li>Chemistry</li>
-     <li>English</li>
-     <li>Geography</li>
-     <li>History</li>
-     <li>Mathematics</li>
-     <li>Physics</li>
-     <li>Religion</li>
-     <li>Somali</li>
-     <li>Technology</li>
-    </ul>
+    <div class="flex flex-col items-center justify-center py-14 px-6 w-full col-span-full" style="border:1px dashed #e4e4dc;background:#fff">
+      <div class="w-10 h-10 flex items-center justify-center mb-4" style="background:#ff660010;color:#ff6600">
+       <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0">
+        </path>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+        </path>
+       </svg>
+      </div>
+      <div class="text-[13.5px] font-semibold mb-1 text-center" style="color:#0c1810">
+       Coming Soon
+      </div>
+      <div class="text-[12.5px] text-center max-w-[320px]" style="color:#6b7a6e">
+       We’re preparing interactive labs for this grade. Explore Grade 12 while you wait.
+      </div>
+     </div>
    </section>
    <section class="grade-panel" id="grade-10" hidden>
     <a class="back-grades" href="#grades">&larr; All grades</a>
     <h1 tabindex="-1">Grade 10</h1>
-    <h2 class="grade-upcoming">Coming soon</h2>
-    <ul class="grade-planned">
-     <li>Arabic</li>
-     <li>Biology</li>
-     <li>Business</li>
-     <li>Chemistry</li>
-     <li>English</li>
-     <li>Geography</li>
-     <li>History</li>
-     <li>Mathematics</li>
-     <li>Physics</li>
-     <li>Religion</li>
-     <li>Somali</li>
-     <li>Technology</li>
-    </ul>
+    <div class="flex flex-col items-center justify-center py-14 px-6 w-full col-span-full" style="border:1px dashed #e4e4dc;background:#fff">
+      <div class="w-10 h-10 flex items-center justify-center mb-4" style="background:#ff660010;color:#ff6600">
+       <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0">
+        </path>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+        </path>
+       </svg>
+      </div>
+      <div class="text-[13.5px] font-semibold mb-1 text-center" style="color:#0c1810">
+       Coming Soon
+      </div>
+      <div class="text-[12.5px] text-center max-w-[320px]" style="color:#6b7a6e">
+       We’re preparing interactive labs for this grade. Explore Grade 12 while you wait.
+      </div>
+     </div>
    </section>
    <section class="grade-panel" id="grade-9" hidden>
     <a class="back-grades" href="#grades">&larr; All grades</a>
     <h1 tabindex="-1">Grade 9</h1>
-    <h2 class="grade-upcoming">Coming soon</h2>
-    <ul class="grade-planned">
-     <li>Arabic</li>
-     <li>Biology</li>
-     <li>Business</li>
-     <li>Chemistry</li>
-     <li>English</li>
-     <li>Geography</li>
-     <li>History</li>
-     <li>Mathematics</li>
-     <li>Physics</li>
-     <li>Religion</li>
-     <li>Somali</li>
-     <li>Technology</li>
-    </ul>
+    <div class="flex flex-col items-center justify-center py-14 px-6 w-full col-span-full" style="border:1px dashed #e4e4dc;background:#fff">
+      <div class="w-10 h-10 flex items-center justify-center mb-4" style="background:#ff660010;color:#ff6600">
+       <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0">
+        </path>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+        </path>
+       </svg>
+      </div>
+      <div class="text-[13.5px] font-semibold mb-1 text-center" style="color:#0c1810">
+       Coming Soon
+      </div>
+      <div class="text-[12.5px] text-center max-w-[320px]" style="color:#6b7a6e">
+       We’re preparing interactive labs for this grade. Explore Grade 12 while you wait.
+      </div>
+     </div>
    </section>
    <section class="grade-panel" id="grade-8" hidden>
     <a class="back-grades" href="#grades">&larr; All grades</a>
     <h1 tabindex="-1">Grade 8</h1>
-    <h2 class="grade-upcoming">Coming soon</h2>
-    <ul class="grade-planned">
-     <li>Somali</li>
-     <li>Arabic</li>
-     <li>Cilmi bulsho</li>
-     <li>English</li>
-     <li>Islamic</li>
-     <li>Mathematics</li>
-     <li>Science</li>
-     <li>Technology</li>
-    </ul>
+    <div class="flex flex-col items-center justify-center py-14 px-6 w-full col-span-full" style="border:1px dashed #e4e4dc;background:#fff">
+      <div class="w-10 h-10 flex items-center justify-center mb-4" style="background:#ff660010;color:#ff6600">
+       <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0">
+        </path>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+        </path>
+       </svg>
+      </div>
+      <div class="text-[13.5px] font-semibold mb-1 text-center" style="color:#0c1810">
+       Coming Soon
+      </div>
+      <div class="text-[12.5px] text-center max-w-[320px]" style="color:#6b7a6e">
+       Explore Grade 12 while we prepare interactive labs for this grade.
+      </div>
+     </div>
    </section>
    <section class="grade-panel" id="grade-7" hidden>
     <a class="back-grades" href="#grades">&larr; All grades</a>
     <h1 tabindex="-1">Grade 7</h1>
-    <h2 class="grade-upcoming">Coming soon</h2>
-    <ul class="grade-planned">
-     <li>Somali</li>
-     <li>Arabic</li>
-     <li>Cilmi bulsho</li>
-     <li>English</li>
-     <li>Islamic</li>
-     <li>Mathematics</li>
-     <li>Science</li>
-     <li>Technology</li>
-    </ul>
+    <div class="flex flex-col items-center justify-center py-14 px-6 w-full col-span-full" style="border:1px dashed #e4e4dc;background:#fff">
+      <div class="w-10 h-10 flex items-center justify-center mb-4" style="background:#ff660010;color:#ff6600">
+       <svg aria-hidden="true" class="lucide lucide-bell" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0">
+        </path>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+        </path>
+       </svg>
+      </div>
+      <div class="text-[13.5px] font-semibold mb-1 text-center" style="color:#0c1810">
+       Coming Soon
+      </div>
+      <div class="text-[12.5px] text-center max-w-[320px]" style="color:#6b7a6e">
+       Explore Grade 12 while we prepare interactive labs for this grade.
+      </div>
+     </div>
    </section>
   </div>
  </div>
