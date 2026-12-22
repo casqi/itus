@@ -166,7 +166,12 @@ function pythagorean(panel,heading){
     <div class="lab-switch"><button aria-pressed="true">Triangle</button><button aria-pressed="false">Rearrangement proof</button></div>
     <div class="uc-box uc-split">
       <figure class="uc-screen"><svg id="proof" viewBox="0 0 480 370" role="img" aria-label="Squares on the three sides of the triangle"></svg>
-      <figcaption></figcaption><small id="drag-hint" class="drag-hint">Drag any orange corner</small>
+      <figcaption class="pyth-live">
+        <strong id="pyth-test"></strong>
+        <span id="pyth-method"></span>
+        <span id="pyth-work"></span>
+        <strong id="pyth-result"></strong>
+      </figcaption><small id="drag-hint" class="drag-hint">Drag any orange corner</small>
       <button id="squares" class="primary" aria-pressed="false" aria-controls="proof">Show squares</button></figure>
       <div class="uc-info">
         <h3>Choose a triangle</h3>
@@ -316,7 +321,19 @@ function pythagorean(panel,heading){
     $('#squares').textContent=showSquares?'Hide squares':'Show squares'
     $('#squares').setAttribute('aria-pressed',showSquares)
     $('#drag-hint').hidden=proof
-    $('figcaption').textContent=!proof&&!showSquares?`a = ${a} · b = ${b} · c ${Number.isInteger(Math.sqrt(c2))?'=':'≈'} ${fmt(Math.sqrt(c2))}`:'a² + b² = '+fmt(a*a)+' + '+fmt(b*b)+' ≈ '+fmt(a*a+b*b)+'   ·   c² = '+fmt(c2)+'   ·   c '+(Number.isInteger(Math.sqrt(c2))?'= ':'≈ ')+fmt(Math.sqrt(c2))
+const sum=a*a+b*b,c=Math.sqrt(c2)
+    const right=t===90
+    const exact=Number.isInteger(a)&&Number.isInteger(b)
+    const relation=right?'=':t<90?'<':'>'
+    const numeric=right
+      ? `c² = ${a}² + ${b}² ${exact?'=':'≈'} ${fmt(sum)}`
+      : `c² = ${a}² + ${b}² − 2 × ${a} × ${b} × cos ${t}°`
+    $('#pyth-test').textContent=`C = ${t}° · c² ${relation} a² + b²`
+    $('#pyth-method').textContent=right?'Pythagorean theorem':'Cosine rule · c² = a² + b² − 2ab cos C'
+    $('#pyth-work').textContent=numeric
+    $('#pyth-result').textContent=right&&exact
+      ? `c = √${fmt(sum)} ${Number.isInteger(c)?'=':'≈'} ${fmt(c)}`
+      : `c² ≈ ${fmt(c2)} · c ≈ ${fmt(c)}`
     $('#verdict').textContent=proof?'The four triangles keep their shape. Compare the uncovered area at 0% and 100%. It changes from one square to two, with the same total area.':t===90?'Right angle · The two smaller areas add up exactly to c².':t<90?'Below 90°, c² is smaller than a² + b². Try the cosine rule below.':'Above 90°, c² is greater than a² + b². Use the cosine rule for these two sides and their included angle.'
   }
   function stop(){cancelAnimationFrame(frame);frame=0;play.textContent='Play proof'}
