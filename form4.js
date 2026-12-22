@@ -1,4 +1,45 @@
-function openLab(subject) {
+function mathMenu(panel,labs,unit,lesson) {
+  const chapters=[
+    ['Analytic Trigonometry',11,[0,1,2,3,4,5],[6,7,8,9]],
+    ['Complex Numbers',55,[]],
+    ['Probability',96,[]],
+    ['Statistics',150,[]],
+    ['Limits and Continuity',186,[]],
+    ['Differentiation',211,[10]],
+    ['Integration',258,[11]]
+  ]
+  const root='#grade-12/math'
+  const header=(url,back,title)=>`<a class="back-grades" href="${url}">← ${back}</a><h1 tabindex="-1">${title}</h1>`
+  function card(code,title,detail,url){
+    const body=`<small>${code}</small><strong>${title}</strong><span>${detail}</span>`
+    return url ? `<a href="${url}">${body}<b aria-hidden="true">→</b></a>` : `<div>${body}<em>Coming Soon</em></div>`
+  }
+  if(!unit){
+    panel.innerHTML=header('#grade-12','Grade 12','Math Lab')+
+      `<div class="math-grid">${chapters.map(([title,page,items],i)=>
+        card('Unit 0'+(i+1),title,'Page '+page,items.length?root+'/'+(i+1):null)).join('')}</div>`
+    return
+  }
+  const [name,page,items,tools=[]]=chapters[unit-1]
+  const base=root+'/'+unit
+  const all=items.concat(tools)
+  const code=n=>n<=items.length?`Lesson ${unit}.${n}`:`Tool ${n-items.length}`
+  if(lesson && lesson<=all.length){
+    const index=all[lesson-1]
+    return {index,heading:header(base,'Back to lessons',labs[index][0])+
+      `<p class="math-context">${name} · ${code(lesson)}</p>`}
+  }
+  const cards=(list,offset)=>list.map((index,i)=>{
+    const n=offset+i+1
+    return card(code(n),labs[index][0],offset?'Open tool':'Open simulation',base+'/'+n)
+  }).join('')
+  panel.innerHTML=header(root,'Math chapters',`Chapter ${unit} · ${name}`)+
+    `<p class="math-context">${unit===1?'Pages 11–54':'Page '+page} · ${items.length===1?'1 activity':items.length+' lessons'}</p>
+    <div class="math-grid">${cards(items,0)}</div>`+
+    (tools.length?`<h2 class="math-extra">Extra tools</h2><div class="math-grid math-tools">${cards(tools,items.length)}</div>`:'')
+}
+
+function openLab(subject,unit,lesson) {
   const panel = document.querySelector('#experiment')
   const orange = '#ff6600', blue = '#92a4ff'
   const line = (x,y,u,v,c=blue) => `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="3"/>`
@@ -81,19 +122,12 @@ function openLab(subject) {
   if (!Object.hasOwn(experiments,subject)) return false
   const math=subject==='math'
   const labs=math ? [...trigonometry({line,label,dot,orange,blue}),...experiments.math] : experiments[subject]
-  const menu=math ? `<div class="chapter-heading">
-      <h2>Chapter 1 · Analytic Trigonometry</h2><span>Pages 11–54 · 6 lessons</span>
-    </div>
-    <label class="lesson-picker">Choose a lesson
-      <select>${['Chapter 1','Extra tools','Calculus'].map((group,i)=>{
-        const from=[0,6,10][i],to=[6,10,12][i]
-        return '<optgroup label="'+group+'">'+labs.slice(from,to).map(([name],j)=>
-          '<option value="'+(from+j)+'">'+(i===0?'1.'+(j+1)+' · ':'')+name+'</option>').join('')+'</optgroup>'
-      }).join('')}</select>
-    </label><h3 class="lesson-name"></h3>` : `<div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>`
-  panel.innerHTML=`<a href="#grade-12" class="back-grades">← Grade 12</a>
+  const selection=math && mathMenu(panel,labs,unit,lesson)
+  if(math && !selection) return true
+  const header=math ? selection.heading : `<a href="#grade-12" class="back-grades">← Grade 12</a>
     <h1 tabindex="-1">${subject[0].toUpperCase()+subject.slice(1)} Lab</h1>
-    ${menu}
+    <div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>`
+  panel.innerHTML=header+`
     <div class="lab-bench"><figure><svg viewBox="0 0 400 250" aria-hidden="true"></svg><figcaption aria-live="polite"></figcaption></figure>
     <div class="lab-controls"><h2>Try it yourself</h2><p></p><div class="lab-fields"></div>
     <button class="lab-check">Check result</button> <button class="lab-reset">Reset</button>
@@ -103,11 +137,6 @@ function openLab(subject) {
   function start(index){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
     const [,task,controls,model,setup]=labs[index]
-    if(math){
-      get('.lesson-name').textContent=labs[index][0]
-      get('.chapter-heading h2').textContent=index<6?'Chapter 1 · Analytic Trigonometry':index<10?'Trigonometry · Extra tools':'Calculus'
-      get('.chapter-heading span').textContent=index<6?'Pages 11–54 · Lesson '+(index+1)+' of 6':'Form 4 · Math'
-    }
     get('p').textContent=task
     const fields=get('.lab-fields')
     fields.innerHTML=controls.map(([title,min,max,step,value])=>`<label>${title} ${
@@ -145,8 +174,7 @@ function openLab(subject) {
     get('.lab-reset').onclick=()=>start(index)
     update()
   }
-  if(math) get('.lesson-picker select').onchange=e=>start(Number(e.target.value))
   buttons.forEach((b,i)=>b.onclick=()=>start(i))
-  start(0)
+  start(math ? selection.index : 0)
   return true
 }

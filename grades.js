@@ -4,8 +4,8 @@ const homeTitle = document.title
 let previousGrade
 
 function showGrade() {
-  const route = location.hash.match(/^#grade-12\/([a-z]+)$/)
-  const active = route && openLab(route[1])
+  const route = location.hash.match(/^#grade-12\/([a-z]+)(?:\/([167])(?:\/(10|[1-9]))?)?$/)
+  const active = route && (route[1]==='math'||!route[2]) && openLab(route[1],Number(route[2]),Number(route[3]))
     ? document.getElementById('experiment')
     : panels.find(panel => panel.id.startsWith('grade-') && '#' + panel.id === location.hash)
   grades.hidden = Boolean(active)
