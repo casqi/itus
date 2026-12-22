@@ -542,3 +542,8 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 }
 @media(max-width:345px){.orbit-tools{gap:2px;padding-left:3px}.orbit-tools button[data-tool]{width:23px}}
 @media(min-width:561px) and (max-width:1000px){.orbit-field aside[data-pane=wave]{width:32%}}
+
+.orbit-point{position:absolute;top:0;left:0;pointer-events:none;user-select:none;white-space:nowrap;background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:0 3px 10px #06031124;padding:5px 9px;font-size:16px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.orbit-point b,.orbit-read #position b{display:inline-flex;align-items:center;vertical-align:middle;color:var(--cos);font-size:inherit}
+.orbit-point b+b,.orbit-read #position b+b{color:var(--sin)}
+@media(max-width:560px),(max-height:480px){.orbit-point{font-size:13px;padding:3px 6px}}

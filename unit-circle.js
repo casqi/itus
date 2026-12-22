@@ -82,12 +82,13 @@ function unitCircle(panel,heading){
           <div class="unit-options"><button data-unit="deg">By degree</button><button data-unit="rad">By radian</button></div>
           <div id="presets"></div>
           <label><input type="checkbox" id="marks"> Angle marks</label>
-          <label><input type="checkbox" id="coords" checked> Coordinates</label>
+          <label><input type="checkbox" id="coords" checked> Coordinates (cos θ, sin θ)</label>
           <label><input type="checkbox" id="arc-length"> Show radian arc</label>
         </div>
       </div>
       <div class="orbit-field">
         <svg id="circle" role="img" aria-label="Unit circle"></svg>
+        <div class="orbit-point" aria-hidden="true" hidden></div>
         <div class="orbit-read"><b id="reading"></b><span id="position"></span><span id="where"></span></div>
         <div class="orbit-zoom">${tool('pan','Pan')}<button aria-label="Zoom in" data-zoom="1.2">+</button><button aria-label="Zoom out" data-zoom="0.8333333333">−</button><button id="orbit-fit">Fit</button></div>
         <div class="orbit-proof" hidden><b>sin² θ + cos² θ = 1</b><span></span><div><i></i></div></div>
@@ -315,12 +316,48 @@ function unitCircle(panel,heading){
       '<path id="wave-cursor" stroke="var(--muted)"/><g id="wave-points"></g>'
     $('[data-pane="wave"] header').innerHTML='Waves '+shown.map(({k})=>'<span style="color:var(--'+k+')">'+k+'</span>').join(' · ')
   }
+  const pointLabel=$('.orbit-point')
+  const obstacles=all('.orbit-read,.orbit-zoom,.orbit-proof,.orbit-rad,.orbit-note,[data-pane]')
+  function placeCoordinates(px,py,marks){
+    pointLabel.hidden=px<0||px>w||py<0||py>h
+    if(pointLabel.hidden)return
+    const width=pointLabel.offsetWidth,height=pointLabel.offsetHeight
+    const boxes=obstacles.filter(el=>!el.hidden).map(el=>
+      [el.offsetLeft,el.offsetTop,el.offsetWidth,el.offsetHeight])
+    let best=Infinity,left,top
+    // Try nearby positions first, keeping the point and angle marks clear.
+    for(const gap of [20,40]){
+      for(const [sx,sy] of [[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,-1],[1,1],[-1,1]]){
+        const l=Math.max(3,Math.min(w-width-3,px-width/2+sx*(width/2+gap)))
+        const t=Math.max(3,Math.min(h-height-3,py-height/2+sy*(height/2+gap)))
+        const distance=(x,y)=>Math.hypot(Math.max(l-x,0,x-l-width),Math.max(t-y,0,y-t-height))
+        const d=distance(px,py)
+        if(d<17)continue
+        let cost=d+Math.hypot(l+width/2-px,t+height/2-py)*.2
+        for(const [x,y,bw,bh] of boxes){
+          if(l<x+bw&&l+width>x&&t<y+bh&&t+height>y)cost+=500
+        }
+        for(const [x,y] of marks)if(distance(x,y)<14)cost+=100
+        if(distance(cx,cy)<22)cost+=80
+        for(let i=1;i<8;i++)if(distance(cx+(px-cx)*i/8,cy+(py-cy)*i/8)<6)cost+=15
+        if(cost<best){best=cost;left=l;top=t}
+      }
+    }
+    pointLabel.style.transform='translate('+Math.round(left)+'px,'+Math.round(top)+'px)'
+  }
   function draw(){
-    w=graph.clientWidth;h=graph.clientHeight
-    if(!w||!h)return
     const t=mod(a),u=rad(t),clean=n=>Math.abs(n)<1e-12?0:n
     const x=clean(Math.cos(u)),y=clean(Math.sin(u))
     const vals=[x,y,x?y/x:NaN,x?1/x:NaN,y?x/y:NaN,y?1/y:NaN]
+    const exact=exactValues[Math.min(t%180,180-t%180)]
+    const values=vals.map((v,i)=>displayValue(v,has('exact')&&exact?.[i]))
+    trig.forEach((button,i)=>{
+      const value=button.querySelector('strong')
+      const html=values[i]
+      if(value.innerHTML!==html)value.innerHTML=html
+    })
+    w=graph.clientWidth;h=graph.clientHeight
+    if(!w||!h)return
     if(has('guide')){
       for(const [id,i] of [['tan',2],['cot',4]]){
         $('#'+id+'-proof').textContent=Number.isFinite(vals[i])?'1 + '+fixed(vals[i]**2)+' = '+fixed(vals[i+1]**2):'Undefined at this angle'
@@ -343,11 +380,13 @@ function unitCircle(panel,heading){
     let svg=line(-w/r-10,0,w/r+10,0,'axis',1.4)+line(0,-h/r-10,0,h/r+10,'axis',1.4)
     svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" stroke="var(--ring)" stroke-width="2.4" fill="var(--cos)" fill-opacity=".045"/>`
     const marks=$('#marks').checked
+    const markPositions=[]
     let targets='',markLabels=''
     for(const m of presets.slice(0,-1)){
       const c=Math.cos(rad(m)),s=Math.sin(rad(m))
       if(!marks&&m%90)continue
       const f=1+(marks?20:16)/r
+      markPositions.push([X(c*f),Y(s*f)],[X(c),Y(s)])
       const selected=marks&&Math.abs(t-m)<1e-7
       if(marks)targets+='<line data-mark="'+m+'" x1="'+X(c)+'" y1="'+Y(s)+'" x2="'+X(c*f)+'" y2="'+Y(s*f)+'" stroke="transparent" stroke-width="'+Math.min(28,r*.25)+'" stroke-linecap="round" style="cursor:pointer"/>'
       svg+=dot(c,s,selected?'tan':'ring',marks?4:3)
@@ -432,21 +471,22 @@ function unitCircle(panel,heading){
     svg+=dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
     graph.innerHTML=svg+markLabels+targets
     const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
-    const exact=exactValues[Math.min(t%180,180-t%180)]
     const reading=exact?fixed(a)+'° = '+pi(a)+' rad':label
     $('#reading').textContent='θ = '+reading
-    $('#position').textContent=$('#coords').checked?'P ('+fixed(x)+', '+fixed(y)+')':''
+    const showCoords=$('#coords').checked
+    const pair=showCoords?'(<b>'+values[0]+'</b>, <b>'+values[1]+'</b>)':''
+    if(pointLabel.innerHTML!==pair){
+      pointLabel.innerHTML=pair
+      $('#position').innerHTML=showCoords?'P '+pair:''
+    }
+    pointLabel.hidden=!showCoords
     $('#where').textContent=(t%90?'Quadrant '+['I','II','III','IV'][Math.floor(t/90)]:t%180?'Vertical axis':'Horizontal axis')+' · '+fixed(a/360)+' turns'
-    graph.setAttribute('aria-label','Unit circle, '+reading+', x '+fixed(x)+', y '+fixed(y))
-    trig.forEach((button,i)=>{
-      const value=button.querySelector('strong')
-      const html=displayValue(vals[i],has('exact')&&exact?.[i])
-      if(value.innerHTML!==html)value.innerHTML=html
-    })
+    graph.setAttribute('aria-label','Unit circle, '+reading+(showCoords?', '+$('#position').textContent:''))
     const bad=functions.filter((k,i)=>has(k)&&!Number.isFinite(vals[i]))
     const note=$('.orbit-note')
     note.hidden=!bad.length
     note.textContent=bad.join(' and ')+' undefined · tangent parallel to the '+(x?'y':'x')+'-axis'
+    if(showCoords)placeCoordinates(X(x),Y(y),markPositions)
     if(document.activeElement!==degrees)degrees.value=radians?pi(a):+a.toFixed(3)
     angle.setAttribute('aria-valuetext',label)
     angle.value=a-turn
@@ -555,7 +595,7 @@ function unitCircle(panel,heading){
       el.classList.add('orbit-loose')
       const b=el.offsetParent.getBoundingClientRect()
       position(el,start[2]+x-b.left,start[3]+y-b.top)
-      if(el.dataset.pane==='wave')draw()
+      if(el.dataset.pane)draw()
     }
     handle.onlostpointercapture=()=>{start=null}
     handle.addEventListener('click',e=>{
