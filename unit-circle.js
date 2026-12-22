@@ -184,7 +184,7 @@ function specialTriangles(panel){
     const color=(side,word)=>`<b style="color:${colors[side]}">${word}</b>`
     button.innerHTML=`<strong>${key[0]}${color(n,n)}${color(d,d)} · ${fn} θ</strong>
       <span>${color(n,names[n])} / ${color(d,names[d])}</span><span class="working"></span><span class="answer"></span>`
-    button.onclick=()=>{active=active===i?null:i;draw()}
+    button.onclick=()=>{active=i;draw()}
     $('#special-values').append(button)
     return button
   })
@@ -219,6 +219,7 @@ function specialTriangles(panel){
       text(cx,cy+24,`${key==='O'?'sin':'cos'} θ × ${value(length)} ≈ ${value(lengths[key])}`,colors[key],16)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
     const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
+    graph.classList.toggle('ratio-active',active!==null)
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
       (right?activeArc:'')+
       side(base,[x0,y0],[x,y0],leg(base,(x0+x)/2,y0+35))+

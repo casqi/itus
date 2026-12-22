@@ -145,3 +145,21 @@
  #special-values .working{grid-column:2;grid-row:2}
  .special-reference button{min-width:0}
 }
+
+/* Keep one pulse on the SVG so redrawing its sides never restarts it. */
+@property --ratio-pulse{
+  syntax:"<number>";
+  inherits:true;
+  initial-value:1;
+}
+@media(prefers-reduced-motion:no-preference){
+  #demo.ratio-active{animation:ratio-pulse 1.8s ease-in-out infinite}
+  #demo [data-lit=true] > path{
+    stroke-opacity:var(--ratio-pulse,1);
+    stroke-width:calc(4px + 7px * var(--ratio-pulse,1));
+  }
+  @keyframes ratio-pulse{
+    0%,100%{--ratio-pulse:1}
+    50%{--ratio-pulse:.48}
+  }
+}
