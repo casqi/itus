@@ -511,3 +511,14 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-field .orbit-math{color:var(--cot);font-weight:800}
 .orbit-field [data-highlight]{opacity:var(--ratio-pulse,1)}
 @media(prefers-reduced-motion:no-preference){.orbit-field{animation:ratio-pulse 1.6s ease-in-out infinite}}
+
+.orbit-menu{position:absolute;grid-area:auto;z-index:14;width:min(252px,95%);max-height:calc(100% - 64px);overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--rule);border-radius:14px;padding:10px;box-shadow:0 12px 28px #06031166}
+.orbit-menu>div:first-child,.orbit-menu label{display:flex;align-items:center;gap:8px;padding:4px}
+.orbit-menu label{min-height:36px;font-weight:800;font-size:14px;cursor:pointer}
+.orbit-menu label:hover{background:var(--rule);border-radius:8px}
+.orbit-menu label b,.orbit-menu [data-pick=all]{margin-left:auto}
+.orbit-menu input{width:17px;height:17px;accent-color:currentColor;color:inherit}
+.orbit-stage .orbit-menu button{font-size:13px;height:30px;padding:4px 8px;background:var(--stage)}
+.orbit-tools [aria-expanded=true]{outline:2px solid var(--tan)}
+.orbit-tools [data-tool=six]::after{content:'▾';font-size:11px;display:none}
+@media(max-width:1130px){.orbit-tools [data-tool=six]::after{display:inline}.orbit-tools [data-tool=six]{gap:0}}
