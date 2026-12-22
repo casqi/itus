@@ -45,6 +45,10 @@ function triangleTypes(panel,heading){
         <p id="side-explain"></p>
         <h3>By angles</h3><div class="type-samples">${examples.map(example).slice(3).join('')}</div>
         <p id="angle-explain"></p>
+        <div class="type-adjust" role="group" aria-label="Adjust triangle">
+          <h3>Adjust triangle</h3>
+          <div class="type-sliders"></div>
+        </div>
       </div>
       <div class="type-solver">
         <label>Solving mode<select>
@@ -63,10 +67,45 @@ function triangleTypes(panel,heading){
   const $=s=>root.querySelector(s)
   const modes={SSA:'abA',SSS:'abc',SAS:'aCb',ASA:'AcB'}
   const mode=$('select'),message=$('[role=status]')
-  const fields=()=>[...root.querySelectorAll('input')]
+  const fields=()=>[...root.querySelectorAll('.type-inputs input')]
   const stats=[...root.querySelectorAll('.type-stats strong')]
   let current,alternate=null
   const cards=[...root.querySelectorAll('[data-type]')]
+  const sliders=[...'aAbBcC'].map(key=>{
+    const angle=key===key.toUpperCase()
+    const label=document.createElement('label')
+    const name=(angle?'Angle ':'Side ')+key
+    label.innerHTML='<span>'+name+'</span><output></output><input type="range" aria-label="'+name+'">'
+    $('.type-sliders').append(label)
+    const input=label.querySelector('input')
+    input.oninput=()=>{
+      const sides=[current.a,current.b,current.c]
+      const i='abc'.indexOf(key.toLowerCase())
+      const u=sides[(i+1)%3],v=sides[(i+2)%3]
+      const n=input.valueAsNumber
+      // A changed angle keeps its two adjacent sides fixed.
+      sides[i]=angle?Math.hypot(u-v*Math.cos(rad(n)),v*sin(n)):n
+      const [a,b,c]=sides
+      const cosine=(a*a+b*b-c*c)/(2*a*b)
+      if(cosine>-1&&cosine<1)display(a,b,deg(Math.acos(cosine)))
+    }
+    return {input,angle,key,output:label.querySelector('output')}
+  })
+  function syncSliders(sides,rounded){
+    for(const {input,angle,key,output} of sliders){
+      const i='abc'.indexOf(key.toLowerCase())
+      const u=sides[(i+1)%3],v=sides[(i+2)%3]
+      const lower=Math.abs(u-v),upper=u+v
+      // Leave the endpoints open so no side can flatten the triangle.
+      const step=10**(Math.floor(Math.log10(Math.min(u,v)))-2)
+      input.min=angle?1:Math.min(sides[i],(Math.floor(lower/step)+1)*step)
+      input.max=angle?179:Math.max(sides[i],(Math.ceil(upper/step)-1)*step)
+      input.step=angle?0.1:'any'
+      input.value=current[key]
+      output.textContent=angle?rounded[i]+'°':String(+sides[i].toPrecision(4))
+      input.setAttribute('aria-valuetext',output.textContent)
+    }
+  }
   function highlight(group,index){
     if(cards[index].getAttribute('aria-pressed')==='true')return
     $(group?'#angle-explain':'#side-explain').textContent=examples[index][4]
@@ -107,6 +146,7 @@ function triangleTypes(panel,heading){
     const byAngle=equal(largest,90)?4:largest>90?5:3
     $('#type-graph').ariaLabel=examples[byAngle][0]+' '+examples[bySide][0].toLowerCase()+' triangle'
     const rounded=displayAngles(angles)
+    syncSliders(sides,rounded)
     draw(a,b,C,false,{A:rounded[0],B:rounded[1],C:rounded[2]})
     $('.angle-total strong').textContent=rounded.join('° + ')+'° = 180°'
     highlight(0,bySide)

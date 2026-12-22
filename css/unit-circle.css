@@ -338,3 +338,10 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
 .uc .pair-factor button{width:32px;height:32px;padding:0;font-size:20px;line-height:1;background:#18143b;border-color:#788bff88}
 #pair-factor{width:4em;min-width:0;padding:4px;text-align:center;color:white;background:#18143b;border:1px solid #788bff88;border-radius:6px;font:inherit;appearance:textfield}
 #pair-factor::-webkit-inner-spin-button,#pair-factor::-webkit-outer-spin-button{appearance:none;margin:0}
+
+.type-adjust{border-top:1px solid var(--border);padding-top:14px}
+.type-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin-top:12px}
+.type-sliders label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px;font-size:14px;font-weight:800}
+.type-sliders output{color:var(--accent);font-variant-numeric:tabular-nums}
+.type-sliders input{grid-column:1/-1;min-width:0;margin:0}
+@media(max-width:480px){.type-sliders{gap:6px 12px}.type-sliders label{font-size:12px}}
