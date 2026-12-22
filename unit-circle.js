@@ -84,6 +84,7 @@ function unitCircle(panel,heading){
           <div id="presets"></div>
           <label><input type="checkbox" id="marks"> Angle marks</label>
           <label><input type="checkbox" id="coords" checked> Coordinates (cos θ, sin θ)</label>
+          <label><input type="checkbox" id="wait-play"> Wait for Play after 5 s</label>
           <label><input type="checkbox" id="arc-length"> Show radian arc</label>
         </div>
       </div>
@@ -91,14 +92,14 @@ function unitCircle(panel,heading){
         <svg id="circle" role="img" aria-label="Unit circle"></svg>
         <div class="orbit-flash" aria-hidden="true"></div>
         <div class="orbit-point" aria-hidden="true" hidden></div>
-        <div class="orbit-read"><b id="reading"></b><span id="position"></span><span id="where"></span></div>
+        <div class="orbit-read"><b id="reading"></b><span id="position"></span><span id="where"><span id="resume-time"></span><span id="turn-info"></span></span></div>
         <div class="orbit-zoom">${tool('pan','Pan')}<button aria-label="Zoom in" data-zoom="1.2">+</button><button aria-label="Zoom out" data-zoom="0.8333333333">−</button><button id="orbit-fit">Fit</button></div>
         <div class="orbit-proof" hidden><b>sin² θ + cos² θ = 1</b><span></span><div><i></i></div></div>
         <div class="orbit-rad" hidden><button id="bend">Wrap 1 radian</button><span></span></div>
         <div class="orbit-note" role="status" hidden></div>
         <aside data-pane="guide" hidden><header>Explore the circle</header>
           <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose degrees or radians in Angles and enter a value such as 45 or π/4.</p>
-          <p><b>Auto-pause</b> · Turn on the pause icon beside Play to stop at each special angle with exact values and coordinates. Tap Play to reach the next one.</p>
+          <p><b>Auto-pause</b> · Use the pause icon beside Play to stop for five seconds at each special angle. Tap Play to continue early. To stay paused, select Wait for Play in Angles.</p>
           <p><b>Exact values</b> · Tap a special angle for fractions and square roots. Use the √ icon to switch to decimals.</p>
           <p><b>Radians</b> · Select Show radian arc in Angles to wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
           <p><b>Shadows</b> · Turn on Light for both shadows. Choose X or Y in Shadows for a single projection. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
@@ -269,7 +270,13 @@ function unitCircle(panel,heading){
       return mod(to)===v||(continuous&&gap>0&&gap<=distance+1e-8)
     })
     if(hit===undefined)return
-    flashPoint()
+    if(!frame&&presets.includes(mod(to))){
+      pulse?.cancel()
+      pulse=null
+      if(!reducedMotion.matches){
+        pulse=flash.animate([{opacity:1},{opacity:.35},{opacity:1}],{duration:1000,iterations:5,easing:'ease-in-out'})
+      }
+    }else flashPoint()
     if(!audio||from===to)return
     const now=audio.currentTime,wall=performance.now()
     if(wall-lastTone<65)return
@@ -290,7 +297,7 @@ function unitCircle(panel,heading){
       b.querySelector('span').textContent=tools[key]+' · '+count+' ▾'
       b.title=tools[key]+' · '+count+' selected'
     }
-    $('[data-tool="autoPause"]').title=has('autoPause')?'Turn off auto-pause':'Pause at each special angle'
+    $('[data-tool="autoPause"]').title=has('autoPause')?'Turn off auto-pause':'Pause for 5 seconds at each special angle'
     soundButton.title=has('sound')?'Mute special angle chimes':'Play special angle chimes'
 
     for(const button of actions){
@@ -428,7 +435,8 @@ function unitCircle(panel,heading){
       if(Math.abs(x)*r>31)svg+=text(x/2,a1/2,'cos²','cos')
       if(Math.abs(y)*r>31)svg+=text(x+a2/2,y/2,'sin²','sin')
       svg+=text((x+b)/2,(y+c)/2,'1','tan')
-      $('.orbit-proof span').textContent=fixed(y*y)+' + '+fixed(x*x)+' = 1'
+      const square=n=>has('exact')&&exact?['0','1/4','1/2','3/4','1'][Math.round(n*n*4)]:fixed(n*n)
+      $('.orbit-proof span').textContent=square(y)+' + '+square(x)+' = 1'
       $('.orbit-proof i').style.width=(y*y*100)+'%'
     }
     if(has('cos'))svg+=line(x,y,x,0,'cos',2,'5 5')
@@ -506,7 +514,7 @@ function unitCircle(panel,heading){
       $('#position').innerHTML=showCoords?'P '+pair:''
     }
     pointLabel.hidden=!showCoords
-    $('#where').textContent=(t%90?'Quadrant '+['I','II','III','IV'][Math.floor(t/90)]:t%180?'Vertical axis':'Horizontal axis')+' · '+fixed(a/360)+' turns'
+    $('#turn-info').textContent=(t%90?'Quadrant '+['I','II','III','IV'][Math.floor(t/90)]:t%180?'Vertical axis':'Horizontal axis')+' · '+fixed(a/360)+' turns'
     graph.setAttribute('aria-label','Unit circle, '+reading+(showCoords?', '+$('#position').textContent:''))
     const bad=functions.filter((k,i)=>has(k)&&!Number.isFinite(vals[i]))
     const note=$('.orbit-note')
@@ -527,13 +535,38 @@ function unitCircle(panel,heading){
   }
   function update(next,keepTurn=false,continuous=false){
     if(!Number.isFinite(next))return
+    if(next!==a&&pulse?.effect.getTiming().iterations===5)pulse.cancel()
     signalAngle(a,next,continuous)
     a=next
     if(!keepTurn)turn=360*Math.floor(a/360)
     $('.uc-practice [role=status]').textContent=''
     draw()
   }
+  const countdown=$('#resume-time'),waitForPlay=$('#wait-play')
+  let holdTimer=null
+  function clearHold(){
+    clearInterval(holdTimer)
+    holdTimer=null
+    countdown.textContent=''
+  }
+  function holdAngle(){
+    const until=performance.now()+5000
+    function refresh(){
+      if(!graph.isConnected||panel.hidden){clearHold();return}
+      const remaining=Math.ceil((until-performance.now())/1000)
+      if(remaining<=0){
+        clearHold()
+        if(!waitForPlay.checked)run(false)
+      }else{
+        const message=(waitForPlay.checked?'Paused':'Resumes in '+remaining+' s')+' · '
+        if(countdown.textContent!==message)countdown.textContent=message
+      }
+    }
+    holdTimer=setInterval(refresh,50)
+    refresh()
+  }
   function stop(){
+    clearHold()
     cancelAnimationFrame(frame)
     frame=0;bend=null
     $('#play').textContent='Play'
@@ -564,6 +597,7 @@ function unitCircle(panel,heading){
           if(direction*(next-target)>=0){
             stop()
             update(target,false,true)
+            holdAngle()
             return
           }
         }
@@ -648,6 +682,7 @@ function unitCircle(panel,heading){
   panes.forEach(p=>movable(p,p.querySelector('header')))
   function reset(){
     pulse?.cancel()
+    waitForPlay.checked=false
     stop();soundOff();showMenu(false);state.clear();put('exact',true);focus=null;a=30;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
     $('#marks').checked=true;$('#coords').checked=true
     speed.value=1;speed.oninput()
@@ -668,10 +703,7 @@ function unitCircle(panel,heading){
         else enableSound()
       }else if(k==='autoPause'){
         put(k,!has(k))
-        if(has(k)){
-          put('exact',true)
-          $('#coords').checked=true
-        }
+        if(!has(k)&&holdTimer!==null)run(false)
       }else if(k==='light'){
         const on=!has('cos')&&!has('sin')
         put('cos',on);put('sin',on)
@@ -729,7 +761,7 @@ function unitCircle(panel,heading){
   waves.onpointermove=e=>{if(waves.hasPointerCapture(e.pointerId))seek(e)}
   new ResizeObserver(()=>{
     if(!menu.hidden)showMenu(true)
-    if(!graph.isConnected)soundOff()
+    if(!graph.isConnected){clearHold();soundOff()}
     for(const el of moved)if(el.offsetWidth)position(el,el.offsetLeft,el.offsetTop)
     draw()
   }).observe(graph)
