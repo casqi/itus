@@ -402,8 +402,8 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .types){max-width:none}
 /* Tool 3 — Unit Circle Explorer */
 main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 #experiment:has(.orbit){padding-top:12px}
-.orbit{--stage:#09061b;--panel:#18143b;--axis:#535577;--ring:#9099df;--muted:#b7bbde;--fg:white;--cos:#679aff;--sin:#c18aff;--tan:#ff9848;--sec:#85e44f;--cot:#28e3ef;--csc:#ff72ac;--radius:#f6f4ff;--rule:#788bff45}
-.white .orbit{--stage:#fbfbff;--panel:#eeefff;--axis:#a2abce;--ring:#5759a4;--muted:#4d567d;--fg:#18143b;--cos:#164bce;--sin:#7b25bc;--tan:#ab4100;--sec:#397500;--cot:#006e80;--csc:#bb125d;--radius:#18143b}
+.orbit{--sun:#ffdb76;--stage:#09061b;--panel:#18143b;--axis:#535577;--ring:#9099df;--muted:#b7bbde;--fg:white;--cos:#679aff;--sin:#c18aff;--tan:#ff9848;--sec:#85e44f;--cot:#28e3ef;--csc:#ff72ac;--radius:#f6f4ff;--rule:#788bff45}
+.white .orbit{--sun:#bc7800;--stage:#fbfbff;--panel:#eeefff;--axis:#a2abce;--ring:#5759a4;--muted:#4d567d;--fg:#18143b;--cos:#164bce;--sin:#7b25bc;--tan:#ab4100;--sec:#397500;--cot:#006e80;--csc:#bb125d;--radius:#18143b}
 .orbit #free{position:relative}
 .orbit #free .orbit-stage{display:grid;grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto auto;height:clamp(610px,80dvh,980px);background:var(--stage);color:var(--fg);padding:0;overflow:hidden}
 .orbit #free:is(:fullscreen,.sim-overlay) .orbit-stage{height:100dvh}
@@ -554,7 +554,7 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-point b+b,.orbit-read #position b+b{color:var(--sin)}
 @media(max-width:560px),(max-height:480px){.orbit-point{font-size:13px;padding:3px 6px}}
 
-.orbit-flash{position:absolute;pointer-events:none;width:28px;height:28px;box-sizing:border-box;margin:-14px 0 0 -14px;border:5px solid #ff0015;border-radius:50%;box-shadow:0 0 4px 1px #ff0015,0 0 14px 3px #ff00159c;opacity:0}
+.orbit-flash{position:absolute;pointer-events:none;width:38px;height:38px;box-sizing:border-box;margin:-19px 0 0 -19px;border:5px solid #ff0015;border-radius:50%;box-shadow:0 0 4px 1px #ff0015,0 0 14px 3px #ff00159c;opacity:0}
 @media(prefers-reduced-motion:reduce){.orbit-flash.at-special{opacity:1}}
 
 .orbit #resume-time{color:var(--tan);font-weight:900;font-size:1.15em;font-variant-numeric:tabular-nums}
@@ -567,13 +567,24 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
     0 0 calc(14px * var(--ratio-pulse)) color-mix(in srgb,var(--tone) calc(80% * var(--ratio-pulse)),transparent);
 }
 
-.orbit-root{display:inline-flex;align-items:stretch;white-space:nowrap;vertical-align:middle}
-.orbit-root>span:first-child{width:.84em;overflow:hidden;text-indent:-3em;background:currentColor;clip-path:polygon(0 58%,25% 52%,50% 80%,91% 0,100% 0,55% 100%,21% 59%,0 63%)}
-.orbit-root .orbit-fraction{border-top:1px solid currentColor;padding-top:2px;font-size:.9em}
 .orbit-fraction{white-space:nowrap}
 .orbit-math .orbit-fraction{vertical-align:middle}
-@media(max-width:720px),(max-height:500px){
- .expanded-roots .orbit-values button{flex-direction:column;gap:1px;padding:2px}
- .expanded-roots .orbit-point{font-size:12px}
- .expanded-roots #position{font-size:11px}
+
+.reference-view .orbit-flash{z-index:0}
+.reference-view #circle{position:relative;z-index:1}
+.reference-view .orbit-read,.reference-view .orbit-point{z-index:2}
+@media(max-width:400px),(max-height:460px){
+ .reference-view [data-reference] text{stroke-width:1.6px}
+ .reference-view .orbit-flash{width:32px;height:32px;margin:-16px 0 0 -16px;border-width:4px}
+}
+
+.orbit-values button[data-fn]{display:flex;flex-flow:row wrap;align-content:center;column-gap:6px;min-height:70px;line-height:1.15}
+.orbit-values .orbit-equation{font-variant-numeric:tabular-nums;white-space:nowrap}
+.orbit-values button[data-fn] small{flex-basis:100%}
+@media(max-width:1130px){
+ .orbit-values button[data-fn]{min-height:75px;column-gap:4px;padding:4px 1px}
+}
+@media(max-width:720px),(max-height:520px) and (orientation:landscape){
+ .orbit-values button[data-fn]{min-height:49px;column-gap:3px;padding:2px 1px;row-gap:1px}
+ .orbit-values .orbit-equation{font-size:clamp(10px,2.8vw,12px)}
 }

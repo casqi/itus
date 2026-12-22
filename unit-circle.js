@@ -51,12 +51,11 @@ function angleGraphics(){
 }
 
 function unitCircle(panel,heading){
-  const holdSeconds=15
+  const holdSeconds=7
   const presets=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360]
   const functions=['cos','sin','tan','sec','cot','csc']
   const formulas=['x','y','sin / cos','1 / cos','cos / sin','1 / sin']
   const icons={
-    shadows:'M4 3v17h17M4 9h3m3 0h2m4 4v2m0 3v2M14 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 20 14 10',
     autoPause:'M9 9v6m6-6v6M12 2a10 10 0 1 0 10 10M17 5h4m-2-2v4',
     exact:'M2 9h3l3 9L13 4h9M14 12h7m-7 5h7',
     light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -72,7 +71,7 @@ function unitCircle(panel,heading){
     pan:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3'
   }
   const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
-  const tools={angles:'Angles',exact:'Exact',light:'Light',shadows:'Shadows',sound:'Sound',tri:'Triangle',squares:'Squares',six:'Trig',wave:'Waves',guide:'Guide'}
+  const tools={angles:'Angles',exact:'Exact',light:'Light',sound:'Sound',tri:'Triangle',squares:'Squares',six:'Trig',wave:'Waves',guide:'Guide'}
   const tool=(k,name)=>`<button type="button" data-tool="${k}" title="${name}" aria-label="${name}">${icon(k)}<span>${name}</span></button>`
   panel.innerHTML=heading+`<div class="uc orbit">
     <section id="free" class="uc-box"><div class="orbit-stage">
@@ -83,6 +82,7 @@ function unitCircle(panel,heading){
         <div id="angle-options" hidden>
           <div class="unit-options"><button data-unit="deg">By degree</button><button data-unit="rad">By radian</button></div>
           <div id="presets"></div>
+          <label><input type="checkbox" id="reference" checked> All angle values</label>
           <label><input type="checkbox" id="marks"> Angle marks</label>
           <label><input type="checkbox" id="coords" checked> Coordinates (cos θ, sin θ)</label>
           <label><input type="checkbox" id="wait-play"> Wait for Play after ${holdSeconds} s</label>
@@ -101,9 +101,10 @@ function unitCircle(panel,heading){
         <aside data-pane="guide" hidden><header>Explore the circle</header>
           <p>Start at (1, 0). Drag the dot counterclockwise for positive angles or clockwise for negative angles. Keep going past a full turn. Tap a marked angle to snap to it. Choose degrees or radians in Angles and enter a value such as 45 or π/4.</p>
           <p><b>Auto-pause</b> · Use the pause icon beside Play to stop for ${holdSeconds} seconds at each special angle. Tap Play to continue early. To stay paused, select Wait for Play in Angles.</p>
-          <p><b>Exact values</b> · Turn √ on for fractions and radicals, or off for decimals. At 45°, cos θ = √2/2. For other angles we can use cos² θ = (1 + cos 2θ)/2 and sin² θ = (1 − cos 2θ)/2. The quadrant determines the sign of each root.</p>
+          <p><b>All angle values</b> · Read degrees near the rim, radians in blue and (cos θ, sin θ) outside. Turn off extra lines to see the full chart.</p>
+          <p><b>Radicals</b> · Drag the dot to snap to special angles. At 45°, cos θ = sin θ = √2/2. Switch to Decimals for free movement. During playback, values between special angles are shown as decimals.</p>
           <p><b>Radians</b> · Select Show radian arc in Angles to wrap one radius along the rim. On this circle, signed arc length equals θ in radians. A complete turn is 2π.</p>
-          <p><b>Shadows</b> · Turn on Light for both shadows. Choose X or Y in Shadows for a single projection. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
+          <p><b>Light</b> · Choose X shadow, Y shadow or both. Select None to hide both lights. Use Waves to graph sine, cosine or tangent independently. The vertical beam gives x = cos θ. The horizontal beam gives y = sin θ. Left and down are negative.</p>
           <p><b>Triangle</b> · The legs have lengths |cos θ| and |sin θ|. The radius is always 1. Turn on Squares to compare their areas.</p>
           <p><b>Trig</b> · The tangent through P is perpendicular to OP. It meets the axes at X = (sec θ, 0) and Y = (0, csc θ). PX has length |tan θ| and PY has length |cot θ|. Values below use signs.</p>
           <p>1 + tan² θ = sec² θ<br><span class="orbit-math" id="tan-proof"></span><br>1 + cot² θ = csc² θ<br><span class="orbit-math" id="cot-proof"></span></p>
@@ -111,7 +112,7 @@ function unitCircle(panel,heading){
         </aside>
         <aside data-pane="wave" hidden><header>Trig waves</header><svg id="waves" viewBox="0 0 420 148"></svg></aside>
       </div>
-      <div class="orbit-values">${functions.map((k,i)=>`<button data-fn="${k}" style="--tone:var(--${k})"><span>${k} θ</span><strong></strong><small>${formulas[i]}</small></button>`).join('')}</div>
+      <div class="orbit-values">${functions.map((k,i)=>`<button data-fn="${k}" style="--tone:var(--${k})"><span class="orbit-equation"></span><strong></strong><small>${formulas[i]}</small></button>`).join('')}</div>
       <div class="orbit-controls">
         <button id="play" class="primary">Play</button>${tool('autoPause','Auto-pause')}${tool('reverse','Reverse')}
         <label class="angle-entry">θ <input id="degrees" type="text" aria-label="Angle in degrees" autocomplete="off" spellcheck="false"></label>
@@ -152,16 +153,16 @@ function unitCircle(panel,heading){
     if(!bottom)return sign&&/[+−]/.test(top)?'−('+top+')':sign+top
     return sign+'<span class="orbit-fraction"><span>'+top+'</span><span class="bar">/</span><span>'+bottom+'</span></span>'
   }
-  // Exact half-angle identities avoid inventing a simplified radical by rounding.
-  function halfAngleValues(t,vals){
-    const twice=mod(2*t)
-    const arg=Number.isInteger(twice)?twice+'°':'2θ'
-    const plus='1+cos '+arg,minus='1−cos '+arg
-    return [[plus,'2'],[minus,'2'],[minus,plus],['2',plus],[plus,minus],['2',minus]].map(([top,bottom],i)=>{
-      if(!Number.isFinite(vals[i]))return 'Undefined'
-      const sign=vals[i]<0?'−':''
-      return sign+'<span class="orbit-root"><span>√</span>'+displayValue(1,top+'/'+bottom)+'</span>'
-    })
+  function nearestMark(value){
+    const base=360*Math.floor(value/360)
+    const within=value-base
+    return base+presets.reduce((best,v)=>Math.abs(v-within)<Math.abs(best-within)?v:best)
+  }
+  // Keep the turn when dragging across zero. Do not replay the chime within a snap zone.
+  function dragAngle(value,keepTurn=false){
+    const next=has('exact')?nearestMark(value):Math.round(value*10)/10
+    if(next!==a)update(next,keepTurn,!has('exact'))
+    else angle.value=a-turn
   }
   const state=new Set()
   const angle=$('#angle'),degrees=$('#degrees'),speed=$('#speed')
@@ -172,7 +173,7 @@ function unitCircle(panel,heading){
   const put=(k,on)=>on?state.add(k):state.delete(k)
   const menu=$('#trig-menu')
   const waveKeys=['wave-sin','wave-cos','wave-tan']
-  const groups={six:functions,shadows:['cos','sin'],wave:waveKeys}
+  const groups={six:functions,light:['cos','sin'],wave:waveKeys}
   const fullNames=['Cosine','Sine','Tangent','Secant','Cotangent','Cosecant']
   let trigger,group,picks=[]
   for(const b of actions.filter(b=>groups[b.dataset.tool]||b.dataset.tool==='angles')){
@@ -196,7 +197,7 @@ function unitCircle(panel,heading){
     all('[data-pick]').forEach(el=>el.hidden=choosing)
     picks=(groups[group]||[]).map((key,i)=>{
       const k=key.replace('wave-','')
-      const name=group==='shadows'?(i?'Y shadow':'X shadow'):fullNames[functions.indexOf(k)]
+      const name=group==='light'?(i?'Y shadow':'X shadow'):fullNames[functions.indexOf(k)]
       const label=document.createElement('label')
       label.style.color='var(--'+k+')'
       label.innerHTML='<input type="checkbox"><span>'+(i+1)+'. '+name+'</span><b>'+k+' θ</b>'
@@ -284,11 +285,11 @@ function unitCircle(panel,heading){
       return mod(to)===v||(continuous&&gap>0&&gap<=distance+1e-8)
     })
     if(hit===undefined)return
-    if(!frame&&presets.includes(mod(to))){
+    if(!frame&&bend===null&&presets.includes(mod(to))){
       pulse?.cancel()
       pulse=null
       if(!reducedMotion.matches){
-        pulse=flash.animate([{opacity:1},{opacity:.52},{opacity:1}],{duration:1000,iterations:holdSeconds,easing:'ease-in-out'})
+        pulse=flash.animate([{opacity:1},{opacity:.44},{opacity:1}],{duration:1000,iterations:Infinity,easing:'ease-in-out'})
       }
     }else flashPoint()
     if(!audio||from===to)return
@@ -316,7 +317,7 @@ function unitCircle(panel,heading){
 
     for(const button of actions){
       const k=button.dataset.tool
-      if(k!=='reset')button.setAttribute('aria-pressed',groups[k]?groups[k].some(has):k==='light'?(has('sin')||has('cos')):k==='reverse'?direction<0:has(k))
+      if(k!=='reset')button.setAttribute('aria-pressed',groups[k]?groups[k].some(has):k==='reverse'?direction<0:has(k))
     }
     if(!has(focus))focus=null
     stage.classList.toggle('pulsing',!!focus)
@@ -337,7 +338,7 @@ function unitCircle(panel,heading){
     const format=$('[data-tool="exact"]')
     format.querySelector('span').textContent=has('exact')?'Radicals':'Decimals'
     format.querySelector('path').setAttribute('d',has('exact')?icons.exact:'M4 17h.1M9 7h4v10H9ZM17 7h4v10h-4Z')
-    format.title=has('exact')?'Radicals on · Tap for decimals':'Decimals on · Tap for exact fractions and radicals'
+    format.title=has('exact')?'Radicals · Drag to snap to special angles':'Decimals · Drag freely'
     format.setAttribute('aria-label',format.title)
     degrees.setAttribute('aria-label',radians?'Angle in radians, for example pi/4':'Angle in degrees')
     degrees.title=radians?'Radians, e.g. pi/4 or 1.57':'Degrees, e.g. 45'
@@ -382,12 +383,12 @@ function unitCircle(panel,heading){
         const t=Math.max(3,Math.min(h-height-3,py-height/2+sy*(height/2+gap)))
         const distance=(x,y)=>Math.hypot(Math.max(l-x,0,x-l-width),Math.max(t-y,0,y-t-height))
         const d=distance(px,py)
-        if(d<17)continue
+        if(d<20)continue
         let cost=d+Math.hypot(l+width/2-px,t+height/2-py)*.2
         for(const [x,y,bw,bh] of boxes){
           if(l<x+bw&&l+width>x&&t<y+bh&&t+height>y)cost+=500
         }
-        for(const [x,y] of marks)if(distance(x,y)<14)cost+=100
+        for(const [x,y,margin=14] of marks)if(distance(x,y)<margin)cost+=margin>14?600:100
         if(distance(cx,cy)<22)cost+=80
         for(let i=1;i<8;i++)if(distance(cx+(px-cx)*i/8,cy+(py-cy)*i/8)<6)cost+=15
         if(cost<best){best=cost;left=l;top=t}
@@ -400,10 +401,13 @@ function unitCircle(panel,heading){
     const x=clean(Math.cos(u)),y=clean(Math.sin(u))
     const vals=[x,y,x?y/x:NaN,x?1/x:NaN,y?x/y:NaN,y?1/y:NaN]
     const exact=exactValues[Math.min(t%180,180-t%180)]
-    const useRoots=has('exact')&&!exact
-    stage.classList.toggle('expanded-roots',useRoots)
-    const values=useRoots?halfAngleValues(t,vals):vals.map((v,i)=>displayValue(v,has('exact')&&exact?.[i]))
+    const values=vals.map((v,i)=>displayValue(v,has('exact')&&exact?.[i]))
+    const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
+    const argument=radians?pi(a)+(Number.isInteger(a)&&a!==0?'':' rad'):label
     trig.forEach((button,i)=>{
+      const equation=button.querySelector('.orbit-equation')
+      const expression=functions[i]+'('+argument+') ='
+      if(equation.textContent!==expression)equation.textContent=expression
       const value=button.querySelector('strong')
       const html=values[i]
       if(value.innerHTML!==html)value.innerHTML=html
@@ -416,12 +420,20 @@ function unitCircle(panel,heading){
       }
     }
     const ext=functions.slice(2).some(has)
-    const reach=Math.max(has('squares')?2.2:1.28,ext?Math.min(3,Math.max(1.55,...vals.slice(2).map((n,i)=>has(functions[i+2])&&Number.isFinite(n)?Math.abs(n)+.25:0))):0)
+    const lit=has('cos')||has('sin')
+    const reach=Math.max(has('squares')?2.2:lit?1.5:1.28,ext?Math.min(3,Math.max(1.55,...vals.slice(2).map((n,i)=>has(functions[i+2])&&Number.isFinite(n)?Math.abs(n)+.25:0))):0)
+    const reference=$('#reference').checked&&$('#marks').checked&&!lit&&!ext&&!['tri','squares','wave','arc'].some(has)
+    stage.classList.toggle('reference-view',reference)
     const compact=w<560
     const wavePanel=$('[data-pane="wave"]')
     const reserve=has('wave')&&compact&&!wavePanel.classList.contains('orbit-loose')?Math.min(h*.47,wavePanel.offsetHeight+62):0
     cx=w/2+dx;cy=(h-reserve)/2+dy+(compact?8:0)
     r=Math.max(1,Math.min(w-30,h-reserve-(compact?78:30))/(2*reach))*zoom
+    if(reference){
+      const margin=compact?Math.max(143,h*.28):74
+      r=Math.max(45,Math.min((w-(compact?115:220))/2,(h-margin)/2))*zoom
+      if(compact)cy=h/2+dy+10
+    }
     const X=v=>cx+v*r,Y=v=>cy-v*r
     const ink=k=>'var(--'+k+')'
     const line=(x1,y1,x2,y2,k,width=2,dash='',highlight=false)=>`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="${ink(k)}" stroke-width="${width}" ${highlight?'data-highlight="true"':''} stroke-dasharray="${dash}" stroke-linecap="round"/>`
@@ -434,10 +446,45 @@ function unitCircle(panel,heading){
     const marks=$('#marks').checked
     const markPositions=[]
     let targets='',markLabels=''
+    if(reference){
+      const font=Math.max(9,Math.min(17,r*.078))
+      for(const [i,label] of ['I','II','III','IV'].entries()){
+        const qx=[1,-1,-1,1][i],qy=i<2?1:-1
+        const signs='('+(qx>0?'+':'−')+', '+(qy>0?'+':'−')+')'
+        markLabels+=text(qx*.26,qy*.26+font*.6/r,label,'muted',font*1.12)
+        markLabels+=text(qx*.26,qy*.26-font*.62/r,signs,'muted',font*.87)
+      }
+    }
     for(const m of presets.slice(0,-1)){
       const c=Math.cos(rad(m)),s=Math.sin(rad(m))
+      if(reference){
+        const selected=Math.abs(t-m)<1e-7
+        const font=Math.max(9,Math.min(17,r*.078))
+        const away=Math.min(.24,Math.max(.12,25/r))
+        const d=1-away,b=d*.74
+        const coord=exactValues[Math.min(m%180,180-m%180)]
+        const part=(n,i)=>has('exact')?(n<0&&coord[i]!=='0'?'−':'')+coord[i]:fixed(n)
+        const pair='('+part(c,0)+', '+part(s,1)+')'
+        const tone=selected?'tan':'fg'
+        svg+=line(0,0,c,s,'rule',1.2)+dot(c,s,selected?'tan':'cos',Math.max(3,font*.34))
+        const qsize=Math.max(8.5,font*.91)
+        markLabels+='<g data-reference="'+m+'" data-mark="'+m+'" style="cursor:pointer">'+
+          text(c*d,s*d,m+'°',tone,font)+text(c*b,s*b,pi(m),selected?'tan':'cos',qsize)
+        if($('#coords').checked){
+          const cw=Math.min(font,compact?w/32:16)
+          const shift=Math.abs(c)<.01?0:Math.sign(c)*(pair.length*cw*.25+10)
+          const px=compact?Math.max(-w/2+pair.length*cw*.28+4,Math.min(w/2-pair.length*cw*.28-4,c*(r+18)+shift)):c*(r+8)+shift
+          const py=s*(r+(compact?Math.min(38,(h/2-r)-53):24))
+          if(selected)markLabels+='<g class="selected-pair">'
+          markLabels+=text(px/r,py/r,pair,tone,cw)
+          if(selected)markLabels+='</g>'
+        }
+        markLabels+='</g>'
+        targets+='<circle data-mark="'+m+'" cx="'+X(c)+'" cy="'+Y(s)+'" r="'+Math.min(15,r*.12)+'" fill="transparent" style="cursor:pointer"/>'
+        continue
+      }
       if(!marks&&m%90)continue
-      const f=1+(marks?20:16)/r
+      const f=1+(marks?(Math.abs(t-m)<1e-7?26:20):16)/r
       markPositions.push([X(c*f),Y(s*f)],[X(c),Y(s)])
       const selected=marks&&Math.abs(t-m)<1e-7
       if(marks)targets+='<line data-mark="'+m+'" x1="'+X(c)+'" y1="'+Y(s)+'" x2="'+X(c*f)+'" y2="'+Y(s*f)+'" stroke="transparent" stroke-width="'+Math.min(28,r*.25)+'" stroke-linecap="round" style="cursor:pointer"/>'
@@ -458,8 +505,7 @@ function unitCircle(panel,heading){
       if(Math.abs(y)*r>31)svg+=text(x+a2/2,y/2,'sin²','sin')
       svg+=text((x+b)/2,(y+c)/2,'1','tan')
       const square=n=>['0','1/4','1/2','3/4','1'][Math.round(n*n*4)]
-      const pair=useRoots?['(1−cos 2θ)/2','(1+cos 2θ)/2']:
-        !has('exact')?[fixed(y*y),fixed(x*x)]:
+      const pair=!has('exact')||!exact?[fixed(y*y),fixed(x*x)]:
         [15,75].includes(t%90)?(y*y<x*x?['(2−√3)/4','(2+√3)/4']:['(2+√3)/4','(2−√3)/4']):[square(y),square(x)]
       $('.orbit-proof span').textContent=pair.join(' + ')+' = 1'
       $('.orbit-proof i').style.width=(y*y*100)+'%'
@@ -468,6 +514,8 @@ function unitCircle(panel,heading){
     if(has('sin'))svg+=line(x,y,0,y,'sin',2,'5 5')
     // Draw the selected segment above overlapping projections and reciprocal lines.
     let highlighted=''
+    const segments=[]
+    const lamps=[]
     if(ext){
       // Tangent through P has equation xX + yY = 1. Limit drawing coordinates only.
       const far=(w+h+Math.abs(dx)+Math.abs(dy))/r+2
@@ -483,47 +531,63 @@ function unitCircle(panel,heading){
         if(k===focus)highlighted=line(m,n,j,l,k,origin?8:5,'',true)
         else svg+=line(m,n,j,l,k,origin?8:5)
         svg+=dot(j,l,k,4)
-        const dist=Math.hypot(j-m,l-n)
-        if(dist*r>62&&r>65){
-          const z=Math.min(.52,1.1/dist)
-          svg+=text(m+(j-m)*z+(horizontal&&origin?0:13/r),n+(l-n)*z+(horizontal||!origin?16/r:0),k,k)
-        }
+        const z=Math.min(.54,1.1/Math.hypot(j-m,l-n))
+        const sx=Math.sign(x)||1,sy=Math.sign(y)||1
+        segments.push([k,m+(j-m)*z,n+(l-n)*z,origin?(horizontal?0:sx):sx,origin?(horizontal?-sy:0):-sy])
       }
     }
     // A vertical beam projects onto x and a horizontal beam projects onto y.
     function beam(vertical){
       const px=X(x),py=Y(y)
-      const above=y>=0,right=x>=0
-      const offset=Math.min(78,(vertical?(above?py:h-py):(right?w-px:px))-16)
+      const side=(vertical?y:x)>=0?1:-1
+      const room=vertical?(side>0?py:h-reserve-py):(side>0?w-px:px)
+      const offset=Math.min(145,room-17,Math.max(70,r*.78))
       if(offset<26)return ''
-      const color=vertical?'cos':'sin'
-      const target=vertical?cy-py:px-cx
-      const end=Math.abs(target)
-      return '<g class="light-beam" transform="translate('+px+' '+py+') rotate('+(vertical?(above?0:180):(right?90:-90))+')" fill="'+ink(color)+'">'+
-        '<path d="M-4 '+(-offset)+' L-12 '+end+' H12 L4 '+(-offset)+' Z" opacity=".16"/>'+
-        '<path d="M0 '+(-offset)+'V-11" stroke="'+ink(color)+'" stroke-width="2" stroke-dasharray="4 3"/>'+
-        '<circle cy="'+(-offset)+'" r="11" opacity=".2"/><circle cy="'+(-offset)+'" r="6"/>'+
-        '<path d="M-5 -22H5L0 -14Z"/></g>'
+      const lampX=px+(vertical?0:side*offset),lampY=py-(vertical?side*offset:0)
+      lamps.push([lampX,lampY])
+      const size=Math.min(1,offset/76)
+      const length=(offset-16)/size
+      let rays=''
+      for(let i=-4;i<=4;i++){
+        const spread=Math.min(8,length*.078)*i
+        rays+='M'+i*1.6+' 9L'+spread+' '+(length*(1-.08*Math.abs(i)))+' '
+      }
+      for(let i=0;i<7;i++){
+        const angle=rad(150+i*40),c=Math.cos(angle),s=Math.sin(angle)
+        rays+='M'+14*c+' '+14*s+'L'+19*c+' '+19*s+' '
+      }
+      const rotation=vertical?(side>0?0:180):(side>0?90:-90)
+      return '<g class="light-beam" transform="translate('+lampX+' '+lampY+') rotate('+rotation+') scale('+size+')" pointer-events="none">'+
+        '<path d="'+rays+'" fill="none" stroke="var(--sun)" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>'+
+        '<circle r="15" fill="var(--sun)" opacity=".22"/><circle r="9" fill="#ffcf48" stroke="var(--sun)" stroke-width="2"/><circle r="6" fill="#fff1a3"/></g>'
     }
     // Paint the projections last so the reciprocal segments cannot hide them.
     if(has('cos')){
       if(focus==='cos')highlighted=line(0,0,x,0,'cos',4,'',true)
       else svg+=line(0,0,x,0,'cos',4)
       svg+=dot(x,0,'cos',5)
-      if(Math.abs(x)*r>38)svg+=text(x*.6,-16/r,'cos','cos',12)
+      segments.unshift(['cos',x*.55,0,0,Math.sign(y)||1])
       svg+=beam(true)
     }
     if(has('sin')){
       if(focus==='sin')highlighted=line(0,0,0,y,'sin',4,'',true)
       else svg+=line(0,0,0,y,'sin',4)
       svg+=dot(0,y,'sin',5)
-      if(Math.abs(y)*r>55)svg+=text(-20/r,y*.56,'sin','sin',12)
+      segments.unshift(['sin',0,y*.55,-(Math.sign(x)||1),0])
       svg+=beam(false)
     }
     svg+=line(0,0,x,y,'radius',3.5)+dot(0,0,'fg',4)
-    if(r>78&&!has('squares')&&!ext)svg+=text(x*.53-y*14/r,y*.53+x*14/r,'1','radius',14)
+    if(!reference&&r>78&&!has('squares')&&!ext)svg+=text(x*.53-y*14/r,y*.53+x*14/r,'1','radius',14)
     const signed=rad(a%360)
-    svg+=sweep(signed,Math.min(32,r*.27),'tan')
+    const arcSize=Math.min(32,r*.27)
+    svg+=sweep(signed,arcSize,'tan')
+    if(lit||ext){
+      const mid=signed/2
+      const thetaRadius=Math.min(arcSize+12,r*.52)
+      const tx=thetaRadius*Math.cos(mid),ty=thetaRadius*Math.sin(mid)
+      svg+='<g data-line-label="θ">'+text(tx/r,ty/r,'θ','tan',compact||r<100?12:16)+'</g>'
+      lamps.push([cx+tx,cy-ty])
+    }
     if(has('arc')){
       if(bend!==null){
         const v=Math.max(0,(bend-.33)/.67),alpha=Math.min(1,bend/.33)*Math.PI/2
@@ -533,11 +597,42 @@ function unitCircle(panel,heading){
       $('.orbit-rad span').textContent='s = rθ = '+fixed(rad(a))+(Math.abs(rad(a)-1)<1e-8?' unit':' units')
     }
     svg+=highlighted+dot(x,y,'tan',13)+dot(x,y,'stage',7)+dot(x,y,'tan',4)
+    // Prefer the midpoint, moving the label away from the dot, ticks and other labels.
+    const occupied=[[X(x),Y(y)],...lamps]
+    const size=compact||r<100?12:16
+    for(const [k,m,n,sx,sy] of segments){
+      const gap=18
+      const crowded=ext&&r<118
+      let best=Infinity,tx,ty
+      const offsets=[[sx,sy],[-sy,sx],[sy,-sx],[-sx,-sy],[1,1],[1,-1],[-1,1],[-1,-1]]
+      if(crowded){
+        for(const distance of [2,3,4,5]){
+          for(let step=0;step<12;step++)offsets.push([distance*Math.cos(step*Math.PI/6),distance*Math.sin(step*Math.PI/6)])
+        }
+      }
+      for(const [i,j] of offsets){
+        const px=X(m)+i*gap,py=Y(n)+j*gap
+        const cost=(crowded?Math.hypot(i,j)+(Math.abs(px-cx)<18||Math.abs(py-cy)<10?15:0):0)+
+          (px<24||px>w-24||py<10||py>h-reserve-10?1000:0)+
+          (Math.abs(px-cx)<18&&Math.abs(py-cy)<11?50:0)+
+          occupied.filter(([u,v])=>Math.abs(px-u)<43&&Math.abs(py-v)<23).length*100+
+          markPositions.filter(([u,v])=>Math.abs(px-u)<31&&Math.abs(py-v)<14).length*10
+        if(cost<best){best=cost;tx=px;ty=py}
+        if(!cost)break
+      }
+      if(best>=1000)continue
+      occupied.push([tx,ty])
+      const lx=(tx-cx)/r,ly=(cy-ty)/r
+      if(Math.hypot(tx-X(m),ty-Y(n))>28){
+        svg+=line(m,n,lx,ly,k,1.2,'3 3')+dot(m,n,k,3)
+      }
+      svg+='<g data-line-label="'+k+'">'+text(lx,ly,k+' θ',k,size)+'</g>'
+    }
+    markPositions.push(...occupied.slice(1).map(([u,v])=>[u,v,20]))
     graph.innerHTML=svg+markLabels+targets
     flash.style.left=X(x)+'px'
     flash.style.top=Y(y)+'px'
     flash.classList.toggle('at-special',presets.includes(t))
-    const label=radians?pi(a)+' rad':fixed(+a.toFixed(2))+'°'
     const reading=exact?fixed(a)+'° = '+pi(a)+' rad':label
     $('#reading').textContent='θ = '+reading
     const showCoords=$('#coords').checked
@@ -553,7 +648,8 @@ function unitCircle(panel,heading){
     const note=$('.orbit-note')
     note.hidden=!bad.length
     note.textContent=bad.join(' and ')+' undefined · tangent parallel to the '+(x?'y':'x')+'-axis'
-    if(showCoords)placeCoordinates(X(x),Y(y),markPositions)
+    if(reference&&(presets.includes(t)||r<125))pointLabel.hidden=true
+    else if(showCoords)placeCoordinates(X(x),Y(y),markPositions)
     if(document.activeElement!==degrees)degrees.value=radians?pi(a):+a.toFixed(3)
     angle.setAttribute('aria-valuetext',label)
     angle.value=a-turn
@@ -568,7 +664,7 @@ function unitCircle(panel,heading){
   }
   function update(next,keepTurn=false,continuous=false){
     if(!Number.isFinite(next))return
-    if(next!==a&&pulse?.effect.getTiming().iterations===holdSeconds)pulse.cancel()
+    if(next!==a&&pulse?.effect.getTiming().iterations===Infinity)pulse.cancel()
     signalAngle(a,next,continuous)
     a=next
     if(!keepTurn)turn=360*Math.floor(a/360)
@@ -614,6 +710,7 @@ function unitCircle(panel,heading){
     stop()
     let last=performance.now()
     $('#play').textContent='Pause'
+    pulse?.cancel()
     if(wrap){bend=0;update(0)}
     function tick(now){
       if(!graph.isConnected||panel.hidden){soundOff();return stop()}
@@ -643,7 +740,15 @@ function unitCircle(panel,heading){
   $('#play').onclick=()=>frame?stop():run(false)
   $('#bend').onclick=()=>run(true)
   speed.oninput=()=>$('#speed-value').textContent=speed.value+'×'
-  angle.oninput=()=>{stop();update(turn+Number(angle.value),true,true)}
+  angle.oninput=()=>{stop();dragAngle(turn+Number(angle.value),true)}
+  angle.onkeydown=e=>{
+    if(!has('exact')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+    e.preventDefault()
+    stop()
+    const forward=e.key==='ArrowRight'||e.key==='ArrowUp'
+    const target=forward?presets.find(v=>v>a-turn):[...presets].reverse().find(v=>v<a-turn)
+    if(target!==undefined)update(turn+target,true)
+  }
   degrees.onfocus=stop
   degrees.oninput=()=>degrees.setCustomValidity('')
   function readAngle(){
@@ -680,6 +785,11 @@ function unitCircle(panel,heading){
     if(e.target.dataset.angle){stop();update(turn+Number(e.target.dataset.angle),true);showMenu(false)}
   }
   $('#coords').onchange=$('#marks').onchange=draw
+  $('#reference').onchange=e=>{
+    if(e.target.checked)$('#marks').checked=true
+    draw()
+    showMenu(false)
+  }
   const panes=all('[data-pane]')
   const moved=new Set()
   function position(el,left,top){
@@ -717,7 +827,7 @@ function unitCircle(panel,heading){
     pulse?.cancel()
     waitForPlay.checked=false
     stop();soundOff();showMenu(false);state.clear();put('exact',true);focus=null;a=30;turn=0;direction=1;radians=false;zoom=1;dx=dy=0
-    $('#marks').checked=true;$('#coords').checked=true
+    $('#reference').checked=true;$('#marks').checked=true;$('#coords').checked=true
     speed.value=1;speed.oninput()
     for(const el of moved){el.classList.remove('orbit-loose');el.style.left=el.style.top=''}
     moved.clear()
@@ -737,9 +847,6 @@ function unitCircle(panel,heading){
       }else if(k==='autoPause'){
         put(k,!has(k))
         if(!has(k)&&holdTimer!==null)run(false)
-      }else if(k==='light'){
-        const on=!has('cos')&&!has('sin')
-        put('cos',on);put('sin',on)
       }else{
         put(k,!has(k))
       }
@@ -769,7 +876,7 @@ function unitCircle(panel,heading){
       const b=graph.getBoundingClientRect()
       const next=Math.atan2(cy-e.clientY+b.top,e.clientX-b.left-cx)*180/Math.PI
       const delta=mod(next-a+180)-180
-      update(Math.round((a+delta)*10)/10,false,true)
+      dragAngle(a+delta)
     }
   }
   graph.onpointerdown=e=>{
@@ -777,9 +884,10 @@ function unitCircle(panel,heading){
     stop()
     graph.setPointerCapture(e.pointerId)
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy,pan:has('pan')||e.shiftKey}
-    if(!pointer.pan&&e.target.hasAttribute('data-mark')){
+    const mark=e.target.closest('[data-mark]')
+    if(!pointer.pan&&mark){
       pointer.mark=true
-      update(turn+Number(e.target.dataset.mark),true)
+      update(turn+Number(mark.dataset.mark),true)
     }else move(e)
   }
   graph.onpointermove=move
@@ -787,7 +895,7 @@ function unitCircle(panel,heading){
   const waves=$('#waves')
   function seek(e){
     const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(waves.getScreenCTM().inverse())
-    update(turn+Math.max(0,Math.min(360,Math.round(p.x-30))),true)
+    dragAngle(turn+Math.max(0,Math.min(360,p.x-30)),true)
   }
   waves.onpointerdown=e=>{stop();waves.setPointerCapture(e.pointerId);seek(e)}
   waves.onpointermove=e=>{if(waves.hasPointerCapture(e.pointerId))seek(e)}
