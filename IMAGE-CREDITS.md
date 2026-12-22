@@ -42,4 +42,4 @@ Unmodified PNG previews from Wikimedia Commons. Each diagram retains its own lic
 - [math-sine-sum.png](https://commons.wikimedia.org/wiki/File:TrigSumFormula.svg) · Original: Liftarn Vector: Edudobay using Eukleides . · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [math-waveforms.png](https://commons.wikimedia.org/wiki/File:Waveforms.svg) · Omegatron · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - [math-area.png](https://commons.wikimedia.org/wiki/File:Area-under-curve-for-x-squared.svg) · Snubcube · Public domain
-- [math-pythagorean.png](https://commons.wikimedia.org/wiki/File:Pythag_th_1.svg) · Yrsnkd · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- [math-pythagorean.png](https://commons.wikimedia.org/wiki/File:Pythagorean.svg) · Wapcaplet · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
