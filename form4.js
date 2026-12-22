@@ -130,6 +130,10 @@ function openLab(subject,unit,lesson) {
   const labs=math ? [...trigonometry({line,label,dot,orange,blue}),...experiments.math] : experiments[subject]
   const selection=math && mathMenu(panel,labs,unit,lesson)
   if(math && !selection) return true
+  if(math && selection.index===6){
+    unitCircle(panel,selection.heading)
+    return true
+  }
   if(!math) setLabBack('#grade-12','Grade 12')
   const header=math ? selection.heading : `<h1 tabindex="-1">${subject[0].toUpperCase()+subject.slice(1)} Lab</h1>
     <div class="lab-switch">${labs.map(([name])=>`<button>${name}</button>`).join('')}</div>`
@@ -149,19 +153,6 @@ function openLab(subject,unit,lesson) {
       Array.isArray(min)?`<select>${min.map(v=>`<option>${v}</option>`).join('')}</select>`:
       `<output></output><input type="range" min="${min}" max="${max}" step="${step}" value="${value}">`}</label>`).join('')
     setup?.(fields)
-    const graph=get('svg')
-    graph.classList.toggle('unit-drag',math&&index===6)
-    graph.onpointerdown=graph.onpointermove=null
-    if(math&&index===6){
-      const drag=e=>{
-        const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse())
-        const input=fields.querySelector('input')
-        input.value=Math.round((Math.atan2(125-point.y,point.x-125)*180/Math.PI+360)%360)
-        update()
-      }
-      graph.onpointerdown=e=>{ graph.setPointerCapture(e.pointerId); drag(e) }
-      graph.onpointermove=e=>{ if(graph.hasPointerCapture(e.pointerId)) drag(e) }
-    }
     function update(){
       const values=[...fields.querySelectorAll('input,select')].map(el=>{
         if(el.tagName==='SELECT') return el.value

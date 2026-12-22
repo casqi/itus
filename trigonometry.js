@@ -86,15 +86,7 @@ function trigonometry({line,label,dot,orange,blue}) {
   const identities=['Pythagorean','Angle sum','Angle difference','Double angle','Half angle']
   return [
     ...lessons,
-    ['Unit circle','Drag the orange point or move the slider. Find the angle in quadrant II where sin θ = 0.5.',
-      [angle],a=>{
-        const s=sin(a),c=cos(a)
-        const values=[s,c,ratio(s,c),ratio(1,s),ratio(1,c),ratio(c,s)]
-        const names=['sin','cos','tan','csc','sec','cot']
-        return [circle(a)+values.map((v,i)=>label(312,43+33*i,names[i]+'  '+fmt(v),[orange,blue][i])).join(''),
-          `θ = ${a}° · (${fmt(c)}, ${fmt(s)})`,
-          'The horizontal coordinate is cos θ and the vertical coordinate is sin θ. Tangent is their ratio, sin θ / cos θ. The three reciprocal functions are undefined when their denominators are zero.',a===150]
-      }],
+    ['Unit Circle Explorer'],
     ['Trig graphs','Choose cosine. Set the amplitude to 2 and find the first positive angle where the graph crosses zero.',
       [['Function',['Sine','Cosine','Tangent']],['Vertical scale',1,3,1,1],angle],(name,k,a)=>{
         const f=t=>k*(name==='Sine'?sin(t):name==='Cosine'?cos(t):ratio(sin(t),cos(t)))
