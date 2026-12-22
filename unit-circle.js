@@ -150,7 +150,7 @@ function specialTriangles(panel){
   section.className='uc special-triangles'
   section.innerHTML=`<div id="triangle">
     <h2>The Right Angle Triangles</h2>
-    <p>Drag any side or corner to resize or drag inside to move the triangle. Tap a side name or formula to highlight its sides. Change the scale to see why the ratios stay the same at a fixed angle.</p>
+    <p>Drag a side or corner to resize. Drag the background to pan. Use Fit to see the entire triangle at any scale. Tap a side name or formula to highlight its sides. Change the scale to see why the ratios stay the same at a fixed angle.</p>
     <div class="uc-split"><div class="uc-screen">
       <aside class="special-info" id="triangle-guide" aria-label="Definitions and ratios">
         <div class="fixed-ratios">
@@ -187,6 +187,10 @@ function specialTriangles(panel){
       </button>
       <button id="side-labels" type="button" aria-controls="demo" aria-pressed="true" aria-label="Side labels" title="Hide side labels">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg>
+      </button>
+      <button id="fit-triangle" type="button" aria-label="Fit triangle to view" title="Fit triangle to view" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M6 17h11V7Z"/></svg>
+        <span>Fit</span>
       </button>
       <button id="reset-special" type="button" title="Reset triangle" aria-label="Reset triangle">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
@@ -279,6 +283,11 @@ function specialTriangles(panel){
   function resizeTo(next){
     stop()
     scaledAt=theta
+    if(fitting){
+      // Start growing from the fitted view, without jumping to the old zoom.
+      unit=scale
+      setFit(false)
+    }
     length=next
     rotate()
   }
@@ -353,7 +362,7 @@ function specialTriangles(panel){
       const font=Math.min(18,285/label.length)
       return '<g opacity=".85">'+line(u,v,endX,endY,colors[key],1.5)+'</g>'+text(tx,ty,label,colors[key],font)
     }
-    const hx=Math.max(105,mx-155),hy=Math.max(20,my-38)
+    const hx=mx-155,hy=my-38
     const diagonal=caption('H',mx,my,hx,hy,hx+34,hy+7)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
     section.classList.toggle('ratio-active',active!==null)
@@ -390,18 +399,51 @@ function specialTriangles(panel){
       btn.setAttribute('aria-label',`${key}, ${fn} of ${degrees(theta)} degrees, ${names[key[1]]} divided by ${names[key[2]]}, ${answer}`)
     })
   }
-  // Keep the hypotenuse length when changing angles. Fit long triangles into the view.
-  let scale,centerX,centerY
+  // Diagram coordinates follow the whole stage, including wide and portrait layouts.
+  const fitButton=$('#fit-triangle')
+  let scale,centerX,centerY,fitting=false,unit=150
+  let width=660,height=384
+  function setFit(on){
+    fitting=on
+    fitButton.setAttribute('aria-pressed',on)
+  }
+  function home(){
+    centerX=330
+    centerY=184
+    unit=Math.min(width-470,height-134)*.65
+  }
+  function measure(){
+    const w=graph.clientWidth,h=graph.clientHeight
+    if(!w||!h)return
+    const factor=Math.max(660/w,384/h,.85)
+    const oldWidth=width,oldHeight=height
+    width=w*factor
+    height=h*factor
+    graph.setAttribute('viewBox',[330-width/2,192-height/2,width,height].join(' '))
+    if(oldWidth!==width||oldHeight!==height){
+      unit*=Math.min(width-470,height-134)/Math.min(oldWidth-470,oldHeight-134)
+      rotate()
+    }
+  }
   function rotate(){
     theta=+tilt.value
-    const a=rad(fromBase(theta))
-    // Scale every side together and ease the camera out to keep large triangles visible.
-    scale=Math.max(58/length,230/(1+length))
-    const w=Math.cos(a)*length*scale,h=Math.sin(a)*length*scale
-    x0=clamp(centerX-w/2,210,444-w)
-    y0=clamp(centerY+h/2,58+h,312)
+    const a=rad(fromBase(theta)),cos=Math.cos(a),sin=Math.sin(a)
+    const available=Math.min((width-356)/cos,(height-134)/sin)
+    // Only Fit changes the zoom to contain the drawing. Free scaling stays linear.
+    const span=fitting?available:unit*length
+    scale=span/length
+    const w=cos*span,h=sin*span
+    if(fitting){centerX=Math.min(330,330+width/2-228-w/2);centerY=184}
+    x0=centerX-w/2
+    y0=centerY+h/2
     x=x0+w;y=y0-h
     draw()
+  }
+  fitButton.onclick=()=>{
+    stop()
+    setFit(!fitting)
+    if(!fitting)home()
+    rotate()
   }
   const {set,stop}=angleControls(panel,tilt,$('#animate'),speed,rotate,true)
   function select(name){
@@ -424,8 +466,7 @@ function specialTriangles(panel){
     if(pointer||e.button!==0)return
     const badge=e.target.closest('[data-angle-ref]')
     if(badge){select(badge.dataset.angleRef);return}
-    const key=e.target.closest('[data-point]')?.dataset.point
-    if(!key)return
+    const key=e.target.closest('[data-point]')?.dataset.point||'move'
     stop()
     graph.setPointerCapture(e.pointerId)
     pointer={id:e.pointerId,key,start:locate(e),x0,y0,x,y,scale}
@@ -436,24 +477,22 @@ function specialTriangles(panel){
     const point=locate(e),dx=point.x-p.start.x,dy=point.y-p.start.y
     if(!p.moved&&Math.hypot(dx,dy)<3)return
     p.moved=true
+    if(fitting){unit=p.scale;setFit(false)}
     if(p.key==='move'){
-      const u=clamp(dx,210-p.x0,444-p.x),v=clamp(dy,58-p.y,312-p.y0)
-      x0=p.x0+u;x=p.x+u;y0=p.y0+v;y=p.y+v
+      x0=p.x0+dx;x=p.x+dx;y0=p.y0+dy;y=p.y+dy
     }else{
-      // Measure from the original drag geometry, even when the drawing zooms out.
+      // Measure from the original pointer position so repeated drags keep the same zoom.
       let left=p.x0,right=p.x,top=p.y,bottom=p.y0
       if(['A','hypotenuse'].includes(p.key))left+=dx
       if(['B','C','height'].includes(p.key))right+=dx
       if(['B','hypotenuse'].includes(p.key))top+=dy
       if(['A','C','base'].includes(p.key))bottom+=dy
       const w=Math.max(2,right-left),h=Math.max(2,bottom-top)
-      const zoom=Math.min(1,234/w,254/h)
-      scale=p.scale*zoom
-      const width=w*zoom,height=h*zoom
-      x0=clamp(p.key==='A'||p.key==='hypotenuse'?p.x-width:p.x0,210,444-width)
-      y0=clamp(['A','C','base'].includes(p.key)?p.y+height:p.y0,58+height,312)
-      x=x0+width
-      y=y0-height
+      scale=p.scale
+      x0=p.key==='A'||p.key==='hypotenuse'?p.x-w:p.x0
+      y0=['A','C','base'].includes(p.key)?p.y+h:p.y0
+      x=x0+w
+      y=y0-h
       theta=fromBase(Math.atan2(h,w)*180/Math.PI)
       length=Math.hypot(w,h)/p.scale
       syncSize()
@@ -471,7 +510,7 @@ function specialTriangles(panel){
   speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
   function reset(){
     pointer=null
-    centerX=330;centerY=170;length=1;ref='A';active=null;scaledAt=null
+    setFit(false);home();length=1;ref='A';active=null;scaledAt=null
     definitions.forEach(btn=>btn.setAttribute('aria-pressed','false'))
     size.max=2
     syncSize()
@@ -480,4 +519,5 @@ function specialTriangles(panel){
   $('#reset-special').onclick=reset
   addSimulationScreen($('.uc-split'),$('.uc-screen'))
   reset()
+  new ResizeObserver(measure).observe(graph)
 }
