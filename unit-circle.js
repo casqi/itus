@@ -148,17 +148,17 @@ function specialTriangles(panel){
   section.className='uc special-triangles'
   section.innerHTML=`<div id="triangle">
     <h2>Special Right Triangles</h2>
-    <p>Tap A or B to choose the reference angle θ. Drag the red point to change the triangle. The hypotenuse stays 1 unit long.</p>
+    <p>Drag a corner to resize or drag inside to move the triangle. Select A or B, then tap sin, cos or tan to highlight the two sides in the formula.</p>
     <div class="uc-split"><div class="uc-screen">
       <div class="special-presets">
         <button data-special="30">30°</button><button data-special="45">45°</button><button data-special="60">60°</button>
       </div>
       <div class="special-reference" role="group" aria-label="Reference angle">
-        <button data-ref="A"></button><button data-ref="B"></button>
+        <button data-ref="A"></button><button data-ref="B"></button><button id="reset-special">Reset</button>
       </div>
-      <svg id="demo" viewBox="0 0 540 350" aria-label="Right triangle with a unit hypotenuse"></svg>
-      <div id="special-values"></div>
-      <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Reference angle" type="range" min="0" max="90"><output id="tilt-value"></output></div>
+      <svg id="demo" viewBox="0 0 580 384" aria-label="Draggable right triangle"></svg>
+      <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
+      <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Reference angle" type="range" min="0" max="90" step="any"><output id="tilt-value"></output></div>
       <div class="uc-row"><label for="lesson-speed">Speed</label><input id="lesson-speed" type="range" min="0.25" max="3" step="0.25" value="1"><output id="lesson-rate" for="lesson-speed">1×</output></div>
     </div></div></div>`
   panel.append(section)
@@ -168,88 +168,137 @@ function specialTriangles(panel){
   const refs=section.querySelectorAll('[data-ref]')
   const exact={0:['0','1','0'],30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3'],90:['1','0','Undefined']}
   const {rad,orange,purple,mint,red,line,dot,text,arc}=angleGraphics()
-  const x0=110,y0=265,r=218
-  let ref='A'
+  const colors={O:purple,A:orange,H:'#ff8080'}
+  const names={O:'Opposite',A:'Adjacent',H:'Hypotenuse'}
+  const formulas=[['sin','SOH'],['cos','CAH'],['tan','TOA']]
   const value=n=>String(+n.toFixed(3))
+  const degrees=n=>Number(n.toFixed(1))
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
+  const unit=218
+  let ref,active,x0,y0,x,y,theta,length,pointer
   const fromBase=a=>ref==='A'?a:90-a
-  speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
-  function badge(name,x,y,a){
+  const cards=formulas.map(([fn,key],i)=>{
+    const button=document.createElement('button')
+    button.dataset.ratio=fn
+    const [,n,d]=key
+    const color=(side,word)=>`<b style="color:${colors[side]}">${word}</b>`
+    button.innerHTML=`<strong>${key[0]}${color(n,n)}${color(d,d)} · ${fn} θ</strong>
+      <span>${color(n,names[n])} / ${color(d,names[d])}</span><span class="working"></span><span class="answer"></span>`
+    button.onclick=()=>{active=active===i?null:i;draw()}
+    $('#special-values').append(button)
+    return button
+  })
+  function badge(name,cx,cy,a){
     const selected=name===ref
-    return `<g data-angle-ref="${name}" transform="translate(${x} ${y})">
-      <rect x="-48" y="-20" width="96" height="40" rx="12" fill="${selected?mint:'#18143b'}" stroke="${selected?mint:'#788bff'}"/>
-      ${text(0,6,(selected?'θ=':'')+name+' '+a+'°',selected?'#060311':'white',18)}</g>`
+    return `<g data-angle-ref="${name}" transform="translate(${cx} ${cy})">
+      <rect x="-54" y="-20" width="108" height="40" rx="12" fill="${selected?mint:'#18143b'}" stroke="${selected?mint:'#788bff'}"/>
+      ${text(0,6,(selected?'θ=':'')+name+' '+degrees(a)+'°',selected?'#060311':'white',17)}</g>`
   }
-  function demo(){
-    const theta=+tilt.value,a=fromBase(theta),b=90-a
-    const sin=Math.sin(rad(theta)),cos=Math.cos(rad(theta))
-    const x=x0+r*Math.cos(rad(a)),y=y0-r*Math.sin(rad(a))
-    const corner=Math.min(13,(x-x0)/2,(y0-y)/2)
+  function draw(){
+    const a=fromBase(theta),b=90-a
+    const lengths={H:length,O:length*Math.sin(rad(theta)),A:length*Math.cos(rad(theta))}
+    const base=ref==='A'?'A':'O',height=ref==='A'?'O':'A'
+    const corner=Math.min(14,(x-x0)/2,(y0-y)/2)
     const right=theta>0&&theta<90
     const rightMark=right?line(x-corner,y0,x-corner,y0-corner,'white')+line(x-corner,y0-corner,x,y0-corner,'white'):''
     const activeArc=ref==='A'?arc(x0,y0,Math.min(40,(x-x0)*.7),a):
       `<g transform="translate(${x} ${y}) rotate(90) scale(1 -1)">${arc(0,0,Math.min(35,(y0-y)*.65),b)}</g>`
-    const base=ref==='A'?orange:purple,height=ref==='A'?purple:orange
-    $('#tilt-value').textContent=theta+'°'
+    $('#tilt-value').textContent=degrees(theta)+'°'
     presets.forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.special===theta))
     refs.forEach(btn=>{
       const name=btn.dataset.ref
-      btn.textContent=`${name} = ${name==='A'?a:b}°`
+      btn.textContent=`${name} = ${degrees(name==='A'?a:b)}°`
       btn.setAttribute('aria-pressed',name===ref)
     })
-    const leg=(horizontal,cx,cy,color)=>{
-      const opposite=horizontal===(ref==='B')
-      return text(cx,cy,opposite?'Opposite':'Adjacent',color,20)+
-        text(cx,cy+24,`${horizontal?'Base':'Height'} · ${opposite?'sin':'cos'} θ = ${value(opposite?sin:cos)}`,color,17)
+    function side(key,start,end,caption){
+      const lit=active!==null&&formulas[active][1].slice(1).includes(key)
+      return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.43}">
+        ${line(...start,...end,colors[key],lit?9:4)}${caption}</g>`
     }
-    graph.innerHTML=line(24,y0,510,y0,'#555677')+rightMark+(right?activeArc:'')+
-      line(x0,y0,x,y0,base,5)+line(x,y0,x,y,height,5)+line(x0,y0,x,y,red,5)+
-      `<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,-15,'Hypotenuse = 1','#ff8080',19)}</g>`+
-      leg(true,Math.max(135,(x0+x)/2),302,base)+leg(false,x+106,(y0+y)/2-12,height)+
-      badge('A',53,y0,a)+badge('B',x,y-25,b)+dot(x0,y0,6,'white')+
-      `<g data-tip>${dot(x,y,9,red)}${dot(x,y,19,'transparent')}</g>`
-    const opposite=value(sin),adjacent=value(cos)
-    const formulas=[
-      ['sin','Opposite / Hypotenuse',opposite+' / 1',opposite],
-      ['cos','Adjacent / Hypotenuse',adjacent+' / 1',adjacent],
-      ['tan','Opposite / Adjacent',opposite+' / '+adjacent,theta===90?'Undefined':value(sin/cos)]
-    ]
-    $('#special-values').innerHTML=formulas.map(([fn,ratio,numbers,result],i)=>
-      `<div><strong>${fn} θ = ${ratio}</strong><span>${fn} ${theta}° ${exact[theta]?'= '+exact[theta][i]:''}</span><span>${numbers} ${theta===90&&i===2?'→':'≈'} ${result}</span></div>`).join('')
+    const leg=(key,cx,cy)=>text(cx,cy,names[key],colors[key],20)+
+      text(cx,cy+24,`${key==='O'?'sin':'cos'} θ × ${value(length)} ≈ ${value(lengths[key])}`,colors[key],16)
+    const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
+    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
+    graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
+      (right?activeArc:'')+
+      side(base,[x0,y0],[x,y0],leg(base,(x0+x)/2,y0+35))+
+      side(height,[x,y0],[x,y],leg(height,x+112,(y0+y)/2-12))+
+      side('H',[x0,y0],[x,y],diagonal)+rightMark+
+      badge('A',x0-67,y0,a)+badge('B',x,y-32,b)+
+      handle('C',x,y0)+handle('A',x0,y0)+handle('B',x,y)
+    cards.forEach((btn,i)=>{
+      const [fn,key]=formulas[i],n=lengths[key[1]],d=lengths[key[2]]
+      const answer=theta===90&&i===2?'Undefined':value(n/d)
+      btn.setAttribute('aria-pressed',active===i)
+      btn.querySelector('.working').textContent=`${value(n)} / ${value(d)} ${answer==='Undefined'?'→':'≈'} ${answer}`
+      btn.querySelector('.answer').textContent=`${fn} ${degrees(theta)}° ${exact[theta]?'= '+exact[theta][i]:'≈ '+answer}`
+    })
   }
-  const {set,stop}=angleControls(panel,tilt,$('#animate'),speed,demo,true)
+  // Keep the hypotenuse length when changing angles. Fit long triangles into the view.
+  let scale=unit
+  function rotate(){
+    theta=+tilt.value
+    const a=rad(fromBase(theta))
+    scale=Math.min(unit,230/length)
+    const w=Math.cos(a)*length*scale,h=Math.sin(a)*length*scale
+    x0=clamp(x0,124,358-w)
+    y0=clamp(y0,58+h,312)
+    x=x0+w;y=y0-h
+    draw()
+  }
+  const {set,stop}=angleControls(panel,tilt,$('#animate'),speed,rotate,true)
   function select(name){
-    const theta=name===ref?+tilt.value:90-tilt.value
+    stop()
+    if(name!==ref)theta=90-theta
     ref=name
-    set(theta)
+    tilt.value=theta
+    draw()
   }
-  let pointer
-  function move(e){
-    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse())
-    const a=Math.atan2(Math.max(0,y0-p.y),Math.max(0,p.x-x0))*180/Math.PI
-    set(fromBase(Math.round(a)))
-  }
+  function locate(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse())}
   graph.onpointerdown=e=>{
     if(pointer||e.button!==0)return
     const badge=e.target.closest('[data-angle-ref]')
     if(badge){select(badge.dataset.angleRef);return}
+    const key=e.target.closest('[data-point]')?.dataset.point
+    if(!key)return
     stop()
     graph.setPointerCapture(e.pointerId)
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,tip:!!e.target.closest('[data-tip]')}
-    if(!pointer.tip)move(e)
+    pointer={id:e.pointerId,key,start:locate(e),x0,y0,x,y}
   }
   graph.onpointermove=e=>{
-    if(pointer?.id!==e.pointerId)return
-    if(pointer.tip&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<4)return
-    pointer.tip=false
-    move(e)
+    const p=pointer
+    if(!p||p.id!==e.pointerId)return
+    const point=locate(e),dx=point.x-p.start.x,dy=point.y-p.start.y
+    if(!p.moved&&Math.hypot(dx,dy)<3)return
+    p.moved=true
+    if(p.key==='move'){
+      const u=clamp(dx,124-p.x0,358-p.x),v=clamp(dy,58-p.y,312-p.y0)
+      x0=p.x0+u;x=p.x+u;y0=p.y0+v;y=p.y+v
+    }else{
+      if(p.key==='A')x0=clamp(p.x0+dx,124,p.x-36)
+      else x=clamp(p.x+dx,p.x0+36,358)
+      if(p.key==='B')y=clamp(p.y+dy,58,p.y0-36)
+      else y0=clamp(p.y0+dy,p.y+36,312)
+      theta=fromBase(Math.atan2(y0-y,x-x0)*180/Math.PI)
+      length=Math.hypot(x-x0,y0-y)/scale
+      tilt.value=theta
+    }
+    draw()
   }
   graph.onpointerup=e=>{
-    if(pointer?.id===e.pointerId&&pointer.tip)select('B')
+    if(pointer?.id!==e.pointerId)return
+    if(!pointer.moved&&pointer.key.match(/^[AB]$/))select(pointer.key)
     pointer=null
   }
   graph.onlostpointercapture=()=>{pointer=null}
   refs.forEach(btn=>btn.onclick=()=>select(btn.dataset.ref))
   presets.forEach(btn=>btn.onclick=()=>set(btn.dataset.special))
+  speed.oninput=()=>$('#lesson-rate').textContent=speed.value+'×'
+  function reset(){
+    x0=148;y0=302;length=1;ref='A';active=null
+    speed.value=1;speed.oninput();set(60)
+  }
+  $('#reset-special').onclick=reset
   addSimulationScreen($('.uc-split'),$('.uc-screen'))
-  set(60)
+  reset()
 }
