@@ -1,7 +1,8 @@
+:root {--site-header-height:calc(clamp(80px,5.5vw,96px) + clamp(21px,1.3vw + 3px,28px))}
 #bar,.brand,.partners,#menu {display:flex;align-items:center}
 #bar {
   position:sticky;top:0;z-index:100;
-  padding:0 1.15vw;height:calc(clamp(80px,5.5vw,96px) + clamp(21px,1.3vw + 3px,28px));justify-content:space-between;
+  padding:0 1.15vw;height:var(--site-header-height);justify-content:space-between;
   background:rgb(255 255 255 / 60%);
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
@@ -12,7 +13,7 @@
 .brand img {width:clamp(60px,3.9vw,78px)}
 .brand small {display:block;color:#778098;font-size:.6em;font-weight:400}
 #menu {gap:clamp(12px,calc(5vw - 38px),50px);color:#434f67;font-size:clamp(13px,.86vw,17px)}
-#resources,#contact {scroll-margin-top:calc(clamp(80px,5.5vw,96px) + clamp(21px,1.3vw + 3px,28px))}
+#resources,#contact {scroll-margin-top:var(--site-header-height)}
 #menu a {padding:5px 0;border-bottom:1px solid transparent}
 #menu a:hover,#menu [aria-current] {border-color:#f60;color:#f60}
 .partners {justify-content:end}
@@ -134,3 +135,5 @@ footer .tagline {color:white}
 }
 
 @media(min-width:1024px){#menu .account-mobile{display:none}}
+
+.lab-back-row {position:sticky;top:var(--site-header-height);z-index:90}

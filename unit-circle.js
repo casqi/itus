@@ -148,7 +148,7 @@ function specialTriangles(panel){
   section.className='uc special-triangles'
   section.innerHTML=`<div id="triangle">
     <h2>Special Right Triangles</h2>
-    <p>Drag a corner to resize or drag inside to move the triangle. Select A or B, then tap sin, cos or tan to highlight the two sides in the formula.</p>
+    <p>Drag any side or corner to resize or drag inside to move the triangle. Select A or B, then tap sin, cos or tan to highlight the two sides in the formula.</p>
     <div class="uc-split"><div class="uc-screen">
       <div class="special-presets">
         <button data-special="30">30°</button><button data-special="45">45°</button><button data-special="60">60°</button>
@@ -157,6 +157,10 @@ function specialTriangles(panel){
         <button data-ref="A"></button><button data-ref="B"></button><button id="switch-angle" aria-controls="demo special-values"><span aria-hidden="true">&#8644;</span> Switch angle</button><button id="reset-special">Reset</button>
       </div>
       <svg id="demo" viewBox="0 0 580 384" aria-label="Draggable right triangle"></svg>
+      <div class="special-sums">
+        <div>A + B = 90°<strong id="sum-ab"></strong></div>
+        <div>A + B + C = 180°<strong id="sum-abc"></strong></div>
+      </div>
       <div class="special-proof"><strong>Pythagorean theorem</strong><b>c² = a² + b²</b><span id="special-equation"></span></div>
       <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
       <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Reference angle" type="range" min="0" max="90" step="any"><output id="tilt-value"></output></div>
@@ -198,7 +202,13 @@ function specialTriangles(panel){
       ${text(0,6,(selected?'θ=':'')+name+' '+degrees(a)+'°',selected?'#060311':'white',17)}</g>`
   }
   function draw(){
-    const a=fromBase(theta),b=90-a
+    const a=fromBase(theta)
+    // Round the pair together so the visible angles always add to 90°.
+    const tenths=Math.round(a*10)
+    const shownA=tenths/10,b=(900-tenths)/10
+    const pair=`${shownA}° + ${b}°`
+    $('#sum-ab').textContent=pair+' = 90°'
+    $('#sum-abc').textContent=pair+' + 90° = 180°'
     const lengths={H:length,O:length*Math.sin(rad(theta)),A:length*Math.cos(rad(theta))}
     const base=ref==='A'?'A':'O',height=ref==='A'?'O':'A'
     const corner=Math.min(14,(x-x0)/2,(y0-y)/2)
@@ -206,11 +216,11 @@ function specialTriangles(panel){
     const rightMark=right?line(x-corner,y0,x-corner,y0-corner,'white')+line(x-corner,y0-corner,x,y0-corner,'white'):''
     const activeArc=ref==='A'?arc(x0,y0,Math.min(40,(x-x0)*.7),a):
       `<g transform="translate(${x} ${y}) rotate(90) scale(1 -1)">${arc(0,0,Math.min(35,(y0-y)*.65),b)}</g>`
-    $('#tilt-value').textContent=degrees(theta)+'°'
+    $('#tilt-value').textContent=(ref==='A'?shownA:b)+'°'
     presets.forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.special===theta))
     refs.forEach(btn=>{
       const name=btn.dataset.ref
-      btn.textContent=`${name} = ${degrees(name==='A'?a:b)}°`
+      btn.textContent=`${name} = ${name==='A'?shownA:b}°`
       btn.setAttribute('aria-pressed',name===ref)
     })
     function side(key,start,end,caption){
@@ -220,15 +230,17 @@ function specialTriangles(panel){
     }
     const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} (${key===base?'b':'a'}) = ${value(lengths[key])}`,colors[key],19)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
-    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse (c) = '+value(length),colors.H,19)}</g>`
+    const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
     section.classList.toggle('ratio-active',active!==null)
+    const edge=(name,u,v,w,z)=>`<line data-point="${name}" x1="${u}" y1="${v}" x2="${w}" y2="${z}" stroke="transparent" stroke-width="28"/>`
     graph.innerHTML=`<polygon data-point="move" points="${x0},${y0} ${x},${y0} ${x},${y}" fill="#788bff20"/>`+
       (right?activeArc:'')+
       side(base,[x0,y0],[x,y0],leg(base,(x0+x)/2,y0+35))+
       side(height,[x,y0],[x,y],leg(height,x+112,(y0+y)/2-12))+
       side('H',[x0,y0],[x,y],diagonal)+rightMark+
       text(x+106,y0+35,'C = 90°','white',20)+
-      badge('A',x0-67,y0,a)+badge('B',x,y-32,b)+
+      edge('base',x0,y0,x,y0)+edge('height',x,y0,x,y)+edge('hypotenuse',x0,y0,x,y)+
+      badge('A',x0-67,y0,shownA)+badge('B',x,y-32,b)+
       handle('C',x,y0)+handle('A',x0,y0)+handle('B',x,y)
     const legA=(y0-y)/scale,legB=(x-x0)/scale
     const square=n=>value(n)+'²'
@@ -277,7 +289,7 @@ function specialTriangles(panel){
     if(!key)return
     stop()
     graph.setPointerCapture(e.pointerId)
-    pointer={id:e.pointerId,key,start:locate(e),x0,y0,x,y}
+    pointer={id:e.pointerId,key,start:locate(e),x0,y0,x,y,scale}
   }
   graph.onpointermove=e=>{
     const p=pointer
@@ -289,12 +301,22 @@ function specialTriangles(panel){
       const u=clamp(dx,124-p.x0,358-p.x),v=clamp(dy,58-p.y,312-p.y0)
       x0=p.x0+u;x=p.x+u;y0=p.y0+v;y=p.y+v
     }else{
-      if(p.key==='A')x0=clamp(p.x0+dx,124,p.x-36)
-      else x=clamp(p.x+dx,p.x0+36,358)
-      if(p.key==='B')y=clamp(p.y+dy,58,p.y0-36)
-      else y0=clamp(p.y0+dy,p.y+36,312)
-      theta=fromBase(Math.atan2(y0-y,x-x0)*180/Math.PI)
-      length=Math.hypot(x-x0,y0-y)/scale
+      // Measure from the original drag geometry, even when the drawing zooms out.
+      let left=p.x0,right=p.x,top=p.y,bottom=p.y0
+      if(['A','hypotenuse'].includes(p.key))left+=dx
+      if(['B','C','height'].includes(p.key))right+=dx
+      if(['B','hypotenuse'].includes(p.key))top+=dy
+      if(['A','C','base'].includes(p.key))bottom+=dy
+      const w=Math.max(2,right-left),h=Math.max(2,bottom-top)
+      const zoom=Math.min(1,234/w,254/h)
+      scale=p.scale*zoom
+      const width=w*zoom,height=h*zoom
+      x0=clamp(p.key==='A'||p.key==='hypotenuse'?p.x-width:p.x0,124,358-width)
+      y0=clamp(['A','C','base'].includes(p.key)?p.y+height:p.y0,58+height,312)
+      x=x0+width
+      y=y0-height
+      theta=fromBase(Math.atan2(h,w)*180/Math.PI)
+      length=Math.hypot(w,h)/p.scale
       tilt.value=theta
     }
     draw()
