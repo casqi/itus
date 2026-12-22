@@ -154,9 +154,9 @@ function specialTriangles(panel){
         <div class="side-guide">
           <strong>In a right-angled triangle, relative to your chosen angle</strong>
           <ul>
-            <li><b style="color:#ff8080">Hypotenuse</b> The longest side, across from the 90° angle.</li>
-            <li><b style="color:#af95ff">Opposite</b> The side directly across from your chosen angle.</li>
-            <li><b style="color:#ff9148">Adjacent</b> The side next to your chosen angle, excluding the hypotenuse.</li>
+            <li><b data-definition="H">Hypotenuse</b> The longest side, across from the 90° angle.</li>
+            <li><b data-definition="O">Opposite</b> The side directly across from your chosen angle.</li>
+            <li><b data-definition="A">Adjacent</b> The side next to your chosen angle, excluding the hypotenuse.</li>
           </ul>
         </div>
       <div class="special-sums">
@@ -166,10 +166,16 @@ function specialTriangles(panel){
       <div class="special-proof"><strong>Pythagorean theorem</strong><b>c² = a² + b²</b><span id="special-equation"></span></div>
       <div id="special-values" role="group" aria-label="SOH CAH TOA"></div>
       </div>
+      <div class="angle-actions">
       <button id="angle-view" type="button" aria-pressed="true" aria-controls="demo">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="4" r="3"/><path d="M6 15V9Q12 6 18 9V15H16V11H15V22H13L12 16L11 22H9V11H8V15Z"/></svg>
         Angle view
       </button>
+      <button id="switch-angle" type="button" aria-controls="demo special-values">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>
+        Switch angle
+      </button>
+      </div>
       <svg id="demo" viewBox="0 0 580 384" aria-label="Draggable right triangle"></svg>
       <div class="special-playback">
       <div class="uc-row"><button id="animate">Play</button><input id="tilt" aria-label="Reference angle" type="range" min="0" max="90" step="any"><output id="tilt-value"></output></div>
@@ -185,6 +191,7 @@ function specialTriangles(panel){
     draw()
   }
   viewer.onclick=toggleViewer
+  $('#switch-angle').onclick=()=>select(ref==='A'?'B':'A')
   function observer(){
     if(viewer.getAttribute('aria-pressed')!=='true')return ''
     const atA=ref==='A'
@@ -201,7 +208,8 @@ function specialTriangles(panel){
   }
   const exact={0:['0','1','0'],30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3'],90:['1','0','Undefined']}
   const {rad,orange,purple,mint,red,line,dot,text,arc}=angleGraphics()
-  const colors={O:purple,A:orange,H:'#ff8080'}
+  const colors={O:purple,A:orange,H:mint}
+  section.querySelectorAll('[data-definition]').forEach(label=>label.style.color=colors[label.dataset.definition])
   const names={O:'Opposite',A:'Adjacent',H:'Hypotenuse'}
   const formulas=[['sin','SOH'],['cos','CAH'],['tan','TOA']]
   const value=n=>String(+n.toFixed(3))
@@ -250,7 +258,7 @@ function specialTriangles(panel){
       return `<g data-side="${key}" data-lit="${lit}" opacity="${active===null||lit?1:.65}">
         ${line(...start,...end,colors[key],lit?9:4)}${caption}</g>`
     }
-    const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} (${key===base?'b':'a'}) = ${value(lengths[key])}`,colors[key],key===height?17:19)
+    const leg=(key,cx,cy)=>text(cx,cy,`${names[key]} = ${value(lengths[key])}`,colors[key],key===height?17:19)
     const handle=(name,u,v)=>`<g data-point="${name}">${dot(u,v,10,'white')}${dot(u,v,7,red)}${dot(u,v,20,'transparent')}</g>`
     const diagonal=`<g transform="translate(${(x0+x)/2} ${(y0+y)/2}) rotate(${-a})">${text(0,a<25?-53:-17,'Hypotenuse = '+value(length),colors.H,19)}</g>`
     section.classList.toggle('ratio-active',active!==null)
