@@ -436,8 +436,6 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 .orbit-field aside header:before{content:'⠿';margin-right:8px}
 .orbit-field aside p{font-size:14px;color:var(--fg);line-height:1.45}
 .orbit-field aside label{font-size:13px;display:block;margin-top:6px}
-.orbit-field aside[data-pane=wave]{top:auto;bottom:10px;left:10px}
-.orbit #free #waves{width:100%;height:auto;max-height:none;touch-action:none;cursor:crosshair}
 .orbit-values{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px}
 .orbit-values button{display:grid;grid-template-columns:1fr 1fr;gap:2px;height:auto;min-width:0;padding:8px;color:var(--tone);font-size:15px}
 .orbit-values button strong{color:var(--fg);font-variant-numeric:tabular-nums}
@@ -489,7 +487,6 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
  .orbit-controls button{height:34px}
 }
 
-.orbit-field aside[data-pane=wave]{bottom:64px}
 .orbit-zoom,.orbit-rad{z-index:6}
 .orbit-field aside{max-height:calc(100% - 78px)}
 .orbit-stage button[data-tool].orbit-loose{z-index:9}
@@ -542,12 +539,8 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 @media(max-width:480px){.orbit-tools [aria-expanded]::after{font-size:8px}}
 
 @media(max-width:560px){
- .orbit-field aside[data-pane=wave]{width:min(300px,90%);padding:0 6px 4px;bottom:48px}
- .orbit-field aside[data-pane=wave] header{font-size:13px;padding:3px}
- .orbit-field #waves{max-height:clamp(75px,12vh,104px)}
 }
 @media(max-width:345px){.orbit-tools{gap:2px;padding-left:3px}.orbit-tools button[data-tool]{width:23px}}
-@media(min-width:561px) and (max-width:1000px){.orbit-field aside[data-pane=wave]{width:32%}}
 
 .orbit-point{position:absolute;top:0;left:0;pointer-events:none;user-select:none;white-space:nowrap;background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:0 3px 10px #06031124;padding:5px 9px;font-size:16px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 .orbit-point b,.orbit-read #position b{display:inline-flex;align-items:center;vertical-align:middle;color:var(--cos);font-size:inherit}
@@ -587,4 +580,10 @@ main>.max-w-7xl:has(#experiment:not([hidden]) .orbit){max-width:none}
 @media(max-width:720px),(max-height:520px) and (orientation:landscape){
  .orbit-values button[data-fn]{min-height:49px;column-gap:3px;padding:2px 1px;row-gap:1px}
  .orbit-values .orbit-equation{font-size:clamp(10px,2.8vw,12px)}
+}
+
+@media(max-height:520px),(max-width:700px){
+ .wave-view .orbit-read #turn-info{display:none}
+ .wave-view .orbit-read b#reading{font-size:15px}
+ .wave-view .orbit-read{font-size:12px}
 }
